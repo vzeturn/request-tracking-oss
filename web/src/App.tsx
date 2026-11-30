@@ -16,12 +16,12 @@ import { Failed, Lantern, Loading } from './components/ui';
 import { RequestDetailPage } from './pages/RequestDetail';
 import { Chat } from './pages/Chat';
 import { ChatTranscript } from './pages/chat/ChatTranscript';
-import { RequestForm } from './pages/RequestForm';
 import { RequestList } from './pages/RequestList';
 import { Bi } from './i18n/Bi';
 import { t } from './i18n';
 
 // Pages off the main path load on demand so the first paint stays inside the JS budget (scripts/budget.mjs).
+const RequestForm = lazy(async () => ({ default: (await import('./pages/RequestForm')).RequestForm }));
 const Admin = lazy(async () => ({ default: (await import('./pages/Admin')).Admin }));
 const Machines = lazy(async () => ({ default: (await import('./pages/Machines')).Machines }));
 const Costs = lazy(async () => ({ default: (await import('./pages/Costs')).Costs }));
@@ -102,14 +102,14 @@ export function App() {
           <ErrorBoundary key={pathname}>
             <Routes>
               <Route path="/" element={<RequestList />} />
-              <Route path="/new" element={canCreate ? <RequestForm /> : <Navigate to="/" replace />} />
+              <Route path="/new" element={canCreate ? <OnDemand><RequestForm /></OnDemand> : <Navigate to="/" replace />} />
               <Route path="/chat" element={canCreate ? <Chat /> : <Navigate to="/" replace />} />
               <Route path="/chat/:id" element={<ChatTranscript />} />
               <Route path="/evidence/:id" element={<OnDemand><EvidencePage /></OnDemand>} />
               <Route path="/voice" element={canCreate ? <OnDemand><VoiceIntake /></OnDemand> : <Navigate to="/" replace />} />
               <Route path="/documents" element={canCreate ? <OnDemand><Documents /></OnDemand> : <Navigate to="/" replace />} />
               <Route path="/r/:id" element={<RequestDetailPage />} />
-              <Route path="/r/:id/edit" element={<RequestForm />} />
+              <Route path="/r/:id/edit" element={<OnDemand><RequestForm /></OnDemand>} />
               <Route path="/costs" element={me.data.billing ? <OnDemand><Costs /></OnDemand> : <Navigate to="/" replace />} />
               <Route path="/costs/:month" element={me.data.billing ? <OnDemand><Costs /></OnDemand> : <Navigate to="/" replace />} />
               <Route path="/metrics" element={<OnDemand><Metrics /></OnDemand>} />
