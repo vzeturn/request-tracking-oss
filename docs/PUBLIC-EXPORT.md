@@ -51,4 +51,18 @@ what proves the copy is clean.
 4. Look at the binary files once.
 5. The owner confirms; only then is `<dir>` pushed to the public remote.
 
+## Publishing and later updates
+
+The first release was pushed on 2026-11-30 after the owner's confirmation (RT-1541), as a new repository with one
+commit; this private repository keeps its history and stays private. Later updates go out as one new commit each:
+
+```sh
+scripts/public-publish.sh <public remote url> --dry-run    # verify the export, show what would change
+scripts/public-publish.sh <public remote url>              # ... and push it
+```
+
+The script runs `public-verify` first and refuses a dirty tree. The commit message says only "Sync with upstream
+(date)": never copy private commit subjects (they name requests and partners) into the public history. The remote may
+also come from `RT_PUBLIC_REMOTE`.
+
 Deployment values (account, routes, database ids, bindings) are not in the repo at all: see `docs/DEPLOY-CONFIG.md`.

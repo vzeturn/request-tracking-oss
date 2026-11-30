@@ -56,6 +56,7 @@ passed on a command line; every script exits non-zero on failure and most print 
 | Is the tree exportable? | `node scripts/public-export.mjs --out <empty dir> --check` | fails while a forbidden name is left, `docs/PUBLIC-EXPORT.md` |
 | Make the export | `node scripts/public-export.mjs --out <empty dir> --init-git` | |
 | Prove the export works for a stranger | `node scripts/public-verify.mjs --out <empty dir> [--skip-tests] [--skip-run] [--port 8799] [--allow-dirty]` | export, install, setup:local, typecheck, build, tests, secret scan, local run |
+| Publish the export (first time or an update) | `scripts/public-publish.sh <public remote url> [--dry-run] [--skip-tests] [--message "text"]` | verifies, then one new commit on the public repo; remote also from `RT_PUBLIC_REMOTE`; `docs/PUBLIC-EXPORT.md` |
 
 ## Watcher (the machine that starts sessions)
 
