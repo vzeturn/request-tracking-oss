@@ -1,0 +1,52 @@
+# RT-1523 (ADR 0163): the hub's code workspace. The Fly org and the runner's git e-mail are private (deploy.sh).
+# Deploy: ./deploy/code-runner/deploy.sh (stages the blue-green scripts for /opt/rt-deploy, then fly deploy --remote-only)
+app = "rt-code-runner"
+primary_region = "sin"
+kill_signal = "SIGTERM"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  WORK_ROOT = "/work"
+  IDLE_EXIT_MINUTES = "10"
+  # RT-1621: jobs at once (lib.mjs maxJobs, 1-8). The hub starts at most hub_code_jobs_per_run per cron run and never
+  # more than /health reports free. Raise together with the machine size below.
+  MAX_JOBS = "8"
+  # RT-1621: largest repo archive a job may open, MB (lib.mjs archiveLimit, 10-1024; default 100). The biggest project
+  # repo is a little over 200 MB.
+  ARCHIVE_MAX_MB = "400"
+  # RT-1621: a job the hub paused between cron ticks is kept while touched within this many minutes (lib.mjs reapable).
+  KEEP_MINUTES = "30"
+
+# The server exits by itself after IDLE_EXIT_MINUTES with no job (server.mjs), so the proxy never stops it between two
+# calls of one job; the proxy only starts it again on the next call.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 40
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+# Exit 0 (idle) leaves the machine stopped; a crash restarts it.
+[[restart]]
+  policy = "on-failure"
+  retries = 3
+
+# RT-1621: four jobs at once, dotnet builds among them, need more than 1 GB. Change size/memory here (e.g.
+# performance-2x when dotnet builds are CPU-bound); the machine runs only while jobs run.
+[[vm]]
+  # RT-1624: dedicated CPUs for 8 jobs at once (dotnet/go builds are CPU-bound); billed only while jobs run.
+  size = "performance-4x"
+  memory = "8gb"

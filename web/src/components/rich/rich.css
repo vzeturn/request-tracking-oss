@@ -1,0 +1,54 @@
+/* ---- rich description: the editor wears the same skin as .textarea; the reader matches body text ---- */
+.rich { display: flex; flex-direction: column; min-height: 104px; border: 1px solid var(--color-border); background: var(--color-sunken); border-radius: var(--radius-md); overflow: hidden; }
+.rich:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.invalid .rich { border-color: var(--color-negative); }
+.wiz .field.wiz-grow .rich { height: 100%; min-height: 160px; }
+
+.rich-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px; border-bottom: 1px solid var(--color-hairline); background: var(--color-surface); }
+.rich-btn { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.rich-btn:hover { background: var(--color-hover); color: var(--color-text); }
+.rich-btn[aria-pressed='true'] { background: var(--color-info-surface); color: var(--color-accent-text); }
+.rich-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.rich-btn.b { font-weight: 800; }
+.rich-btn.i { font-style: italic; font-family: Georgia, 'Times New Roman', serif; }
+.rich-btn.s { text-decoration: line-through; }
+.rich-btn.mono { font-family: var(--font-mono); font-size: var(--text-caption); }
+.rich-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--color-hairline); }
+.rich-link { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; width: 100%; padding: 4px 2px 2px; }
+.rich-link .input { flex: 1 1 200px; min-height: 36px; padding-block: 4px; background: var(--color-sunken); }
+
+.rich-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.rich-body { min-height: 100%; padding: 10px var(--s3); outline: none; font-size: var(--text-body); line-height: 24px; color: var(--color-text); }
+.rich-body p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--color-text-muted); opacity: 0.8; }
+.rich-body img { cursor: default; }
+.rich-body img.ProseMirror-selectednode { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* shared typography: what the requester types is what everyone reads */
+.rich-body, .rich-text { overflow-wrap: anywhere; }
+.rich-body > * + *, .rich-text > * + * { margin-top: var(--s2); }
+.rich-text { line-height: 24px; }
+.rich-text p, .rich-body p { margin: 0; }
+.rich-body h2, .rich-text h1, .rich-text h2 { margin: var(--s3) 0 0; font-size: var(--text-title); line-height: 1.3; font-weight: 700; }
+.rich-body h3, .rich-text h3, .rich-text h4 { margin: var(--s3) 0 0; font-size: var(--text-body); font-weight: 700; }
+/* the detail page styles `.dl h3` as a mono caption; a heading the requester wrote must not look like a field label */
+.dl .rich-text h3, .dl .rich-text h4 { margin: var(--s3) 0 0; font: 700 var(--text-body)/24px var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--color-text); }
+.rich-body ul, .rich-body ol, .rich-text ul, .rich-text ol { margin: 0; padding-left: 1.4em; }
+.rich-body li > p, .rich-text li > p { margin: 0; }
+.rich-body blockquote, .rich-text blockquote { margin: 0; padding: 2px 0 2px var(--s3); border-left: 3px solid var(--color-border); color: var(--color-text-muted); }
+.rich-body code, .rich-text code { padding: 1px 5px; border-radius: var(--radius-sm); background: var(--color-surface); border: 1px solid var(--color-hairline); font-family: var(--font-mono); font-size: 0.88em; }
+.rich-text code { background: var(--color-sunken); }
+.rich-body pre, .rich-text pre { margin: 0; padding: var(--s2) var(--s3); overflow-x: auto; border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-hairline); }
+.rich-text pre { background: var(--color-sunken); }
+.rich-body pre code, .rich-text pre code { padding: 0; border: 0; background: none; }
+.rich-body a, .rich-text a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.rich-body img, .rich-text img { display: block; max-width: 100%; max-height: 420px; height: auto; border-radius: var(--radius-md); border: 1px solid var(--color-hairline); background: var(--color-surface); }
+.rich-text a.rich-img { display: inline-block; max-width: 100%; text-decoration: none; }
+.rich-text a.rich-img:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.rich-gone { display: inline-block; padding: 4px 10px; border-radius: var(--radius-sm); background: var(--color-sunken); color: var(--color-text-muted); font-size: var(--text-caption); }
+.rich-body hr, .rich-text hr { border: 0; border-top: 1px solid var(--color-hairline); }
+.rich-table { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-hairline); border-radius: var(--radius-md); }
+.rich-table table { width: 100%; border-collapse: collapse; font-size: var(--text-caption); line-height: 1.45; }
+.rich-table th, .rich-table td { padding: 6px var(--s3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-hairline); }
+.rich-table th { background: var(--color-sunken); font-weight: 600; white-space: nowrap; }
+.rich-table tr:last-child td { border-bottom: 0; }
+.rich-table:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

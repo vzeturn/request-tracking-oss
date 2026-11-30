@@ -1,0 +1,56 @@
+/* Cost statement (RT-1596): summary equation, statement tables, reconciliation, legend. Tokens only, so light and dark both hold. */
+.cs-eq { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: var(--s2); padding: var(--s4) var(--s5); border-top: 1px solid var(--color-hairline); }
+.cs-op { align-self: center; font-size: 1.25rem; font-weight: 600; color: var(--color-text-muted); }
+.cs-eq .kpi b { font-size: 1.375rem; }
+.st-wrap { overflow-x: auto; }
+.cs-wrap { padding: 0 var(--s5) var(--s4); }
+.cs-wrap .table th, .cs-wrap .table td { padding-inline: var(--s3); }
+.cost-st { font-size: var(--text-sm); }
+/* Row and total headers read as text, not as the global mono uppercase column caption. */
+.cost-st tbody th[scope="row"], .cost-st tfoot th { font: 500 var(--text-sm)/1.45 var(--font-sans); letter-spacing: normal; text-transform: none; white-space: normal; color: var(--color-text); }
+.cost-st th[scope="row"] { text-align: left; }
+.cost-st td.num, .cost-st .r { font-variant-numeric: tabular-nums; }
+.cost-st .r { text-align: right; white-space: nowrap; }
+.cost-st tbody th[scope="row"] a { color: inherit; text-decoration: none; }
+.cost-st tbody th[scope="row"] a:hover { text-decoration: underline; }
+.cost-st .code { color: var(--color-text-muted); font-weight: 600; margin-right: 4px; }
+.cost-st .chip { margin-left: var(--s2); vertical-align: middle; }
+.cost-st tr.is-free th[scope="row"], .cost-st tr.is-free td:not(:nth-child(5)):not(:nth-child(6)) { color: var(--color-text-muted); }
+.cost-st .st-group th { background: var(--color-sunken); font: 600 var(--text-caption)/16px var(--font-sans); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.cost-st .st-sub { font-size: var(--text-caption); color: var(--color-text-muted); }
+.cost-st tfoot th { text-align: right; color: var(--color-text-muted); }
+.cost-st tfoot tr.st-pay th, .cost-st tfoot tr.st-pay td { font-weight: 700; color: var(--color-text); border-top: 2px solid var(--color-text); }
+.cs-table .st-group-row th, .cs-table .st-group-row td { font-weight: 600; }
+.cs-table .cs-sub th { padding-left: var(--s6, 32px); font-weight: 400; }
+.cs-table .cs-sub.zero { color: var(--color-text-muted); }
+.cs-table tfoot th { text-align: left; }
+.st-badge.charged { background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface)); color: var(--color-accent-text); }
+.st-badge.free { background: var(--color-positive-surface); color: var(--color-positive); }
+.st-badge.partial { background: var(--color-warning-surface); color: var(--color-warning); }
+.cs-recon .cs-sum { display: flex; flex-wrap: wrap; gap: 4px var(--s2); align-items: baseline; padding: 0 var(--s5) var(--s4); margin: 0; font-variant-numeric: tabular-nums; }
+.cs-recon.off { border-color: var(--color-warning); }
+.cs-warn { margin: 0 var(--s5) var(--s4); padding: var(--s3) var(--s4); border-radius: var(--radius-sm, 8px); background: var(--color-warning-surface); color: var(--color-warning); }
+.cs-warn p, .cs-warn ul { margin: 0; }
+.cs-legend > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--s2); }
+.cs-legend > summary::-webkit-details-marker { display: none; }
+.cs-legend ul { margin: 0; padding: 0 var(--s5) var(--s4) calc(var(--s5) + 1em); display: grid; gap: var(--s2); line-height: 1.55; }
+/* Phones: each row becomes a card, every cell labelled, numbers kept to the right. */
+@media (max-width: 640px) {
+  .cs-eq { grid-template-columns: 1fr; padding-inline: var(--s4); }
+  .cs-op { justify-self: center; line-height: 1; }
+  .cs-wrap { padding-inline: var(--s3); }
+  .cost-st thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cost-st, .cost-st tbody, .cost-st tfoot, .cost-st tr { display: block; width: 100%; }
+  .cost-st tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--color-hairline); }
+  .cost-st tbody th, .cost-st tbody td, .cost-st tfoot th, .cost-st tfoot td { display: flex; justify-content: space-between; gap: var(--s3); padding: 2px 0; border: 0; text-align: left; }
+  /* Label left, value stacked right: several parts of one cell (two unit lines, a chip) stay one column. */
+  .cost-st tbody td[data-label] { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); column-gap: var(--s3); row-gap: 0; text-align: right; }
+  .cost-st tbody td[data-label]::before { content: attr(data-label); grid-row: 1 / span 8; text-align: left; font-size: var(--text-caption); color: var(--color-text-muted); }
+  .cost-st tbody td[data-label] > * { grid-column: 2; justify-self: end; }
+  .cost-st tbody th[scope="row"] { display: block; font-weight: 600; padding-bottom: var(--s1, 4px); }
+  .cost-st tfoot tr { display: flex; justify-content: space-between; }
+  .cost-st tfoot td:empty { display: none; }
+  .cost-st tfoot tr.st-pay th, .cost-st tfoot tr.st-pay td { border-top: 0; }
+  .cost-st tfoot tr.st-pay { border-top: 2px solid var(--color-text); }
+  .cs-legend ul { padding-inline: var(--s4); padding-left: calc(var(--s4) + 1em); }
+}

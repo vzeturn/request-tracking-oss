@@ -1,0 +1,98 @@
+/* The four-screen request wizard. Every screen fits the viewport: the head and the footer are fixed rows and
+   the body shares what is left, so nothing has to be scrolled on a phone. */
+.wiz { height: calc(100dvh - var(--s6) - var(--s7)); max-width: 640px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s4); }
+.wiz-head { display: grid; gap: var(--s2); }
+.wiz-top { display: flex; align-items: center; justify-content: space-between; }
+.wiz-close { width: 44px; height: 44px; margin: -10px -10px -10px 0; display: grid; place-items: center; border-radius: var(--radius-full); font-size: 26px; line-height: 1; color: var(--color-text-muted); }
+.wiz-close:hover { background: var(--color-hover); color: var(--color-text); }
+.wiz-dots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.wiz-dots i { height: 4px; border-radius: var(--radius-full); background: var(--color-sunken); transition: background var(--fast); }
+.wiz-dots i.on { background: linear-gradient(90deg, var(--color-accent), var(--color-brand)); }
+
+/* A screen shorter than its content (a very small phone, large text) may scroll rather than cut anything off. */
+.wiz-body { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s4); animation: wiz-in 180ms ease-out; }
+/* The second question of a screen sits apart from the first: space, a hairline, then its own label. */
+.wiz-reveal { animation: wiz-up 200ms ease-out; margin-top: var(--s3); padding-top: var(--s5); border-top: 1px solid var(--color-border); }
+@keyframes wiz-up { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .wiz-body, .wiz-reveal { animation: none; } }
+@keyframes wiz-in { from { opacity: 0; transform: translateX(12px); } }
+.wiz-group { display: grid; gap: var(--s2); }
+.wiz-label { font-weight: 600; display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.wiz-label .opt, .wiz .field .opt, .dialog .field .opt { font-weight: 400; font-size: var(--text-caption); color: var(--color-text-muted); }
+.wiz-note { min-height: 16px; }
+.wiz-grow { flex: 1 1 0; min-height: 0; }
+.wiz .field.wiz-grow { grid-template-rows: auto minmax(0, 1fr) auto; }
+.wiz .field.wiz-grow .textarea { height: 100%; min-height: 96px; resize: none; }
+.wiz .wiz-more { align-self: flex-start; min-height: 44px; }
+
+.wiz-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.wiz-tile { min-height: 48px; padding: 6px var(--s3); text-align: left; display: grid; align-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); cursor: pointer; transition: background var(--fast), border-color var(--fast), transform var(--fast); }
+.wiz-tile:hover { background: var(--color-hover); }
+.wiz-tile:active { transform: scale(0.98); }
+.wiz-tile:focus-visible, .wiz-seg button:focus-visible, .wiz-review button:focus-visible, .wiz-close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.wiz-tile b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wiz-tile span { font-size: var(--text-caption); line-height: 16px; color: var(--color-text-muted); }
+.wiz-tile.on { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)); }
+
+.wiz-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 3px; border-radius: var(--radius-md); background: var(--color-sunken); border: 1px solid var(--color-border); }
+.wiz-seg button { min-height: 40px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-muted); font: inherit; font-size: var(--text-caption); font-weight: 500; cursor: pointer; }
+.wiz-seg button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 3px color-mix(in srgb, var(--night-deep) 25%, transparent); }
+
+.wiz-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.wiz-shots { display: flex; gap: var(--s2); overflow-x: auto; padding: 6px 2px 2px; }
+.wiz-shot { position: relative; flex: 0 0 64px; height: 64px; border-radius: var(--radius-sm); background: var(--color-sunken); border: 1px solid var(--color-hairline); display: grid; place-items: center; font-size: var(--text-caption); color: var(--color-text-muted); text-transform: uppercase; }
+.wiz-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.wiz-shot button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 16px; line-height: 1; cursor: pointer; }
+
+.wiz-review { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.wiz-review button { text-align: left; display: grid; gap: 2px; align-content: start; padding: var(--s3) var(--s4); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer; overflow: hidden; }
+.wiz-review button:hover { border-color: var(--color-border); }
+.wiz-review small { font-size: var(--text-caption); color: var(--color-text-muted); }
+.wiz-review b { font-weight: 600; }
+.wiz-content { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-surface); overflow: hidden; }
+.wiz-content > button { border: 0; border-radius: 0; }
+.wiz-content-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 var(--s4) var(--s3); color: var(--color-text-muted); }
+.wiz-content-body img { max-height: 220px; }
+.wiz-review p { color: var(--color-text-muted); white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; }
+
+.wiz-foot { display: flex; gap: var(--s3); }
+.wiz-foot .btn { min-height: 52px; flex: 1 1 0; }
+.wiz-foot .btn.primary { flex: 2 1 0; }
+
+@media (max-width: 760px) {
+  /* On a phone the wizard is a card in the page like the other tabs: the navigation stays, the buttons follow the fields. */
+  .wiz { height: auto; max-width: none; gap: var(--s3); padding: var(--s4); background: var(--color-surface); border: 1px solid var(--color-hairline); border-radius: var(--radius-lg); }
+  .wiz-close { width: 40px; height: 40px; font-size: 22px; }
+  .wiz-body { overflow: visible; }
+  .wiz .field.wiz-grow .textarea { min-height: 132px; }
+  .wiz-review { flex: none; }
+  .wiz-foot { margin-top: var(--s1); }
+  .wiz-foot .btn { min-height: 44px; }
+}
+/* Short phones: tighten the rhythm instead of letting a screen scroll. */
+@media (max-height: 700px) {
+  .wiz { gap: var(--s2); }
+  .wiz-body { gap: var(--s3); }
+  .wiz-tile { min-height: 42px; padding-block: 2px; }
+  .wiz-tile span { display: none; }
+  .wiz-note { display: none; }
+  .wiz-reveal { margin-top: var(--s1); padding-top: var(--s3); }
+  .wiz-shot { flex-basis: 52px; height: 52px; }
+}
+
+/* Phone: the bottom navigation is a flex row under the scrolling area, so the wizard fills what is left above it. */
+@media (max-width: 760px) {
+  .wiz { height: max(460px, calc(100dvh - 72px - env(safe-area-inset-bottom) - var(--s4) - var(--s6))); }
+}
+
+/* Shortcuts to the other ways of creating a request (voice, documents). */
+.wiz-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); flex: none; }
+.wiz-shortcuts .wiz-tile { min-height: 56px; }
+.wiz-shortcuts .wiz-tile span { white-space: normal; }
+
+/* Text boxes of the form and its dialogs grow with what is typed (RT-0366); browsers without field-sizing use
+   autosize.ts, so resize:none only applies where the browser sizes the box itself. The 104px floor is the shared
+   .textarea minimum from styles.css, restated because field-sizing ignores rows. */
+.wiz .textarea { field-sizing: content; min-height: 104px; max-height: 40dvh; }
+@supports (field-sizing: content) { .wiz .textarea { resize: none; } }
+.wiz-tile b { display: inline-flex; align-items: center; gap: var(--s2); }

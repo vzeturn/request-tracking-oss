@@ -1,0 +1,57 @@
+{
+  "family": "__FAMILY__",
+  "requiresCompatibilities": [
+    "EC2"
+  ],
+  "networkMode": "bridge",
+  "executionRoleArn": "__EXEC_ROLE_ARN__",
+  "containerDefinitions": [
+    {
+      "name": "app",
+      "image": "__IMAGE__",
+      "essential": true,
+      "memoryReservation": 768,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 0,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "APP_SLOT",
+          "value": "__SLOT__"
+        },
+        {
+          "name": "DEPLOY_REGION_NOTE",
+          "value": "hanoi-local-zone"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "__DB_URL_PARAM__"
+        }
+      ],
+      "stopTimeout": 30,
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:8080/health/live || exit 1"
+        ],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "json-file",
+        "options": {
+          "max-size": "20m",
+          "max-file": "5"
+        }
+      }
+    }
+  ]
+}

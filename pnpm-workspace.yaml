@@ -1,0 +1,8 @@
+saveExact: true
+allowBuilds:
+  esbuild: true
+  workerd: true
+overrides:
+  # vitest 3.2 declares tinypool ^1; 1.x has a high advisory with no 1.x fix, 2.x runs the suite unchanged.
+  tinypool: '^2.1.2'
+  vite@<6.4.4: '>=6.4.4'

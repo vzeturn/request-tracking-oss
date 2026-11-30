@@ -1,0 +1,29 @@
+/* ==== Floating assistant launcher (RT-0369): opens the chat intake from any page. Sits above the phone tab bar (z 40), below the sheet layer (55). Overlap with short-lived toasts (z 60) is intended. ==== */
+.assistant-launcher {
+  position: fixed; z-index: 45; display: grid; place-items: center; width: 56px; height: 56px; min-width: 48px; min-height: 48px;
+  right: max(var(--s5), env(safe-area-inset-right, 0px)); bottom: max(var(--s5), env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none;
+  box-shadow: var(--glow); -webkit-tap-highlight-color: transparent;
+  transition: transform var(--fast) var(--ease), background var(--fast) var(--ease);
+  animation: assistant-in var(--base) var(--ease) backwards;
+}
+.assistant-launcher:hover { background: var(--color-accent-hover); transform: translateY(-2px); }
+.assistant-launcher:active { transform: scale(0.95); }
+.assistant-launcher:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+@keyframes assistant-in { from { opacity: 0; transform: translateY(var(--s3)) scale(0.9); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) {
+  .assistant-launcher {
+    right: max(var(--s4), env(safe-area-inset-right, 0px));
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--s4));
+  }
+}
+/* The request detail page docks its own action bar here; the launcher gives way to it while that bar is shown. */
+@media (max-width: 1020px) {
+  .shell:has(.action-bar) .assistant-launcher { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-launcher { animation: none; transition: none; }
+  .assistant-launcher:hover, .assistant-launcher:active { transform: none; }
+}
+@media print { .assistant-launcher { display: none; } }

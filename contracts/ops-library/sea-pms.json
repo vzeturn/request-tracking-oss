@@ -1,0 +1,134 @@
+{
+  "project": "sea-pms",
+  "provider": "SEA-PMS (Nest API + control plane)",
+  "consumer": "hub",
+  "source": "contract-sample",
+  "tools": [
+    "library_overview",
+    "library_tenants",
+    "library_accounts",
+    "library_account_action",
+    "library_onboarding_schema",
+    "library_onboarding_state",
+    "library_onboarding_step"
+  ],
+  "answers": {
+    "library_overview": {
+      "console_url": "https://demo.pms.id.vn/admin",
+      "environment": "demo",
+      "version": "2026.11.25",
+      "status": "ok",
+      "tenants_count": 2,
+      "notes": ""
+    },
+    "library_tenants": {
+      "tenants": [
+        {
+          "tenant_id": "acme-demo",
+          "name": "Acme Demo",
+          "hosts": [
+            "demo.pms.id.vn"
+          ],
+          "status": "active",
+          "plan": "standard",
+          "created_at": "2026-10-01T00:00:00Z",
+          "agent_install_url": "https://demo.pms.id.vn/agent/install",
+          "agent_install_command": "irm https://demo.pms.id.vn/agent/install | iex"
+        },
+        {
+          "tenant_id": "t2",
+          "name": "Khách 2",
+          "hosts": [
+            "t2.pms.id.vn"
+          ],
+          "status": "active",
+          "plan": "standard",
+          "created_at": "2026-10-01T00:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "library_accounts": {
+      "accounts": [
+        {
+          "account_id": "acc-1",
+          "login": "admin",
+          "display_name": "Admin",
+          "email": "admin@example.test",
+          "role": "owner",
+          "active": true,
+          "locked": false,
+          "mfa_enabled": true,
+          "passkeys": 0,
+          "last_sign_in_at": "2026-11-24T08:00:00Z"
+        },
+        {
+          "account_id": "acc-2",
+          "login": "letan",
+          "display_name": "Letan",
+          "email": "letan@example.test",
+          "role": "front_office",
+          "active": true,
+          "locked": false,
+          "mfa_enabled": false,
+          "passkeys": 0,
+          "last_sign_in_at": "2026-11-24T08:00:00Z"
+        }
+      ]
+    },
+    "library_onboarding_schema": {
+      "steps": [
+        {
+          "id": "customer",
+          "title": "Khách hàng",
+          "description": "",
+          "fields": [
+            {
+              "id": "name",
+              "label": "Tên khách hàng",
+              "type": "text",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            },
+            {
+              "id": "admin_email",
+              "label": "Email quản trị",
+              "type": "email",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "title": "Kiểm tra",
+          "description": "",
+          "fields": []
+        }
+      ]
+    },
+    "library_onboarding_state": {
+      "onboarding_id": "ob-1",
+      "tenant_id": null,
+      "name": "Khách thử",
+      "current_step": "customer",
+      "completed_steps": [],
+      "values": {
+        "name": "Khách thử"
+      },
+      "readiness": [
+        {
+          "id": "db",
+          "label": "Có cơ sở dữ liệu",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ready": true
+    }
+  }
+}

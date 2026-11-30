@@ -1,0 +1,33 @@
+/* Motion (RT-0863, ADR 0114): 150–300 ms, explains a change of state, never blocks input. Content rises in with a short
+   stagger; route changes cross-fade through the View Transitions API where the browser has it. Everything here is
+   switched off when the person asks the system for reduced motion. */
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+
+.page > *, .detail-page > *, .wiz > * { animation: rise-in var(--motion-base) var(--ease) both; }
+.page > :nth-child(2), .detail-page > :nth-child(2), .wiz > :nth-child(2) { animation-delay: calc(var(--motion-stagger) * 1); }
+.page > :nth-child(3), .detail-page > :nth-child(3), .wiz > :nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); }
+.page > :nth-child(4), .detail-page > :nth-child(4), .wiz > :nth-child(4) { animation-delay: calc(var(--motion-stagger) * 3); }
+.page > :nth-child(n + 5), .detail-page > :nth-child(n + 5), .wiz > :nth-child(n + 5) { animation-delay: calc(var(--motion-stagger) * 4); }
+
+.today-item, .rq:not(.head) { animation: rise-in var(--motion-base) var(--ease) both; }
+.today-item:nth-child(2), .rq:nth-child(2) { animation-delay: 30ms; }
+.today-item:nth-child(3), .rq:nth-child(3) { animation-delay: 60ms; }
+.today-item:nth-child(4), .rq:nth-child(4) { animation-delay: 90ms; }
+.today-item:nth-child(n + 5), .rq:nth-child(n + 5) { animation-delay: 120ms; }
+
+details > summary { transition: color var(--fast) var(--ease); }
+details[open] > :not(summary) { animation: rise-in var(--motion-fast) var(--ease) both; }
+
+/* Route changes: the old view lifts away, the new one settles in; the side rail stays put. */
+::view-transition-old(root) { animation: vt-out var(--motion-fast) var(--ease) both; }
+::view-transition-new(root) { animation: vt-in var(--motion-base) var(--ease) both; }
+.side { view-transition-name: side-rail; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .btn:active, .btn.primary:hover, .kpi:hover { transform: none; }
+}

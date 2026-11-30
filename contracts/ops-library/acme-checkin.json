@@ -1,0 +1,138 @@
+{
+  "project": "acme-checkin",
+  "provider": "SeaCheckin (online check-in)",
+  "consumer": "hub",
+  "source": "contract-sample",
+  "tools": [
+    "library_overview",
+    "library_tenants",
+    "library_accounts",
+    "library_account_action",
+    "library_onboarding_schema",
+    "library_onboarding_state",
+    "library_onboarding_step"
+  ],
+  "answers": {
+    "library_overview": {
+      "console_url": "https://checkin.example.test/admin",
+      "environment": "prod",
+      "version": "0.9.4",
+      "status": "degraded",
+      "tenants_count": 2,
+      "notes": "Đang đồng bộ lại"
+    },
+    "library_tenants": {
+      "tenants": [
+        {
+          "tenant_id": "hotel-1",
+          "name": "Khách sạn 1",
+          "hosts": [
+            "h1.checkin.example.test"
+          ],
+          "status": "active",
+          "plan": "standard",
+          "created_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tenant_id": "hotel-2",
+          "name": "Khách sạn 2",
+          "hosts": [
+            "h2.checkin.example.test"
+          ],
+          "status": "suspended",
+          "plan": "standard",
+          "created_at": "2026-10-01T00:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "library_accounts": {
+      "accounts": [
+        {
+          "account_id": "acc-1",
+          "login": "fo-admin",
+          "display_name": "Fo-Admin",
+          "email": "fo-admin@example.test",
+          "role": "hotel_admin",
+          "active": true,
+          "locked": false,
+          "mfa_enabled": true,
+          "passkeys": 0,
+          "last_sign_in_at": null
+        }
+      ]
+    },
+    "library_onboarding_schema": {
+      "steps": [
+        {
+          "id": "customer",
+          "title": "Khách hàng",
+          "description": "",
+          "fields": [
+            {
+              "id": "name",
+              "label": "Tên khách hàng",
+              "type": "text",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            },
+            {
+              "id": "admin_email",
+              "label": "Email quản trị",
+              "type": "email",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            },
+            {
+              "id": "plan",
+              "label": "Gói",
+              "type": "select",
+              "required": false,
+              "options": [
+                {
+                  "value": "basic",
+                  "label": "Cơ bản"
+                },
+                {
+                  "value": "pro",
+                  "label": "Nâng cao"
+                }
+              ],
+              "hint": "",
+              "max": null
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "title": "Kiểm tra",
+          "description": "",
+          "fields": []
+        }
+      ]
+    },
+    "library_onboarding_state": {
+      "onboarding_id": "ob-1",
+      "tenant_id": null,
+      "name": "Khách thử",
+      "current_step": "customer",
+      "completed_steps": [],
+      "values": {
+        "name": "Khách thử"
+      },
+      "readiness": [
+        {
+          "id": "db",
+          "label": "Có cơ sở dữ liệu",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ready": true
+    }
+  }
+}

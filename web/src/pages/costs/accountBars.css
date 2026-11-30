@@ -1,0 +1,11 @@
+.ubar-account { padding: 8px 0; }
+.ubar-account h3 small { font-weight: 400; opacity: 0.7; }
+.ubar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 3px 0; }
+.ubar-name { width: 28px; font-variant-numeric: tabular-nums; }
+.ubar { flex: 0 0 160px; height: 8px; border-radius: 4px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.ubar-fill { display: block; height: 100%; }
+.ubar-ok .ubar-fill { background: #2e9e5b; }
+.ubar-warning .ubar-fill { background: #d9a21b; }
+.ubar-critical .ubar-fill { background: #d64545; }
+.ubar-num { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.ubar-note { font-size: 0.85em; opacity: 0.75; }

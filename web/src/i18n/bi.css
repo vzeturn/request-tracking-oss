@@ -1,0 +1,26 @@
+/* ==== Bilingual labels (RT-0996): English on screen, Vietnamese on hover, focus or a long press ====
+   Both texts sit in one grid cell, so the label is always as wide as the longer one and the layout never jumps when
+   the language flips. Each layer stretches to the cell and inherits text-align, so a centred button stays centred.
+   Hover only counts on devices that really hover; touch goes through reveal.ts (data-reveal). */
+.bi { display: inline-grid; vertical-align: baseline; max-width: 100%; }
+.bi > span { grid-area: 1 / 1; min-width: 0; transition: opacity var(--fast, 120ms) var(--ease, ease); }
+.bi > .bi-vi { opacity: 0; }
+.bi > span:first-child::after { content: ' '; font-size: 0; } /* keeps the two names apart for assistive tech */
+
+/* The Vietnamese shows when the label itself, or the control it names, is hovered, keyboard-focused or long-pressed. */
+:is(:focus-visible, .field:focus-within > label, [data-reveal]) .bi > .bi-vi,
+.bi[data-reveal] > .bi-vi { opacity: 1; }
+:is(:focus-visible, .field:focus-within > label, [data-reveal]) .bi > .bi-en,
+.bi[data-reveal] > .bi-en { opacity: 0; }
+@media (hover: hover) {
+  .bi:hover > .bi-vi,
+  :is(a, button, summary, label, th, [role="button"], [role="tab"], [role="menuitem"]):hover .bi > .bi-vi { opacity: 1; }
+  .bi:hover > .bi-en,
+  :is(a, button, summary, label, th, [role="button"], [role="tab"], [role="menuitem"]):hover .bi > .bi-en { opacity: 0; }
+}
+/* A plain label (not inside a control) hints that it can be hovered or tapped. */
+.bi[data-tip] { text-decoration: underline dotted color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+a .bi[data-tip], button .bi[data-tip] { text-decoration: none; }
+/* Inside a single-line, clipped box (pills, chips) each layer clips on its own instead of widening the box. */
+.bi-clip .bi > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .bi > span { transition: none; } }

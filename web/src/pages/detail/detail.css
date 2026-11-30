@@ -1,0 +1,44 @@
+/* Request detail page design pass (RT-0177): one card voice, readable line length, calmer chrome, phone-sized targets.
+   Tokens only (tokens.css): no new colours or faces. */
+
+/* Title: the one display line of the page, balanced over at most two or three lines. */
+.detail-page .detail-head { display: grid; gap: var(--s2); }
+.detail-page .detail-head .eyebrow { margin-top: var(--s1); }
+.detail-page .detail-head h1 { margin: 0 0 var(--s1); max-width: 34ch; font-size: clamp(22px, 1.1rem + 0.9vw, 30px); line-height: 1.22; text-wrap: balance; }
+.detail-page .detail-head .row { gap: var(--s2); row-gap: var(--s2); }
+
+/* Every card on the page sits at the same height: hairline edge, one soft lift, the same large radius. */
+.detail-page .card, .detail-page .banner { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 7%, transparent), var(--card-lift); }
+.detail-page .card-head h2 { font-size: var(--text-title); line-height: 24px; letter-spacing: -0.005em; }
+
+/* Long text reads at about 70 characters a line with a comfortable leading. */
+.detail-page .dl { gap: var(--s5); }
+.detail-page .dl h3 { margin-bottom: var(--s2); }
+.detail-page .dl p, .detail-page .dl .pre, .detail-page .rich-text { max-width: 70ch; line-height: 1.65; }
+.detail-page .tl-bubble .pre, .detail-page .tl-bubble .rich-text { max-width: 70ch; line-height: 1.6; }
+.detail-page .criteria { max-width: 70ch; }
+
+/* Pictures inside a description open the in-page viewer. */
+.rich-text a.rich-img { cursor: zoom-in; border-radius: var(--radius-md); }
+.rich-text a.rich-img img { transition: box-shadow var(--fast) var(--ease); }
+.rich-text a.rich-img:hover img { box-shadow: 0 0 0 1px var(--color-border), var(--shadow-2); }
+.shot { cursor: zoom-in; }
+
+/* Attachments inside a timeline message: a little smaller, no second box around them. */
+.detail-page .tl-bubble .gallery { grid-template-columns: repeat(auto-fill, minmax(min(132px, 38vw), 1fr)); gap: var(--s2) var(--s3); }
+.detail-page .tl-bubble .files .file { background: transparent; }
+
+@media (max-width: 760px) {
+  .detail-page .detail-head h1 { font-size: 22px; line-height: 28px; }
+  .detail-page .card-head h2 { font-size: var(--text-body); }
+  .detail-page .dl p, .detail-page .dl .pre, .detail-page .rich-text { font-size: var(--text-body); line-height: 1.6; }
+}
+
+/* Touch screens: every control the thumb uses is at least 44 px tall. */
+@media (pointer: coarse) {
+  .detail-page .btn.sm, .detail-page .dtab { min-height: var(--ctl-md); }
+  .detail-page .tl-filter { position: relative; height: 36px; }
+  .detail-page .tl-filter::after { content: ''; position: absolute; inset: -4px 0; }
+  .detail-page .tl-run, .detail-page .tl-more { display: inline-flex; align-items: center; min-height: var(--ctl-md); }
+  .detail-page .gallery-toggle { min-height: var(--ctl-md); }
+}

@@ -1,0 +1,137 @@
+/* "Quỹ đạo" (orbit), the AI-Futurism design language of Request Tracking (RT-0863, ADR 0114).
+   Deep-space dark and a clean luminous light; frosted glass with a solid fallback; fine glowing edges; one accent
+   gradient kept for the primary action and AI elements. Tier 1 primitives feed tier 2 roles named after W3C DTCG
+   groups (color, font, space, radius, shadow, motion); components read roles only. Light is the base; dark follows
+   the system or an explicit data-theme. Every colour literal of the app lives in this file. */
+:root {
+  /* ---- tier 1: primitives ---- */
+  --space-950: #05070f; --space-900: #080b17; --space-850: #0c1122; --space-800: #111830; --space-750: #161e3a;
+  --space-700: #1c2545; --space-600: #2a3458; --space-500: #636e96; --space-300: #9ea8cb; --space-100: #e8ecff;
+  --lumen-0: #ffffff; --lumen-50: #f5f7fd; --lumen-100: #eef1f9; --lumen-150: #e6eaf6; --lumen-200: #dde2f0;
+  --lumen-500: #7a84a4; --lumen-700: #464f6e; --lumen-900: #0b1024;
+  --cyan-300: #67e8f9; --cyan-700: #0e7490; --indigo-300: #a5b4fc; --indigo-700: #4338ca;
+  --violet-300: #c4b5fd; --violet-700: #6d28d9; --violet-900: #2a1d55;
+  --mint-300: #6ee7b7; --mint-700: #047857; --mint-50: #e2f6ee; --mint-950: #0b2a22;
+  --rose-300: #fda4af; --rose-700: #be123c; --rose-50: #fde7eb; --rose-950: #34121e;
+  --amber-300: #fdba74; --amber-700: #9a4108; --amber-50: #fdeedd; --amber-950: #33200f;
+  --sky-300: #93c5fd; --sky-700: #1d4ed8; --sky-50: #e5edff; --sky-950: #122041;
+  --lilac-50: #f0e9ff;
+
+  /* Legacy primitive names (Đêm Hội An) still read by a few components: mapped onto the new palette. */
+  --night: var(--space-900); --night-deep: var(--space-950); --glass: var(--space-850); --glass-2: var(--space-750); --edge: var(--space-600);
+  --fg: var(--space-100); --mute: var(--space-300); --dim: var(--space-500); --gold: var(--cyan-300); --gold-light: var(--indigo-300);
+  --lantern: var(--violet-300); --jade: var(--mint-300); --rose: var(--rose-300); --ember: var(--amber-300); --periwinkle: var(--sky-300);
+  --violet: var(--violet-300);
+
+  /* ---- type: two families, both with full Vietnamese coverage ---- */
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: var(--font-sans);
+  --text-micro: 11px; --text-caption: 12px; --text-sm: 14px; --text-body: 16px; --text-title: 18px; --text-heading: 26px; --text-display: 34px; --text-figure: 30px;
+  --leading-tight: 1.25; --leading-body: 1.55; --measure: 72ch;
+  /* Two control heights only: 40 for compact rows and toolbars, 44 for every primary touch target. */
+  --ctl-sm: 40px; --ctl-md: 44px;
+  --tabbar-h: 64px; --sheet-gap: 48px;
+
+  /* ---- space, radius ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 18px; --radius-xl: 26px; --radius-full: 9999px;
+
+  /* ---- motion: 150–300 ms, one easing; everything stops under prefers-reduced-motion (motion.css) ---- */
+  --motion-fast: 160ms; --motion-base: 240ms; --motion-slow: 300ms; --motion-stagger: 40ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: var(--motion-fast); --base: var(--motion-base); --ease: var(--motion-ease);
+
+  /* ---- tier 2: colour roles, light ---- */
+  --color-canvas: var(--lumen-50); --color-surface: var(--lumen-0); --color-sunken: var(--lumen-100); --color-hover: var(--lumen-150);
+  --color-text: var(--lumen-900); --color-text-muted: var(--lumen-700); --color-border: var(--lumen-500); --color-hairline: var(--lumen-200);
+  --color-accent: var(--violet-700); --color-accent-hover: var(--indigo-700); --color-accent-text: var(--violet-700);
+  --color-on-accent: var(--lumen-0); --color-brand: var(--cyan-700); --color-focus: var(--indigo-700);
+  --color-positive: var(--mint-700); --color-positive-surface: var(--mint-50);
+  --color-negative: var(--rose-700); --color-negative-surface: var(--rose-50);
+  --color-warning: var(--amber-700); --color-warning-surface: var(--amber-50);
+  --color-info: var(--sky-700); --color-info-surface: var(--sky-50);
+  --color-review: var(--violet-700); --color-review-surface: var(--lilac-50);
+  /* Frosted glass: translucent surface + edge; solid --color-surface where backdrop-filter is missing. */
+  --color-glass: rgb(255 255 255 / 74%); --color-glass-edge: rgb(255 255 255 / 90%); --color-glass-line: rgb(67 56 202 / 12%);
+  --color-scrim: rgb(11 16 36 / 45%);
+  /* The one accent gradient: primary action and AI elements only. */
+  --gradient-accent: linear-gradient(120deg, var(--cyan-700), var(--indigo-700) 55%, var(--violet-700));
+  --gradient-accent-hover: linear-gradient(120deg, var(--indigo-700), var(--violet-700));
+  --gradient-aurora:
+    radial-gradient(900px 480px at 8% -12%, rgb(14 116 144 / 10%), transparent 70%),
+    radial-gradient(800px 460px at 96% -8%, rgb(109 40 217 / 9%), transparent 70%);
+  /* Project colours: one hue per project (set as --hue), tone fixed here so every hue reads equally calm. */
+  --proj-l: 0.47; --proj-c: 0.13; --proj-stripe-l: 0.62;
+
+  /* ---- shadow and glow ---- */
+  --shadow-1: 0 1px 2px rgb(11 16 36 / 5%), 0 8px 24px -16px rgb(11 16 36 / 18%);
+  --shadow-2: 0 2px 6px rgb(11 16 36 / 6%), 0 18px 44px -22px rgb(11 16 36 / 28%);
+  --shadow-inset: inset 0 1px 0 var(--color-glass-edge);
+  --glow: 0 8px 24px -10px rgb(67 56 202 / 55%), 0 0 0 1px rgb(109 40 217 / 18%);
+  --glow-soft: 0 0 16px -2px rgb(67 56 202 / 35%);
+  --glow-focus: 0 0 0 4px rgb(67 56 202 / 18%);
+  --float-shadow: 0 24px 64px -20px rgb(11 16 36 / 35%);
+  --card-lift: var(--shadow-1);
+  color-scheme: light;
+}
+/* Touch screens get no compact controls: every target meets the 44px minimum (WCAG 2.5.5 / Apple HIG). */
+@media (pointer: coarse) { :root { --ctl-sm: var(--ctl-md); } }
+
+/* ---- tier 2: colour roles, dark (deep space). Written twice: system preference, then explicit choice. ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-canvas: var(--space-900); --color-surface: var(--space-850); --color-sunken: var(--space-950); --color-hover: var(--space-750);
+    --color-text: var(--space-100); --color-text-muted: var(--space-300); --color-border: var(--space-500); --color-hairline: var(--space-700);
+    --color-accent: var(--indigo-300); --color-accent-hover: var(--violet-300); --color-accent-text: var(--indigo-300);
+    --color-on-accent: var(--space-950); --color-brand: var(--cyan-300); --color-focus: var(--cyan-300);
+    --color-positive: var(--mint-300); --color-positive-surface: var(--mint-950);
+    --color-negative: var(--rose-300); --color-negative-surface: var(--rose-950);
+    --color-warning: var(--amber-300); --color-warning-surface: var(--amber-950);
+    --color-info: var(--sky-300); --color-info-surface: var(--sky-950);
+    --color-review: var(--violet-300); --color-review-surface: var(--violet-900);
+    --color-glass: rgb(17 24 48 / 62%); --color-glass-edge: rgb(165 180 252 / 10%); --color-glass-line: rgb(103 232 249 / 14%);
+    --color-scrim: rgb(5 7 15 / 62%);
+    --gradient-accent: linear-gradient(120deg, var(--cyan-300), var(--indigo-300) 55%, var(--violet-300));
+    --gradient-accent-hover: linear-gradient(120deg, var(--indigo-300), var(--violet-300));
+    --gradient-aurora:
+      radial-gradient(900px 520px at 6% -14%, rgb(103 232 249 / 11%), transparent 70%),
+      radial-gradient(820px 520px at 98% -10%, rgb(196 181 253 / 12%), transparent 70%),
+      radial-gradient(1200px 600px at 50% 120%, rgb(67 56 202 / 12%), transparent 70%);
+    --proj-l: 0.83; --proj-c: 0.09; --proj-stripe-l: 0.72;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 30px -18px rgb(0 0 0 / 70%);
+    --shadow-2: 0 2px 8px rgb(0 0 0 / 35%), 0 22px 54px -24px rgb(0 0 0 / 80%);
+    --glow: 0 8px 28px -10px rgb(103 232 249 / 45%), 0 0 0 1px rgb(165 180 252 / 30%);
+    --glow-soft: 0 0 18px -2px rgb(103 232 249 / 35%);
+    --glow-focus: 0 0 0 4px rgb(103 232 249 / 20%);
+    --float-shadow: 0 32px 80px -24px rgb(0 0 0 / 70%);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --color-canvas: var(--space-900); --color-surface: var(--space-850); --color-sunken: var(--space-950); --color-hover: var(--space-750);
+  --color-text: var(--space-100); --color-text-muted: var(--space-300); --color-border: var(--space-500); --color-hairline: var(--space-700);
+  --color-accent: var(--indigo-300); --color-accent-hover: var(--violet-300); --color-accent-text: var(--indigo-300);
+  --color-on-accent: var(--space-950); --color-brand: var(--cyan-300); --color-focus: var(--cyan-300);
+  --color-positive: var(--mint-300); --color-positive-surface: var(--mint-950);
+  --color-negative: var(--rose-300); --color-negative-surface: var(--rose-950);
+  --color-warning: var(--amber-300); --color-warning-surface: var(--amber-950);
+  --color-info: var(--sky-300); --color-info-surface: var(--sky-950);
+  --color-review: var(--violet-300); --color-review-surface: var(--violet-900);
+  --color-glass: rgb(17 24 48 / 62%); --color-glass-edge: rgb(165 180 252 / 10%); --color-glass-line: rgb(103 232 249 / 14%);
+  --color-scrim: rgb(5 7 15 / 62%);
+  --gradient-accent: linear-gradient(120deg, var(--cyan-300), var(--indigo-300) 55%, var(--violet-300));
+  --gradient-accent-hover: linear-gradient(120deg, var(--indigo-300), var(--violet-300));
+  --gradient-aurora:
+    radial-gradient(900px 520px at 6% -14%, rgb(103 232 249 / 11%), transparent 70%),
+    radial-gradient(820px 520px at 98% -10%, rgb(196 181 253 / 12%), transparent 70%),
+    radial-gradient(1200px 600px at 50% 120%, rgb(67 56 202 / 12%), transparent 70%);
+  --proj-l: 0.83; --proj-c: 0.09; --proj-stripe-l: 0.72;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 30px -18px rgb(0 0 0 / 70%);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / 35%), 0 22px 54px -24px rgb(0 0 0 / 80%);
+  --glow: 0 8px 28px -10px rgb(103 232 249 / 45%), 0 0 0 1px rgb(165 180 252 / 30%);
+  --glow-soft: 0 0 18px -2px rgb(103 232 249 / 35%);
+  --glow-focus: 0 0 0 4px rgb(103 232 249 / 20%);
+  --float-shadow: 0 32px 80px -24px rgb(0 0 0 / 70%);
+  color-scheme: dark;
+}

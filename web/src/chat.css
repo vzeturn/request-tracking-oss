@@ -1,0 +1,29 @@
+/* RT-0369: chat intake page; the bubbles, cards and layout come from voice.css. */
+.chat-quote { margin: 0; padding: var(--s2) var(--s3); border-left: 3px solid var(--color-accent); background: var(--color-sunken); border-radius: var(--radius-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-files { display: grid; gap: 4px; }
+.chat-files input { max-width: 100%; }
+.chat-log-full { max-height: none; }
+.chat-done { align-self: stretch; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.voice-input textarea.input { resize: vertical; min-height: 44px; max-height: 160px; }
+/* RT-0472: files in the chat — paperclip, chips above the input, a quiet outline while dragging. */
+.chat-input { flex-wrap: wrap; min-width: 0; }
+.chat-clip { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background var(--fast), color var(--fast); }
+.chat-clip:hover { background: var(--color-hover); color: var(--color-text); }
+.chat-clip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.chat-clip:disabled { opacity: 0.5; cursor: default; }
+.chat-chips { flex: 1 0 100%; min-width: 0; max-width: 100%; display: flex; gap: var(--s2); margin: 0; padding: 0 0 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.chat-chip { flex: none; display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 4px 4px 4px; border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-sunken); font-size: var(--text-caption); }
+.chat-chip img, .chat-chip-ext { flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); object-fit: cover; }
+.chat-chip-ext { display: grid; place-items: center; background: var(--color-surface); color: var(--color-text-muted); font-size: var(--text-micro); font-weight: 600; text-transform: uppercase; }
+.chat-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-chip-x { flex: none; width: 24px; height: 24px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-muted); font-size: 16px; line-height: 1; cursor: pointer; }
+.chat-chip-x:hover { background: var(--color-hover); color: var(--color-text); }
+.chat-chip-x:focus-visible { outline: 2px solid var(--color-focus); }
+.chat-file-problem { margin: var(--s1) 0 0; }
+.bubble-files { display: block; margin-top: 4px; font-size: var(--text-caption); opacity: 0.85; overflow-wrap: anywhere; }
+.voice-chat.chat-drop { outline: 2px dashed var(--color-accent); outline-offset: 4px; border-radius: var(--radius-lg); }
+@media (pointer: coarse) { .chat-chip-x { width: 32px; height: 32px; } }
+/* RT-0581: capability requests the owner files through the chat. */
+.chat-cap-list { margin: 0; padding-left: var(--s4); display: grid; gap: 2px; overflow-wrap: anywhere; }
+.chat-cap-warn { border-color: color-mix(in srgb, var(--color-warning) 55%, transparent); background: var(--color-warning-surface); }
+.chat-cap-warn h3 { color: var(--color-warning); }

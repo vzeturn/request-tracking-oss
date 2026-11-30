@@ -1,0 +1,21 @@
+node_modules
+web/dist/
+.wrangler/
+.dev.vars
+deploy/secrets/
+# Rendered by scripts/wrangler-config.mjs from wrangler.template.jsonc + the private overlay (RT-1541).
+/wrangler.jsonc
+*.log
+agent/hubsync/dist/
+e2e/.state/
+test-results/
+playwright-report/
+__pycache__/
+coverage/
+eval/results/
+.provenance/
+.worktrees/
+.terraform/
+*.tfstate
+*.tfstate.*
+deploy/code-runner/rt-deploy/

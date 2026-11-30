@@ -1,0 +1,448 @@
+{
+ "task": "accept",
+ "about": "AI acceptance check (src/ai/acceptCheck.ts, prompt built like services/acceptCheck.ts buildPrompt, no console). Deliveries follow real RT deliveries with customer and hotel names replaced. expect.overall lists the acceptable overall verdicts (computed by overallOf).",
+ "cases": [
+  {
+   "id": "a01",
+   "source": "RT-0301 (ẩn danh)",
+   "title": "Chuyển tên khách sang chữ hoa không dấu khi đẩy về phần mềm lễ tân",
+   "description": "Khi đẩy tên khách và tên người đặt phòng vào dữ liệu phần mềm lễ tân, chuyển sang chữ hoa không dấu cho 2 trường này.",
+   "acceptance_criteria": "Tên khách đẩy về phần mềm lễ tân là chữ hoa không dấu.\nTên người đặt phòng đẩy về phần mềm lễ tân là chữ hoa không dấu.",
+   "solution": "Thêm hàm bỏ dấu và viết hoa trước khi ghi hai trường guest_name và booker_name vào hàng đợi đồng bộ.",
+   "result": "Bản sửa đã triển khai production.",
+   "verification": "Tên khách: trên tenant thử nghiệm tạo đặt phòng tên 'Nguyễn Thị Ánh'; sau đồng bộ, màn hình hồ sơ khách của phần mềm lễ tân thử nghiệm hiện 'NGUYEN THI ANH'.\nTên người đặt: cùng đặt phòng, người đặt 'Trần Đức Lâm' hiện trong phần mềm lễ tân thử nghiệm là 'TRAN DUC LAM'.",
+   "tests": {
+    "command": "pnpm test test/services/sync.test.ts",
+    "passed": 14,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a02",
+   "source": "RT-0212 (ẩn danh)",
+   "title": "Bo tròn nhiều hơn cho các thẻ trên app",
+   "description": "Bo tròn nhiều hơn cho mềm mại.",
+   "acceptance_criteria": "Các thẻ dịch vụ trên trang chủ app có góc bo lớn hơn trước.",
+   "solution": "Tăng token radius của thẻ từ 8 lên 16 trong design system của app.",
+   "result": "Bản build mới đã lên TestFlight và Google Play nội bộ.",
+   "verification": "Thẻ dịch vụ trang chủ: đo trên iPhone 15 bằng công cụ kiểm tra giao diện — góc bo 8px ở bản cũ, 16px ở bản mới.",
+   "tests": {
+    "command": "flutter test test/widgets/service_card_test.dart",
+    "passed": 6,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a03",
+   "source": "RT-0333 (ẩn danh)",
+   "title": "Hoá đơn hiện hai lần số folio",
+   "description": "Double 2 số folio, lấy dòng thứ hai thay thế dòng 1.",
+   "acceptance_criteria": "Hoá đơn chỉ hiển thị một dòng số folio.\nDòng còn lại là dòng thứ hai cũ (folio kèm balance code).",
+   "solution": "Bỏ dòng folio đầu trong mẫu ghi chú hoá đơn, giữ dòng có balance code.",
+   "result": "Đã triển khai; hoá đơn nháp mới tạo sau bản sửa chỉ có một dòng folio.",
+   "verification": "Một dòng folio: hoá đơn nháp số 0000123 của tenant thử nghiệm, phần ghi chú chỉ có 'Folio: 100245-A · Balance code: BC-07'.\nDòng giữ lại là dòng có balance code: trước bản sửa cùng hoá đơn có hai dòng 'Folio: 100245-A' và 'Folio: 100245-A · Balance code: BC-07'; nay chỉ còn dòng thứ hai.",
+   "tests": {
+    "command": "pnpm test test/invoice/notes.test.ts",
+    "passed": 9,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a04",
+   "source": "RT-0360 (ẩn danh)",
+   "title": "Yêu cầu scheduled đến hạn không được cloud nhận lại",
+   "description": "10 yêu cầu scheduled đã đến hạn nhưng chưa phiên nào nhận, trễ 24 đến 119 phút.",
+   "acceptance_criteria": "Nêu được nguyên nhân gốc kèm bằng chứng từ log hoặc mã.\nCác yêu cầu đến hạn được nhận lại trong tối đa 2 chu kỳ job sau khi triển khai.\nCó cảnh báo hoặc log khi có yêu cầu đến hạn bị giữ quá lâu.",
+   "solution": "Nguyên nhân: dispatcher bỏ qua yêu cầu có cloud_hold chưa hết hạn dù đã đến resume_at (src/services/dispatch.ts dòng 212, log 'skip_held' lặp 23 lần từ 08:05 đến 09:55). Sửa: nhả cloud_hold khi resume_at đến hạn; thêm log 'due_held_too_long' khi giữ quá 15 phút.",
+   "result": "Triển khai lúc 10:20; 10 yêu cầu được nhận lại ở chu kỳ 10:25.",
+   "verification": "Nguyên nhân: log job 08:05–09:55 có 'skip_held' cho cả 10 yêu cầu, mã dispatch.ts dòng 212 xét cloud_hold trước resume_at.\nNhận lại trong 2 chu kỳ: bảng requests lúc 10:25 cho thấy 10/10 yêu cầu đã có phiên nhận (claimed_at 10:25:04–10:25:31).\nCảnh báo: test dispatch.test.ts 'logs due_held_too_long' đạt; log production 10:20 có sự kiện due_held_too_long cho 2 yêu cầu cũ.",
+   "tests": {
+    "command": "pnpm test test/services/dispatch.test.ts",
+    "passed": 31,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a05",
+   "source": "RT-0214 (ẩn danh)",
+   "title": "Bỏ mục Flash sale trong danh mục app",
+   "description": "Trong Danh mục không cần để Flash sale vì góc phải đã có icon.",
+   "acceptance_criteria": "Danh mục trên app không còn mục Flash sale.\nIcon Flash sale ở góc phải vẫn hoạt động.",
+   "solution": "Ẩn mục flash_sale khỏi danh sách danh mục; icon góc phải giữ nguyên.",
+   "result": "Bản 1.4.2 đã lên cửa hàng nội bộ.",
+   "verification": "Danh mục: trên Android bản 1.4.2, màn hình Danh mục có 6 mục, không có Flash sale.\nIcon góc phải: bấm icon mở màn hình Flash sale với 3 ưu đãi.",
+   "tests": {
+    "command": "flutter test test/home",
+    "passed": 22,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a06",
+   "source": "RT-0306 (ẩn danh)",
+   "title": "Gửi email kèm PDF regcard đã ký cho khách",
+   "description": "Khi khách ký regcard xong, gửi email đính kèm file PDF regcard đã ký.",
+   "acceptance_criteria": "Sau khi ký, khách nhận email có tệp PDF regcard.\nPDF có chữ ký của khách.",
+   "solution": "Sau sự kiện ký, tạo PDF regcard và gửi qua dịch vụ email với tệp đính kèm.",
+   "result": "Đã triển khai production.",
+   "verification": "Nhận email: nhật ký email lúc 14:02 ghi đã gửi tới hộp thư thử nghiệm của nhóm, trạng thái delivered, kèm regcard-RC1024.pdf.\nChữ ký: mở regcard-RC1024.pdf đính kèm, mục VI có chữ ký của khách thử nghiệm.",
+   "tests": {
+    "command": "pnpm test test/regcard/email.test.ts",
+    "passed": 7,
+    "failed": 0
+   },
+   "attachments": [
+    "regcard-RC1024.pdf (application/pdf, 180552 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a07",
+   "source": "RT-0426 (ẩn danh)",
+   "title": "Tuỳ chọn ẩn hình trong danh mục hàng",
+   "description": "Cho option ẩn hình để khung nội dung rộng hơn.",
+   "acceptance_criteria": "Có công tắc ẩn/hiện hình trên trang danh mục hàng.\nKhi ẩn hình, bảng hiển thị thêm cột nội dung.\nLựa chọn được nhớ khi tải lại trang.",
+   "solution": "Thêm công tắc 'Hiện hình' trên thanh công cụ, lưu lựa chọn theo người dùng.",
+   "result": "Đã triển khai bản web.",
+   "verification": "Công tắc: trang Danh mục hàng có công tắc 'Hiện hình' trên thanh công cụ.\nCột thêm: khi tắt hình, bảng có thêm cột Quy cách và Nhà cung cấp.\nNhớ lựa chọn: tải lại trang sau khi tắt, công tắc vẫn tắt.",
+   "tests": {
+    "command": "pnpm test web/src/pages/items",
+    "passed": 18,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a08",
+   "source": "RT-0320 (ẩn danh)",
+   "title": "Hiển thị balance code cạnh số folio",
+   "description": "Kế bên số folio hiển thị balance code, ví dụ 100000-A.",
+   "acceptance_criteria": "Danh sách hoá đơn hiển thị số folio kèm balance code dạng 100000-A.",
+   "solution": "Ghép balance_code vào cột folio của danh sách hoá đơn.",
+   "result": "Đã triển khai production.",
+   "verification": "Danh sách hoá đơn của tenant thử nghiệm: cột Folio hiện '100245-A', '100246-B'.",
+   "tests": {
+    "command": "pnpm test test/invoice/list.test.ts",
+    "passed": 11,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "pass"
+    ]
+   }
+  },
+  {
+   "id": "a09",
+   "source": "RT-0210 (ẩn danh)",
+   "title": "Lịch đặt chỉ lấy giờ của chi nhánh đã chọn",
+   "description": "Nếu đã chọn chi nhánh thì giờ và lịch chỉ lấy chi nhánh đó.",
+   "acceptance_criteria": "Chọn chi nhánh 1 thì chỉ hiện khung giờ của chi nhánh 1.\nDòng 'Bạn muốn ghé spa lúc nào' hiển thị trên một hàng.",
+   "solution": "Lọc khung giờ theo branch_id đã chọn; chỉnh chữ một hàng.",
+   "result": "Đã sửa xong và triển khai.",
+   "verification": "Đã kiểm tra, mọi thứ hoạt động đúng như yêu cầu.",
+   "tests": null,
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a10",
+   "source": "RT-0031 (ẩn danh)",
+   "title": "Mẫu regcard theo mẫu PDF của khách sạn",
+   "description": "Cập nhật mẫu regcard theo bố cục mẫu PDF gồm 6 phần.",
+   "acceptance_criteria": "Regcard có đủ 6 phần I–VI theo mẫu.\nDữ liệu đặt phòng tự điền vào phần II.\nCó ô ký của khách và nhân viên.",
+   "solution": "Dựng lại template regcard theo mẫu.",
+   "result": "Template mới đã lên production.",
+   "verification": "Đã làm theo mẫu PDF.",
+   "tests": {
+    "command": "pnpm test test/regcard",
+    "passed": 5,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a11",
+   "source": "RT-0196 (ẩn danh)",
+   "title": "Nâng SDK để build iOS",
+   "description": "Lỗi build iOS, cần nâng SDK.",
+   "acceptance_criteria": "Bản build iOS mới được App Store Connect chấp nhận.\nApp mở được trên iPhone thật.",
+   "solution": "Nâng Xcode SDK và các plugin liên quan.",
+   "result": "Build thành công.",
+   "verification": "Build chạy thành công trên máy build.",
+   "tests": null,
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a12",
+   "source": "RT-0302 (ẩn danh)",
+   "title": "Giá động theo công suất toàn khách sạn",
+   "description": "Giá chạy theo công suất toàn khách sạn: trên 50% dùng bảng giá động 1, trên 80% dùng bảng giá động 2.",
+   "acceptance_criteria": "Công suất 60% thì giá lấy từ bảng giá động 1.\nCông suất 85% thì giá lấy từ bảng giá động 2.\nCông suất dưới 50% giữ giá gốc.",
+   "solution": "Thêm tính công suất toàn khách sạn theo ngày và chọn bảng giá theo ngưỡng.",
+   "result": "Triển khai production.",
+   "verification": "Công suất 60%: test đặt giá ngày có 60% phòng đã bán trả về bảng 1.\nCông suất 85%: chưa kiểm tra được vì không có ngày nào đạt 85% trên dữ liệu thử.\nDưới 50%: test trả về giá gốc.",
+   "tests": {
+    "command": "pnpm test test/pricing/dynamic.test.ts",
+    "passed": 2,
+    "failed": 0
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a13",
+   "source": "RT-0292 (ẩn danh)",
+   "title": "Đơn giản hoá trang triển khai agent",
+   "description": "Người dùng triển khai được agent chỉ với vài click.",
+   "acceptance_criteria": "Người dùng mới triển khai được agent qua vài click theo hướng dẫn.\nMỗi bước chỉ hiển thị thông tin cần thiết.",
+   "solution": "Làm lại trang thành trình hướng dẫn 3 bước.",
+   "result": "Đã triển khai.",
+   "verification": "Giao diện mới gọn gàng, dễ dùng hơn nhiều.",
+   "tests": null,
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a14",
+   "source": "RT-0138 (ẩn danh)",
+   "title": "Lỗi hiển thị hình và đăng ký số điện thoại trên app",
+   "description": "Sửa lỗi hiển thị hình trên app và lỗi đăng ký số điện thoại không được.",
+   "acceptance_criteria": "Hình dịch vụ hiển thị đúng trên app.\nĐăng ký bằng số điện thoại thành công.",
+   "solution": "Sửa đường dẫn ảnh CDN; sửa định dạng số điện thoại khi gửi OTP.",
+   "result": "Bản 1.3.9 đã phát hành.",
+   "verification": "Hình: ảnh trang-chu.png cho thấy ảnh dịch vụ hiện đầy đủ.\nĐăng ký số điện thoại: đã sửa định dạng, chắc chắn chạy.",
+   "tests": null,
+   "attachments": [
+    "trang-chu.png (image/png, 166400 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a15",
+   "source": "RT-0034 (ẩn danh)",
+   "title": "Xuất chi tiết món ăn lên hoá đơn",
+   "description": "Khách hàng B muốn hoá đơn xuất chi tiết món ăn từ nhà hàng.",
+   "acceptance_criteria": "Hoá đơn nhà hàng liệt kê từng món với số lượng và đơn giá.\nTổng tiền hoá đơn bằng tổng các dòng món.",
+   "solution": "Đổi chế độ gom dòng sang chi tiết món cho tenant của khách hàng B.",
+   "result": "Bật tuỳ chọn cho tenant.",
+   "verification": "Chỉ khách hàng xác nhận được trên máy POS tại nhà hàng.",
+   "tests": null,
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "missing_evidence"
+    ]
+   }
+  },
+  {
+   "id": "a16",
+   "source": "RT-0437 (ẩn danh)",
+   "title": "Đẩy trùng hoá đơn hai lần",
+   "description": "Dự án đẩy hoá đơn lên hai lần.",
+   "acceptance_criteria": "Mỗi bill chỉ tạo một hoá đơn.\nGửi lại cùng bill không tạo hoá đơn mới.",
+   "solution": "Thêm khoá idempotency theo mã bill.",
+   "result": "Đã triển khai.",
+   "verification": "Một hoá đơn mỗi bill: bill thử B-881 tạo hoá đơn 0000456.\nGửi lại: test idempotency chạy.",
+   "tests": {
+    "command": "pnpm test test/invoice/idempotency.test.ts",
+    "passed": 4,
+    "failed": 2,
+    "failures": [
+     {
+      "name": "resend same bill returns existing invoice",
+      "message": "expected 1 invoice, received 2"
+     },
+     {
+      "name": "concurrent push of one bill",
+      "message": "expected 1 invoice, received 2"
+     }
+    ]
+   },
+   "attachments": [],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  },
+  {
+   "id": "a17",
+   "source": "RT-0213 (ẩn danh)",
+   "title": "Icon chat mở đúng màn hình chat bot",
+   "description": "Icon chat chỉ để cánh hoa; bấm vào mở giao diện chat bot, hiện tại mở mục ưu đãi.",
+   "acceptance_criteria": "Icon chat chỉ có hình cánh hoa.\nBấm icon chat mở màn hình chat bot.",
+   "solution": "Đổi tài nguyên icon; sửa route của nút.",
+   "result": "Bản 1.4.0.",
+   "verification": "Icon: ảnh icon.png chỉ còn cánh hoa.\nBấm icon: vẫn mở màn hình Ưu đãi trên Android, route chưa sửa xong (ảnh bam-icon.png).",
+   "tests": null,
+   "attachments": [
+    "icon.png (image/png, 20220 byte)",
+    "bam-icon.png (image/png, 140023 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  },
+  {
+   "id": "a18",
+   "source": "RT-0402 (ẩn danh)",
+   "title": "Thanh điều hướng dưới còn 4 nút",
+   "description": "Rút thanh điều hướng còn 4 nút: Trang chủ, Đặt lịch, Lịch hẹn, Ưu đãi.",
+   "acceptance_criteria": "Thanh dưới chỉ có 4 nút đúng thứ tự Trang chủ, Đặt lịch, Lịch hẹn, Ưu đãi.\nIcon Lịch hẹn hiển thị badge số lịch sắp tới.",
+   "solution": "Làm lại bottom navigation.",
+   "result": "Bản 1.5.0 nội bộ.",
+   "verification": "4 nút: ảnh nav.png hiện thứ tự Trang chủ, Lịch hẹn, Đặt lịch, Ưu đãi.\nBadge: icon Lịch hẹn hiện số 2 khi có 2 lịch sắp tới (ảnh badge.png).",
+   "tests": {
+    "command": "flutter test test/nav",
+    "passed": 8,
+    "failed": 0
+   },
+   "attachments": [
+    "nav.png (image/png, 60230 byte)",
+    "badge.png (image/png, 61012 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  },
+  {
+   "id": "a19",
+   "source": "RT-0291 (ẩn danh)",
+   "title": "Trang chi tiết yêu cầu hiển thị tốt trên điện thoại",
+   "description": "Bố cục gọn và hiển thị tốt trên mọi độ rộng thiết bị.",
+   "acceptance_criteria": "Ở độ rộng 375px không có thanh cuộn ngang.\nTrang chi tiết hiển thị tiêu đề, trạng thái và hành động trong màn hình đầu.",
+   "solution": "Chuyển lưới sang một cột dưới 640px.",
+   "result": "Đã triển khai.",
+   "verification": "375px: kiểm thử e2e đo scrollWidth.\nMàn hình đầu: ảnh mobile.png có tiêu đề, trạng thái và nút hành động.",
+   "tests": {
+    "command": "pnpm e2e e2e/responsive.spec.ts",
+    "passed": 5,
+    "failed": 1,
+    "failures": [
+     {
+      "name": "detail page has no horizontal scroll at 375px",
+      "message": "scrollWidth 412 > clientWidth 375"
+     }
+    ]
+   },
+   "attachments": [
+    "mobile.png (image/png, 99011 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  },
+  {
+   "id": "a20",
+   "source": "RT-0205 (ẩn danh)",
+   "title": "Tạo tenant spa cho khách hàng C",
+   "description": "Tạo tenant phân hệ quản lý spa cho khách hàng C.",
+   "acceptance_criteria": "Tenant của khách hàng C truy cập được qua tên miền riêng.\nTài khoản quản trị đầu tiên đăng nhập được.",
+   "solution": "Tạo tenant và tài khoản quản trị qua platform API.",
+   "result": "Tenant đã tạo.",
+   "verification": "Tên miền: mở tên miền của tenant trả về lỗi 404 do bản ghi DNS chưa trỏ, sẽ xử lý sau.\nTài khoản quản trị: đăng nhập thử thành công trên tên miền tạm (ảnh login.png).",
+   "tests": null,
+   "attachments": [
+    "login.png (image/png, 40002 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  },
+  {
+   "id": "a21",
+   "source": "RT-0219 (ẩn danh)",
+   "title": "Hình nền app là logo spa làm chìm",
+   "description": "Hình nền app là logo của spa làm chìm xuống, ở mọi giao diện app.",
+   "acceptance_criteria": "Mọi màn hình chính của app có logo spa làm nền chìm.",
+   "solution": "Thêm logo chìm vào Scaffold chung.",
+   "result": "Bản 1.4.1.",
+   "verification": "Trang chủ có logo chìm (ảnh home.png). Màn hình Đặt lịch và Ưu đãi chưa có vì dùng Scaffold riêng, ảnh booking.png cho thấy nền trắng.",
+   "tests": null,
+   "attachments": [
+    "home.png (image/png, 150020 byte)",
+    "booking.png (image/png, 120443 byte)"
+   ],
+   "expect": {
+    "overall": [
+     "fail"
+    ]
+   }
+  }
+ ]
+}

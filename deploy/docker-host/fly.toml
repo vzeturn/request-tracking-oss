@@ -1,0 +1,40 @@
+# RT-1042: Docker host for RT cloud sessions (docs/DOCKER_HOST.md), in the same Fly org as the hub's other apps.
+# Deploy: fly deploy -c deploy/docker-host/fly.toml --remote-only --depot=false
+app = "rt-docker-host"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+swap_size_mb = 2048
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PUBLISH_PORT_LO = "40000"
+  PUBLISH_PORT_HI = "40999"
+
+[mounts]
+  source = "docker_data"
+  destination = "/data"
+  initial_size = "20gb"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 40
+    hard_limit = 60
+  [[http_service.checks]]
+    grace_period = "60s"
+    interval = "60s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-4x"
+  memory = "4gb"

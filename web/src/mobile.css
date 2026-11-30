@@ -1,0 +1,67 @@
+/* ==== Phone layout pass (RT-0236): rows, card heads, dialogs as bottom sheets, filter strip. ==== */
+
+/* Dialogs on every width: the body scrolls, the head and the footer stay in view. */
+.dialog { display: flex; flex-direction: column; overflow: hidden; }
+.dialog-head, .dialog-foot { flex: none; }
+.dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+@media (max-width: 760px) {
+  /* ---- dialogs become bottom sheets ---- */
+  .backdrop { place-items: end stretch; padding: 0; }
+  .dialog {
+    width: 100%; max-height: calc(100dvh - var(--sheet-gap)); border-width: 1px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0; animation: sheet-up var(--base) var(--ease);
+  }
+  .dialog-head { padding: var(--s2) var(--s4) 0; }
+  .dialog-head::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto var(--s3); border-radius: var(--radius-full); background: var(--color-hairline); }
+  .dialog-body { padding: var(--s4); }
+  .dialog-foot { padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-hairline); background: var(--color-surface); }
+  .dialog-foot .btn { flex: 1 1 0; min-width: max-content; }
+  .dialog .input, .dialog .select, .dialog textarea { width: 100%; }
+  /* Checkbox labels: the box stays beside its (possibly long) text, and the whole label is a full-height target. */
+  label.row:has(> input[type=checkbox]) { flex-wrap: nowrap; align-items: flex-start; min-height: var(--ctl-md); padding-block: var(--s2); }
+  label.row > input[type=checkbox] { flex: none; margin-top: 2px; }
+
+  /* ---- list rows: the title is never cut; pills and actions get their own line when there are several ---- */
+  .dr { gap: var(--s1) var(--s3); padding-block: var(--s3); }
+  .dr .t { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+  /* Secondary lines wrap (and break inside long ids/emails) instead of ending in an ellipsis. */
+  .dr .sub { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .dr .act { flex-direction: row; align-items: center; justify-content: flex-end; gap: var(--s2); }
+  .dr .act .btn { min-height: var(--ctl-sm); }
+  .dr:has(> .act > :nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
+  .dr:has(> .act > :nth-child(2)) > .act { justify-content: flex-start; flex-wrap: wrap; }
+  .dr:has(> .act > :nth-child(2)) > .act > .pill + .btn,
+  .dr:has(> .act > :nth-child(2)) > .act > :first-child.btn { margin-left: auto; }
+  .dr:has(> .act > :nth-child(2)) > .act > .btn.ghost:last-child { margin-right: calc(-1 * var(--s3)); }
+
+  /* ---- card heads: the title keeps its room; the button drops below rather than squeezing it ---- */
+  .card-head { flex-wrap: wrap; row-gap: var(--s2); }
+  .card-head > :first-child { flex: 1 1 14ch; min-width: 0; }
+  .card-head > .btn, .card-head > a.btn { flex: none; }
+
+  /* ---- request rows: full title, then meta and status on one line ---- */
+  .rq { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title title' 'meta status' 'note note'; row-gap: 6px; align-items: center; }
+  .rq > .cell { display: contents; }
+  .rq .title { grid-area: title; display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; white-space: normal; }
+  .rq .meta-line { grid-area: meta; min-width: 0; }
+  .rq .wait-note { grid-column: 1 / -1; white-space: normal; }
+  .rq > .rq-status { grid-area: status; justify-self: end; }
+
+  /* ---- status filter tiles: a 4-column grid (4 + 3 tiles), every tile whole inside the screen ---- */
+  .kpis:not(.cols-2):not(.cols-3) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .kpis:not(.cols-2):not(.cols-3) > .kpi {
+    min-width: 0; min-height: var(--ctl-md); grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'icon n' 't t';
+    align-items: center; column-gap: var(--s1); padding: var(--s1) 6px;
+  }
+  .kpis:not(.cols-2):not(.cols-3) > .kpi .k-icon { grid-area: icon; }
+  .kpis:not(.cols-2):not(.cols-3) > .kpi .n { grid-area: n; }
+  /* a longer short label ("Chờ năng lực") wraps to a second line instead of ending in an ellipsis */
+  .kpis:not(.cols-2):not(.cols-3) > .kpi .t { grid-area: t; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+  /* ---- small links get a full-height hit area ---- */
+  .crumb a { display: inline-flex; align-items: center; min-height: var(--ctl-md); margin-block: calc((var(--ctl-md) - 16px) / -2); }
+
+  /* ---- wide content scrolls in its own box, never the page ---- */
+  pre { max-width: 100%; overflow-x: auto; }
+}

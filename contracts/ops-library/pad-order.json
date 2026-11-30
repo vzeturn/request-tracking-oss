@@ -1,0 +1,120 @@
+{
+  "project": "pad-order",
+  "provider": "LGC-PadOrder (platform host)",
+  "consumer": "hub",
+  "source": "contract-sample",
+  "tools": [
+    "library_overview",
+    "library_tenants",
+    "library_accounts",
+    "library_account_action",
+    "library_onboarding_schema",
+    "library_onboarding_state",
+    "library_onboarding_step"
+  ],
+  "answers": {
+    "library_overview": {
+      "console_url": "https://order.example.test/platform",
+      "environment": "prod",
+      "version": "1.14.0",
+      "status": "ok",
+      "tenants_count": 2,
+      "notes": ""
+    },
+    "library_tenants": {
+      "tenants": [
+        {
+          "tenant_id": "spa-a",
+          "name": "Spa A",
+          "hosts": [
+            "a.order.example.test"
+          ],
+          "status": "active",
+          "plan": "standard",
+          "created_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tenant_id": "rest-b",
+          "name": "Nhà hàng B",
+          "hosts": [
+            "b.order.example.test"
+          ],
+          "status": "active",
+          "plan": null,
+          "created_at": "2026-10-01T00:00:00Z"
+        }
+      ],
+      "next_cursor": "c2"
+    },
+    "library_accounts": {
+      "accounts": [
+        {
+          "account_id": "acc-1",
+          "login": "operator",
+          "display_name": "Operator",
+          "email": "operator@example.test",
+          "role": "platform_admin",
+          "active": true,
+          "locked": false,
+          "mfa_enabled": true,
+          "passkeys": 1,
+          "last_sign_in_at": "2026-11-24T08:00:00Z"
+        }
+      ]
+    },
+    "library_onboarding_schema": {
+      "steps": [
+        {
+          "id": "customer",
+          "title": "Khách hàng",
+          "description": "",
+          "fields": [
+            {
+              "id": "name",
+              "label": "Tên khách hàng",
+              "type": "text",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            },
+            {
+              "id": "admin_email",
+              "label": "Email quản trị",
+              "type": "email",
+              "required": true,
+              "options": [],
+              "hint": "",
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "title": "Kiểm tra",
+          "description": "",
+          "fields": []
+        }
+      ]
+    },
+    "library_onboarding_state": {
+      "onboarding_id": "ob-1",
+      "tenant_id": null,
+      "name": "Khách thử",
+      "current_step": "customer",
+      "completed_steps": [],
+      "values": {
+        "name": "Khách thử"
+      },
+      "readiness": [
+        {
+          "id": "db",
+          "label": "Có cơ sở dữ liệu",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ready": true
+    }
+  }
+}

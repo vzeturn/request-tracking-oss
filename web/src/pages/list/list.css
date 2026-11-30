@@ -1,0 +1,102 @@
+/* Request list (RT-0366 L3): status groups, saved views, load-more, and a title column that keeps its room. */
+@media (min-width: 1021px) {
+  .rq { grid-template-columns: 84px minmax(280px, 1fr) 56px 156px 72px 96px; gap: var(--s3); }
+  .rq .title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 20px; }
+}
+.group-toggle { align-items: center; padding: 0; white-space: nowrap; }
+.saved-views, .saved-views-form { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.saved-views-form .input { width: 200px; }
+.rq-group { display: grid; }
+.rq-group-head {
+  display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s5); width: 100%; text-align: left;
+  background: var(--color-sunken); border: 0; border-bottom: 1px solid var(--color-hairline);
+  color: var(--color-text); cursor: pointer; font: inherit;
+}
+.rq-group-head:hover { background: var(--color-hover); }
+.rq-group-head:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.load-more { display: flex; justify-content: center; padding: var(--s4); border-top: 1px solid var(--color-hairline); }
+@media (max-width: 760px) {
+  .rq-group-head { padding-inline: var(--s4); }
+}
+@media (max-width: 760px) {
+  .saved-views { grid-column: 1 / -1; }
+  .saved-views-form { width: 100%; }
+  .saved-views-form .input { width: 100%; flex: 1 1 100%; }
+}
+
+/* Phone filters (RT-0366 L4): one button opens the bottom sheet that holds every filter. */
+.filter-btn { gap: var(--s2); width: 100%; justify-content: center; }
+.filter-sheet { display: grid; gap: var(--s3); }
+.filter-sheet .select, .filter-sheet .input { width: 100%; max-width: none; }
+.filter-sheet .group-toggle { min-height: var(--ctl-md); }
+.filter-sheet .saved-views { padding-top: var(--s3); border-top: 1px solid var(--color-hairline); }
+.filter-sheet .saved-views .select { flex: 1 1 100%; }
+@media (max-width: 760px) {
+  .toolbar-filters.is-sheet { display: block; }
+  /* Compact status chip: icon + one short word; the full state stays in the tooltip and the accessible name. */
+  .rq-status .pill .pill-full { display: none; }
+  .rq-status .pill .pill-short { display: inline; }
+  .rq > .rq-status > .pill { padding-inline: var(--s2); }
+}
+@media (min-width: 761px) { .pill .pill-short { display: none; } }
+@media (max-width: 760px) { :not(.rq-status) > .pill .pill-short { display: none; } }
+
+.rows.is-stale { opacity: 0.55; transition: opacity var(--fast) var(--ease); }
+
+/* "Hôm nay" box (RT-0518 A2): the owner's five most pressing requests of the day, above the tiles. */
+.today { padding: var(--s3) var(--s5); display: grid; gap: var(--s2); }
+.today-head { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.today-head h2 { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--text-body); font-weight: 600; margin: 0; }
+.today-head h2 svg { color: var(--color-accent-text); }
+.today-source { flex: 1 1 auto; min-width: 0; }
+.today-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.today-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); row-gap: 2px; align-items: center;
+  padding: var(--s2) 0; border-top: 1px solid var(--color-hairline);
+}
+.today-item > .today-main, .today-item > .today-reason { grid-column: 1; }
+.today-item > .today-why { grid-column: 1 / -1; }
+.today-actions { grid-column: 2; grid-row: 1 / span 2; }
+.today-item:first-child { border-top: 0; padding-top: 0; }
+.today-main { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.today-link { display: flex; align-items: baseline; gap: var(--s3); flex: 1 1 auto; min-width: 0; color: var(--color-text); }
+.today-link:hover .today-title { text-decoration: underline; }
+.today-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.today-link .code { flex: none; color: var(--color-text-muted); }
+.today-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.today-meta { display: inline-flex; align-items: center; gap: var(--s2); flex: none; }
+.today-reason { margin: 0; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-why { padding: var(--s2) var(--s3); border-radius: var(--radius-md); background: var(--color-sunken); display: grid; gap: var(--s1); }
+.today-why p { margin: 0; }
+.today-actions { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
+.today-empty { margin: 0; }
+/* RT-0862: 7-day flow tiles under the box, compact and wrapping on narrow screens. */
+.today-flow-wrap { display: grid; gap: var(--s1); padding-top: var(--s2); border-top: 1px solid var(--color-hairline); }
+.today-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--s2); margin: 0; }
+.today-tile { display: grid; gap: 2px; padding: var(--s1) var(--s2); border-radius: var(--radius-md); background: var(--color-sunken); min-width: 0; }
+.today-tile dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-tile dd { margin: 0; font-weight: 600; }
+.today-flow-note { margin: 0; }
+.today-flow-title { margin: 0; }
+@media (max-width: 760px) {
+  .today { padding: var(--s3) var(--s4); }
+  .today-main { flex-wrap: wrap; }
+  .today-title, .today-reason { white-space: normal; }
+  .today-item { grid-template-columns: minmax(0, 1fr); }
+  .today-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+}
+
+/* Search by words (RT-0518 A4): the AI's reading of a sentence as chips with Vì sao? / Sửa / Bỏ. */
+.ask-btn { flex: none; }
+.search-chips { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--color-hairline); background: var(--color-sunken); }
+.search-chips-row { display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap; }
+.search-chips-lead { display: inline-flex; align-items: center; gap: var(--s1); color: var(--color-text-muted); }
+.search-chip-list { display: flex; gap: var(--s2); flex-wrap: wrap; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-width: 0; }
+.search-chip { background: var(--color-surface); }
+.search-chip-x { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-muted); cursor: pointer; }
+.search-chip-x:hover { background: var(--color-hover); color: var(--color-text); }
+.search-chip-x:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.search-chips-actions { display: inline-flex; gap: var(--s1); }
+.search-chips-why { display: grid; gap: var(--s1); }
+.search-chips-why p { margin: 0; }
+.search-note { margin: 0; padding: var(--s2) var(--s4); }

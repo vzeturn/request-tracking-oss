@@ -1,0 +1,11 @@
+/* "Trợ lý AI" card (RT-0518 A3) in the request's side panel; look follows the "Hôm nay" box. */
+.assist .card-head { flex-wrap: wrap; gap: var(--s2); }
+.assist .card-head h2 { display: inline-flex; align-items: center; gap: var(--s2); }
+.assist .card-head h2 svg { color: var(--color-accent-text); }
+.assist-buttons, .assist-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.assist-out { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--radius-md); background: var(--color-sunken); }
+.assist-kind { margin: 0; color: var(--color-text-muted); }
+.assist-text { margin: 0; overflow-wrap: anywhere; }
+.assist-why { padding: var(--s2) var(--s3); border-top: 1px solid var(--color-hairline); display: grid; gap: var(--s1); }
+.assist-why p { margin: 0; }
+.assist-fail { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius-md); background: var(--color-sunken); color: var(--color-text-muted); }

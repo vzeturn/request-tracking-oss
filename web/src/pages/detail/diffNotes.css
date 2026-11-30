@@ -1,0 +1,25 @@
+/* Line notes on a delivered diff (RT-1535, Orca F1): a plain table, monospace, one row per diff line. */
+.diff-notes .dn-file { margin-block-end: var(--s4); overflow-x: auto; }
+.diff-notes .dn-path { font-family: var(--font-mono); font-size: var(--text-sm); margin-block-end: var(--s2); }
+.dn-table { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-size: var(--text-caption); }
+.dn-table td { padding: 1px var(--s2); vertical-align: top; }
+.dn-no { color: var(--color-text-muted); text-align: end; user-select: none; width: 1%; white-space: nowrap; }
+.dn-gutter { width: 1%; }
+.dn-code { white-space: pre-wrap; word-break: break-word; }
+.dn-add { background: var(--color-positive-surface); }
+.dn-del { background: var(--color-negative-surface); }
+.dn-hunk td { color: var(--color-info); background: var(--color-info-surface); }
+.dn-plus {
+  inline-size: 24px; block-size: 24px; border-radius: var(--radius-sm); border: 1px solid var(--color-accent);
+  background: var(--color-surface); color: var(--color-accent); cursor: pointer; line-height: 1; font-weight: 700;
+}
+.dn-plus:focus-visible { box-shadow: var(--glow-focus); outline: none; }
+.dn-notes-row td { padding-block: var(--s2); font-family: var(--font-sans); font-size: var(--text-sm); }
+.dn-note { margin: 0 0 var(--s1); }
+.dn-note.dn-outdated, .dn-item.dn-outdated .dn-body { text-decoration: line-through; color: var(--color-text-muted); }
+.dn-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+.dn-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.dn-ref { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-text-muted); }
+.dn-pill.dn-outdated { color: var(--color-warning); background: var(--color-warning-surface); }
+.dn-pill.dn-resolved { color: var(--color-positive); background: var(--color-positive-surface); }
+.dn-pill.dn-sent { color: var(--color-info); background: var(--color-info-surface); }

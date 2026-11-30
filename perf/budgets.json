@@ -1,0 +1,97 @@
+{
+  "_doc": "Per-project release performance budget (RT-1172). null = not applicable to this project type (library/config: no served API, bundle or database); every project still carries an explicit entry. Raise a number only with a reason in the commit message. Library/config repos budget the run time of their main command as p95_ms. request-tracking p95 is watched by the canary SLO and load/hub-smoke.js, so only its bundle is gated here.",
+  "version": 1,
+  "projects": {
+    "request-tracking": {
+      "repo": "example-org/request-tracking",
+      "p95_ms": null,
+      "bundle_gz_kb": 240,
+      "slow_query_ms": null,
+      "measure_cmd": "node scripts/perf-measure.mjs"
+    },
+    "acme-checkin": {
+      "repo": "example-org/acme-checkinonline",
+      "p95_ms": 1000,
+      "bundle_gz_kb": 260,
+      "slow_query_ms": 200,
+      "measure_cmd": null
+    },
+    "harbor-membership": {
+      "repo": "example-org/acme-harbor-membership",
+      "p95_ms": 800,
+      "bundle_gz_kb": 260,
+      "slow_query_ms": 100,
+      "measure_cmd": null
+    },
+    "sea-pms": {
+      "repo": "example-org/acme-pms",
+      "p95_ms": 1500,
+      "bundle_gz_kb": 300,
+      "slow_query_ms": 300,
+      "measure_cmd": null
+    },
+    "pad-order": {
+      "repo": "example-org/acme-pad-order",
+      "p95_ms": 800,
+      "bundle_gz_kb": 220,
+      "slow_query_ms": 100,
+      "measure_cmd": null
+    },
+    "spa-membership": {
+      "repo": "example-org/acme-spa-membership",
+      "p95_ms": 800,
+      "bundle_gz_kb": 260,
+      "slow_query_ms": 100,
+      "measure_cmd": null
+    },
+    "acme-einvoice": {
+      "repo": "example-org/acme-einvoice",
+      "p95_ms": 1200,
+      "bundle_gz_kb": 200,
+      "slow_query_ms": 200,
+      "measure_cmd": null
+    },
+    "store-pos": {
+      "repo": "example-org/store-pos",
+      "p95_ms": 1000,
+      "bundle_gz_kb": 260,
+      "slow_query_ms": 200,
+      "measure_cmd": null
+    },
+    "channel-link-sync": {
+      "repo": "example-org/sr-channel-link-api",
+      "p95_ms": 1000,
+      "bundle_gz_kb": null,
+      "slow_query_ms": 200,
+      "measure_cmd": null
+    },
+    "wifi-hub": {
+      "repo": "example-org/wifi-hub",
+      "p95_ms": 600,
+      "bundle_gz_kb": 180,
+      "slow_query_ms": 50,
+      "measure_cmd": null
+    },
+    "dev-library": {
+      "repo": "example-org/devlibrary",
+      "p95_ms": 2000,
+      "bundle_gz_kb": null,
+      "slow_query_ms": null,
+      "measure_cmd": null
+    },
+    "acme-inventory": {
+      "repo": "example-org/acme-inventory",
+      "p95_ms": 1000,
+      "bundle_gz_kb": 260,
+      "slow_query_ms": 200,
+      "measure_cmd": null
+    },
+    "claude-code-config": {
+      "repo": "example-org/claude-code-config",
+      "p95_ms": 2000,
+      "bundle_gz_kb": null,
+      "slow_query_ms": null,
+      "measure_cmd": null
+    }
+  }
+}

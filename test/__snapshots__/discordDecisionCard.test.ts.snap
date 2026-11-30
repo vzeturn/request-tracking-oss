@@ -1,0 +1,199 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`decision card on Discord (RT-0864) > collapses to "✓ Đã chọn" with no buttons once the owner answers 1`] = `
+{
+  "components": [],
+  "embeds": [
+    {
+      "color": 8150271,
+      "description": "Cấp cho trợ lý AI: quyền ghi repo LGC-PadOrder?
+✓ Đã chọn: **Cấp cho cả tổ chức**",
+      "footer": {
+        "text": "RT-0042 · Chủ dự án",
+      },
+      "title": "✓ Đã chọn · Cấp quyền",
+      "url": "https://rt.test/r/42",
+    },
+  ],
+}
+`;
+
+exports[`decision card on Discord (RT-0864) > renders a multi-select ask as a string select with max_values > 1 1`] = `
+{
+  "components": [
+    {
+      "components": [
+        {
+          "custom_id": "dq:7:s",
+          "max_values": 3,
+          "min_values": 1,
+          "options": [
+            {
+              "description": "Vừa · Một lần cấp dùng cho mọi dự án cùng tổ chức, không phải xin lại.",
+              "emoji": {
+                "name": "🟡",
+              },
+              "label": "Cấp cho cả tổ chức (Đề xuất)",
+              "value": "0",
+            },
+            {
+              "description": "Thấp · Cấp hẹp cho dự án này; dự án khác cần thì xin lại.",
+              "emoji": {
+                "name": "🟢",
+              },
+              "label": "Chỉ dự án pad-order",
+              "value": "1",
+            },
+            {
+              "description": "Vừa · Bỏ phần cần quyền này; AI làm phần còn lại và ghi rõ phần bỏ.",
+              "emoji": {
+                "name": "🟡",
+              },
+              "label": "Không cấp",
+              "value": "2",
+            },
+          ],
+          "placeholder": "Chọn một hoặc nhiều phương án",
+          "type": 3,
+        },
+      ],
+      "type": 1,
+    },
+    {
+      "components": [
+        {
+          "custom_id": "dq:7:x",
+          "label": "Khác…",
+          "style": 2,
+          "type": 2,
+        },
+        {
+          "label": "Mở web",
+          "style": 5,
+          "type": 2,
+          "url": "https://rt.test/r/42",
+        },
+      ],
+      "type": 1,
+    },
+  ],
+  "embeds": [
+    {
+      "color": 8150271,
+      "description": "**Cấp cho trợ lý AI: quyền ghi repo LGC-PadOrder?**
+🟡 Vừa · **Cấp cho cả tổ chức** (Đề xuất) — Một lần cấp dùng cho mọi dự án cùng tổ chức, không phải xin lại.
+🟢 Thấp · **Chỉ dự án pad-order** — Cấp hẹp cho dự án này; dự án khác cần thì xin lại.
+🟡 Vừa · **Không cấp** — Bỏ phần cần quyền này; AI làm phần còn lại và ghi rõ phần bỏ.",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Cần gì",
+          "value": "quyền ghi repo LGC-PadOrder",
+        },
+        {
+          "inline": true,
+          "name": "Vì sao",
+          "value": "git push trả 403",
+        },
+        {
+          "inline": true,
+          "name": "Nếu không cấp",
+          "value": "RT-0042 dừng ở phần cần quyền này; AI chỉ làm được phần còn lại.",
+        },
+      ],
+      "footer": {
+        "text": "RT-0042 · trả lời một chạm · chọn được nhiều",
+      },
+      "title": "◆ Cần quyết định · Cấp quyền",
+      "url": "https://rt.test/r/42",
+    },
+  ],
+}
+`;
+
+exports[`decision card on Discord (RT-0864) > renders the open card AskUserQuestion-style 1`] = `
+{
+  "components": [
+    {
+      "components": [
+        {
+          "custom_id": "dq:7:o:0",
+          "emoji": {
+            "name": "🟡",
+          },
+          "label": "Cấp cho cả tổ chức (Đề xuất)",
+          "style": 1,
+          "type": 2,
+        },
+        {
+          "custom_id": "dq:7:o:1",
+          "emoji": {
+            "name": "🟢",
+          },
+          "label": "Chỉ dự án pad-order",
+          "style": 2,
+          "type": 2,
+        },
+        {
+          "custom_id": "dq:7:o:2",
+          "emoji": {
+            "name": "🟡",
+          },
+          "label": "Không cấp",
+          "style": 2,
+          "type": 2,
+        },
+      ],
+      "type": 1,
+    },
+    {
+      "components": [
+        {
+          "custom_id": "dq:7:x",
+          "label": "Khác…",
+          "style": 2,
+          "type": 2,
+        },
+        {
+          "label": "Mở web",
+          "style": 5,
+          "type": 2,
+          "url": "https://rt.test/r/42",
+        },
+      ],
+      "type": 1,
+    },
+  ],
+  "embeds": [
+    {
+      "color": 8150271,
+      "description": "**Cấp cho trợ lý AI: quyền ghi repo LGC-PadOrder?**
+🟡 Vừa · **Cấp cho cả tổ chức** (Đề xuất) — Một lần cấp dùng cho mọi dự án cùng tổ chức, không phải xin lại.
+🟢 Thấp · **Chỉ dự án pad-order** — Cấp hẹp cho dự án này; dự án khác cần thì xin lại.
+🟡 Vừa · **Không cấp** — Bỏ phần cần quyền này; AI làm phần còn lại và ghi rõ phần bỏ.",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Cần gì",
+          "value": "quyền ghi repo LGC-PadOrder",
+        },
+        {
+          "inline": true,
+          "name": "Vì sao",
+          "value": "git push trả 403",
+        },
+        {
+          "inline": true,
+          "name": "Nếu không cấp",
+          "value": "RT-0042 dừng ở phần cần quyền này; AI chỉ làm được phần còn lại.",
+        },
+      ],
+      "footer": {
+        "text": "RT-0042 · trả lời một chạm",
+      },
+      "title": "◆ Cần quyết định · Cấp quyền",
+      "url": "https://rt.test/r/42",
+    },
+  ],
+}
+`;

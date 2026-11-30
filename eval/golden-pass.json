@@ -1,0 +1,31 @@
+{
+  "source": "run",
+  "fingerprint": "0da44661d05be7e623b0af5d1e683f50cf51da2891bdd3837c057d21df0aef25",
+  "model": "claude-haiku-5-5",
+  "runs": 1,
+  "at": "2026-11-29T16:43:29.754Z",
+  "task_runs": {
+    "triage": 1,
+    "accept": 1,
+    "signals": 1,
+    "health": 1
+  },
+  "task_fingerprints": {
+    "triage": "c1e18df2c5d89fbde378e5c52eb1162d3083119e6a8181db0250fc2041f37da7",
+    "accept": "f269b3046e933005172b9f47e4b36463b0870dbb234af28df8d6652547fd00d7",
+    "signals": "67a260c6642bb96d2cff0f1923ddbafc4207d5b6a9ea42f883e6578b08e68412",
+    "health": "48111d74aaaabb2e8b7a4db3acff6743ab1890ce5510723f1727039d7a909537"
+  },
+  "scores": {
+    "triage": 97,
+    "accept": 85.7,
+    "signals": 95,
+    "health": 100
+  },
+  "baseline": {
+    "triage": 98,
+    "accept": 87.7,
+    "signals": 95,
+    "health": 96.7
+  }
+}

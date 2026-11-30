@@ -1,0 +1,7 @@
+Request Tracking
+
+This repository holds no deployment identity: account ids, domains, organisation names and keys come from a private
+overlay and from secrets (docs/DEPLOY-CONFIG.md). Names that appear in examples, tests and sample data are made up.
+
+Third-party software: the dependencies listed in package.json and pnpm-lock.yaml are distributed under their own
+licences; each package carries its licence text in node_modules after `pnpm install`.

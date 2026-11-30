@@ -1,0 +1,18 @@
+{
+  "name": "Request Tracking",
+  "short_name": "RT",
+  "description": "Gửi, theo dõi và duyệt yêu cầu phát triển phần mềm, nhận thông báo ngay trên thiết bị.",
+  "lang": "vi",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0D0B1F",
+  "background_color": "#0D0B1F",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

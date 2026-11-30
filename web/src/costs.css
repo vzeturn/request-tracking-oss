@@ -1,0 +1,44 @@
+/* Monthly cost page: KPI tiles, one summary table, collapsed project cards. */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); padding: var(--s4) var(--s5); border-top: 1px solid var(--color-hairline); }
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: var(--s3) var(--s4); border-radius: var(--radius-sm, 8px); background: var(--color-sunken); }
+.kpi i { font-style: normal; font-size: var(--text-caption); color: var(--color-text-muted); }
+.kpi b { font-size: 1.25rem; line-height: 1.3; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi.pay { background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); }
+.kpi.pay b { color: var(--color-accent); }
+
+.ct { padding: 0 var(--s5) var(--s3); overflow-x: auto; }
+.ct-row { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(108px, 130px)); align-items: center; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--color-hairline); min-width: 560px; }
+.ct-row > span { font-variant-numeric: tabular-nums; }
+.ct-row > .num { text-align: right; }
+.ct-head { position: sticky; top: 0; font-size: var(--text-caption); color: var(--color-text-muted); border-bottom-width: 2px; }
+.ct-head > span:not(:first-child) { text-align: right; }
+.ct-row.zero { color: var(--color-text-muted); }
+.ct-row .pay { font-weight: 650; }
+.ct-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); position: relative; }
+.ct-bar { flex-basis: 100%; height: 3px; border-radius: 2px; background: transparent; }
+.ct-bar i { display: block; height: 100%; border-radius: 2px; background: var(--color-accent); opacity: .55; min-width: 0; }
+.ct-sum { border-bottom: 0; border-top: 2px solid var(--color-text); font-weight: 700; padding-top: var(--s3); }
+
+.cost-h { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s5) 0 var(--s2); font-size: 1.0625rem; }
+.cp > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s3) var(--s5); }
+.cp > summary::-webkit-details-marker { display: none; }
+.cp[open] > summary { border-bottom: 1px solid var(--color-hairline); }
+.cp-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; flex: 1 1 220px; }
+.cp-name h3 { margin: 0; font-size: 1rem; }
+.cp-why { font-size: var(--text-caption); color: var(--color-text-muted); }
+.cp-nums { display: flex; gap: var(--s5); }
+.cp-n { display: flex; flex-direction: column; align-items: flex-end; min-width: 92px; }
+.cp-n i { font-style: normal; font-size: var(--text-micro, 0.6875rem); color: var(--color-text-muted); }
+.cp-n b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.cp-n.pay b { font-weight: 700; }
+.cp-note { padding: var(--s2) var(--s5) 0; margin: 0; }
+.cp .dr .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp .sub-row .t { max-width: 70ch; }
+.cp-more { display: block; width: 100%; padding: var(--s3); border: 0; background: var(--color-sunken); color: var(--color-accent); font: inherit; cursor: pointer; }
+.cp-more:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .cp-nums { width: 100%; justify-content: space-between; gap: var(--s2); }
+  .cp-n { align-items: flex-start; min-width: 0; }
+  .kpis { padding-inline: var(--s4); }
+}
+.pay-gross { font-size: 0.55em; font-weight: 400; margin-right: var(--s2); }

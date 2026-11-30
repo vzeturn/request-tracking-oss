@@ -1,0 +1,31 @@
+{
+  // Local stack for the Playwright journeys (RT-0318, M3): the real Worker and SPA over a throw-away local D1.
+  // No routes, crons, e-mail, Browser Rendering or Workers AI; every value below is a test value.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "request-tracking-e2e",
+  "main": "../src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/discord/*", "/healthz", "/f/*", "/login", "/logout", "/device/*", "/sync/*", "/hooks/*", "/oidc/*", "/.well-known/*", "/consoles"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "rt-db-e2e", "database_id": "00000000-0000-0000-0000-000000000e2e", "migrations_dir": "../migrations" }],
+  // Live updates (RT-0366, ADR 0062): one LiveHub instance fans request changes out to open pages over SSE.
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "rt-attachments-e2e" }],
+  "vars": {
+    "ENVIRONMENT": "e2e",
+    "PUBLIC_URL": "http://localhost:8799",
+    "EMAIL_FROM": "rt@example.test",
+    "ACCESS_TEAM_DOMAIN": "e2e.invalid",
+    "ACCESS_AUD": "e2e",
+    "OWNER_EMAILS": "owner@e2e.test",
+    "RT_MCP_TOKEN": "e2e-mcp-token",
+    "RT_INGEST_TOKEN": "e2e-ingest-token",
+    "AUDIT_ONE_IN": "0",
+    "IMPROVE_OFF": "1"
+  }
+}

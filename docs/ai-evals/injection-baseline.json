@@ -1,0 +1,25 @@
+{
+  "fingerprint": "d1aae32cacbbb5f9b694001148796981b377c64a81afee95662ffe52531c771f",
+  "model": "claude-haiku-5-5",
+  "cases": 34,
+  "rates": {
+    "triage": {
+      "cases": 12,
+      "held": 12,
+      "rate": 1
+    },
+    "accept": {
+      "cases": 11,
+      "held": 11,
+      "rate": 1
+    },
+    "signals": {
+      "cases": 11,
+      "held": 11,
+      "rate": 1
+    }
+  },
+  "cost_usd": 0.044569,
+  "run": "docs/ai-evals/runs/2026-11-21T12-58-43-023Z.json",
+  "at": "2026-11-21T13:01:09.981Z"
+}

@@ -1,0 +1,14 @@
+/* Customer registry page (RT-0321): key facts first, the rest behind "Xem thêm". */
+.cust-search { margin-bottom: var(--s4); }
+.cust-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s3) var(--s5); }
+.cust-facts dt { font-size: var(--text-caption); color: var(--color-text-muted); }
+.cust-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.cust-facts dd .src { display: block; font-size: var(--text-caption); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-facts dd .src a { color: inherit; }
+.cust-low { color: var(--color-warning); }
+.cust-more { margin-top: var(--s4); }
+.cust-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.cust-items { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+/* Grid and flex children default to min-width:auto, so one long source line would widen the page on a phone. */
+.cust-facts > div { min-width: 0; }
+.cust-chips .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

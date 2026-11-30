@@ -1,0 +1,104 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "request-tracking",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // AsyncLocalStorage carries the request id into every log line (RT-0367).
+  "compatibility_flags": ["nodejs_als"],
+  // Your own copy answers on workers.dev until your overlay names a route (docs/DEPLOY-CONFIG.md).
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The Worker answers these; everything else is the SPA (no data in it), served straight from static assets.
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/discord/*", "/healthz", "/f/*", "/login", "/logout", "/device/*", "/sync/*", "/hooks/*", "/oidc/*", "/.well-known/*", "/consoles", "/cloud/kit", "/cloud/roadmap", "/cloud/roadmap/ack", "/ai-transparency", "/a/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "rt-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  // Live updates (RT-0366, ADR 0062): one LiveHub instance fans request changes out to open pages over SSE.
+  // Event-driven dispatch (RT-0522, ADR 0097): DispatchCoordinator serialises dispatch steps and holds waiting sessions.
+  "durable_objects": {
+    "bindings": [
+      { "name": "LIVE", "class_name": "LiveHub" },
+      { "name": "DISPATCH", "class_name": "DispatchCoordinator" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LiveHub"] },
+    { "tag": "v2", "new_sqlite_classes": ["DispatchCoordinator"] }
+  ],
+  // Approvals, answers and new incidents (RT-0522, ADR 0097); the 5-minute cron stays the safety net.
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "rt-events" }],
+    "consumers": [{ "queue": "rt-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "retry_delay": 10 }]
+  },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "rt-attachments" }],
+  // Version id and upload time of the running Worker, read by the deploy_log tool (RT-0795).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "send_email": [{ "name": "EMAIL" }],
+  // Browser Rendering: per-role page screenshots of the inspection console (RT-0193).
+  "browser": { "binding": "BROWSER" },
+  // Workers AI: Whisper speech-to-text for browsers without their own recognition (RT-0270).
+  "ai": { "binding": "AI" },
+  // Private bindings of one deployment (a model gateway reached through Workers VPC, the ops consoles of its projects as
+  // vpc_services / services named OPS_<PROJECT_ID>) are added by the overlay; see src/services/opsTransport.ts.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Everything of one deployment (domain, Access team and audiences, account id, routine and runner URLs) is set by
+  // the overlay; the values here are what a fresh local copy runs with.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_URL": "http://localhost:8787",
+    "EMAIL_FROM": "",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_CONSOLE_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "CF_ACCOUNT_ID": "",
+    // The hub as OIDC provider for the consoles' Access apps (RT-0255); secret and signing key are Worker secrets.
+    "OIDC_CLIENT_ID": "",
+    "ROUTINE_FIRE_URL": "",
+    // RT-1523 (ADR 0163): the hub's code runner (deploy/code-runner); its bearer is the secret CODE_RUNNER_TOKEN.
+    "CODE_RUNNER_URL": "",
+    // MCP doors behind a Cloudflare Access app (RT-0781, ADR 0111): doors listed in MCP_ACCESS_ENFORCE (mcp, cloud,
+    // inspect, partner) need a service token of audience MCP_ACCESS_AUD; a door in MCP_ACCESS_LOG only warns.
+    "MCP_ACCESS_AUD": "",
+    "MCP_ACCESS_ENFORCE": "",
+    "MCP_ACCESS_LOG": "",
+    // The OPS_* vpc_services bindings of the overlay, comma-separated (opsTransport.ts sends those over http://).
+    "OPS_VPC_BINDINGS": "",
+    // RT-1541: what names this deployment (docs/DEPLOY-CONFIG.md "Deployment identity"); the private overlay sets them.
+    // Organisation billed for the hub's costs (cost pages, monthly invoice); a deploy refuses it empty.
+    "BILLED_ORG": "",
+    // The partner's name in user-facing text; empty: "đối tác" / "partner".
+    "PARTNER_NAME": "",
+    // E-mail domain of the AI screenshot test accounts; empty: test.<host of PUBLIC_URL>.
+    "TEST_EMAIL_DOMAIN": "",
+    // Comma list of the deployment's own domains a verifier may never call; the PUBLIC_URL host is always internal.
+    "INTERNAL_DOMAINS": "",
+    // JSON {"billed_fly_org": "...", "app_projects": [["<regex>", "<project>"], ...]} for the cloud cost lines; empty: none.
+    "CLOUD_COST_CONFIG": "",
+    // Comma lists of projects the weekly UI review / customer guide and the log sweep use while their settings are unset.
+    "UI_REVIEW_PROJECTS": "",
+    "LOG_SWEEP_PROJECTS": "",
+    // The project nightly compatibility reports are filed on (<project>.compat/v1); empty: reports are refused.
+    "COMPAT_PROJECT": "",
+    // Fallback title, first line and rerun hint of a compatibility alert; empty: neutral texts.
+    "COMPAT_ALERT_TITLE": "",
+    "COMPAT_ALERT_INTRO": "",
+    "COMPAT_RERUN_HINT": "",
+    // claude.ai link of the shared roadmap artifact; empty: the roadmap sync is off.
+    "ROADMAP_ARTIFACT_URL": "",
+    // Deployment notes in the cloud brief and the lean brief ({hub} = PUBLIC_URL); empty: a neutral Docker line / none.
+    "CLOUD_BRIEF_SITE_NOTES": "",
+    "CLOUD_BRIEF_LEAN_NOTES": "",
+    // Weekly backup drill: the kit keys to load and an extra hand-over line ({hub} = PUBLIC_URL); empty: neutral texts.
+    "BACKUP_DRILL_KEYS": "",
+    "BACKUP_DRILL_NOTES": "",
+    // Comma list of legacy system names a partner_check reconciles against (partner group 5); empty: none.
+    "LEGACY_SYSTEM_NAMES": "",
+    // Organisation lanes of the routine accounts 1 and 2 (accountLanes.ts); empty: the account works every organisation.
+    "ROUTINE_ORGS": "",
+    "ROUTINE_ORGS_2": ""
+  },
+  "observability": { "enabled": true }
+}

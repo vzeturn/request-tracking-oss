@@ -1,0 +1,7 @@
+#!/bin/sh
+# Local release gate (RT-1172): blocks a push whose web bundle is over the budget of perf/budgets.json and files an RT.
+# Install once: pnpm perf:install-hook. Needs RT_INGEST_TOKEN in the environment to file the RT.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+pnpm build:web >/dev/null
+node scripts/perf-gate.mjs --project request-tracking --file-rt --version "$(git rev-parse --short HEAD)"

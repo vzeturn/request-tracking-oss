@@ -1,0 +1,12 @@
+{
+  "targets": [
+    { "name": "hub-d1", "kind": "d1", "database": "rt-db" },
+    { "name": "pms-ct-fo", "kind": "mssql", "database": "CT_1233_MM_PMS" },
+    { "name": "pms-ct-pms", "kind": "mssql", "database": "CT_1218_PMS" },
+    { "name": "pms-cloudtest-pg", "kind": "pg", "url_env": "PMS_DB_READONLY_URL", "fly_app": "acme-pms-cloudtest" },
+    { "name": "checkin", "kind": "pg", "url_env": "CHECKIN_DB_READONLY_URL", "fly_app": "app-arrival-db" },
+    { "name": "membership", "kind": "pg", "url_env": "MEMBERSHIP_DB_READONLY_URL", "fly_app": "app-membership-db" },
+    { "name": "einv", "kind": "pg", "url_env": "EINV_DB_READONLY_URL", "fly_app": "einvoice-db-prod" },
+    { "name": "padorder", "kind": "pending", "pending": "Fly Managed Postgres, 8 GB: larger than the scratch host's free disk, and every table has FORCE RLS while rt_drill_ro has no BYPASSRLS (MPG gives no superuser); needs an MPG restore into a temporary cluster (fly mpg restore --pitr-time)" }
+  ]
+}
