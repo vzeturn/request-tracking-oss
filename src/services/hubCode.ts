@@ -12,11 +12,11 @@ import { DEFAULT_CODE_BUDGET, loadCodeBudget, loadJobsPerRun, type CodeBudget } 
 import { Handoff, Pause, isPlan, workFull, type FullOutcome, type LoopState, type OnMerged } from './hubCodeFull';
 import { RISKY_READING, RISKY_ROUTER_SQL, RISKY_ROW_SQL, RISKY_RULES_VI, reviewChange, reviewNote, riskyLaneOn, type ReviewVerdict } from './hubCodeRisky';
 import { recordRoutingMiss } from './laneFit';
-import { OPEN_LOOP_SQL, closeLoop, dropLoop, openLoop, parseLoop, pausedLoops, saveLoop, staleLoops, takeLoop } from './hubCodeLoops';
-import { freeRows, laneHolds, type LaneHolds } from './hubCodeHolds';
+import { OPEN_LOOP_SQL, checkpointLoop, closeLoop, dropLoop, faultLoop, openLoop, parseLoop, pausedLoops, reclaimLoops, saveLoop, staleLoops, takeLoop } from './hubCodeLoops';
+import { freeRows, laneHolds, lostProjectRace, type LaneHolds } from './hubCodeHolds';
 import { planHint } from './hubCodeHandoff';
 import { mountedPath, openWorkspace, type WorkspaceRepo } from './hubCodeRepos';
-import { MAX_ROUND_TRIES, REROUTED_HANDOFF_SQL, ROUND_JOBS_SQL, TRANSIENT_FAIL_SQL, retryingRunner, type RetryOptions } from './hubCodeRetry';
+import { MAX_ROUND_TRIES, REROUTED_HANDOFF_SQL, ROUND_JOBS_SQL, TRANSIENT_FAIL_SQL, WORKSPACE_LOST, retryingRunner, transient, workspaceLost, type RetryOptions } from './hubCodeRetry';
 import {
   ACTIVE_PLAN_SQL, PLAN_DUE_SQL, planFromRow, planLines, savePlan, sliceDone, sliceFailed, sliceFocus, sliceRoundKey, stopPlan, type ActivePlan,
 } from './hubCodeSlices';
@@ -131,6 +131,20 @@ export interface HubCodeDeps {
   onMerged?: OnMerged;
   /** RT-1621: retry of transient runner/model errors (tests pass a no-wait sleep). */
   retry?: RetryOptions;
+  /** RT-1687 (ADR 0175): the Workflow instance driving this run (hubCodeDrive.ts); none = a cron tick. With an owner a
+   * transient fault pauses the job at its checkpoint instead of failing it, and a retried step takes its loops back. */
+  owner?: string;
+}
+
+/** RT-1687: is there anything for a run to do (a paused or lost loop, an eligible request)? The cron starts a drive only then. */
+export async function hubCodeWaiting(env: Env, now: number, tuning: EasyTuning): Promise<boolean> {
+  if (!laneOn(env, tuning)) return false;
+  const full = isFull(tuning);
+  if (full && ((await pausedLoops(env, 1)).length > 0 || (await staleLoops(env, now)).length > 0)) return true;
+  const row = await env.DB.prepare(
+    `SELECT r.id FROM requests r WHERE ${eligible(full, full && riskyLaneOn(tuning))} AND NOT ${OPEN_LOOP_SQL} AND (r.claimed_by = '' OR r.claim_until <= ?) LIMIT 1`,
+  ).bind(JSON.stringify(tuning.codeProjects), new Date(now).toISOString()).first();
+  return row !== null;
 }
 
 /** RT-1621: new jobs this run may start: `wanted`, never more than the runner has free (paused jobs hold their slot). */
@@ -158,6 +172,7 @@ export async function runHubCode(env: Env, now: number, tuning: EasyTuning, deps
   const risky = full && riskyLaneOn(tuning);
   const budget = full ? await loadCodeBudget(env) : DEFAULT_CODE_BUDGET;
   const live: LiveDeps = { ...deps, client: deps.client, runner: deps.runner, full, budget, risky };
+  if (full) await reclaimLoops(env, deps.owner ?? '', new Date(now).toISOString());
   if (full) await sweepLost(env, now, live);
   if (!(await dailyBudget(env, 'ops', now)).ok) return [];
   if ((deps.deadline ?? Number.POSITIVE_INFINITY) - (deps.clock ?? Date.now)() < MIN_TICK_MS) return [];
@@ -187,7 +202,7 @@ interface Job {
   started: number; clock: () => number; calls: number; cost: number; task: CodeTask; full: boolean;
   budget: CodeBudget; deadline: number; roundKey: string; plan: ActivePlan | null; onMerged?: OnMerged; retry?: RetryOptions;
   /** RT-1621: active ms of earlier ticks, the archive's commit, and the loop saved by the last tick. */
-  usedMs: number; baseSha: string; resume?: LoopState;
+  usedMs: number; baseSha: string; resume?: LoopState; owner: string;
   /** RT-1624: a risky-lane job (hubCodeRisky.ts), and the verdict of its last independent review ('' before one). */
   risky: boolean; review: string;
   /** RT-1621 (ADR 0173): the plan hint of a new job the router sized above one job ('' otherwise; a resumed loop keeps its own). */
@@ -251,6 +266,12 @@ async function runJob(env: Env, now: number, row: Row, deps: LiveDeps): Promise<
     await endJob(env, runId, 'skipped', 'claimed by someone else');
     return 'skipped';
   }
+  // RT-1687: two runs at once (a drive and the cron, two drives) may each pick a request of one project; the later row yields.
+  if (await lostProjectRace(env, runId, id, String(row.project_id))) {
+    await env.DB.prepare('DELETE FROM hub_code_jobs WHERE id = ?').bind(runId).run();
+    await releaseHub(env, id);
+    return 'skipped';
+  }
   const job = newJob(env, row, deps, { runId, roundKey, plan, jobId: `${requestCode(id).toLowerCase()}-${now.toString(36)}` });
   let opened = false;
   return guarded(job, () => opened, async () => {
@@ -272,7 +293,7 @@ async function runJob(env: Env, now: number, row: Row, deps: LiveDeps): Promise<
     job.baseSha = ws.sha;
     job.repos = ws.repos;
     if (ws.skipped.length) job.task.description += `\n\n[Hub] Repo phụ ${ws.skipped.join(', ')} không mở được cho lần chạy này (quá lớn hoặc đường truyền ngắt): chỉ làm phần nằm trong repo đã mở; phần cần repo phụ thì ghi rõ trong kết quả, không đoán.`;
-    if (job.full) await openLoop(env, runId, id, job.jobId, ws.sha, new Date(job.clock()).toISOString());
+    if (job.full) await openLoop(env, runId, id, job.jobId, ws.sha, new Date(job.clock()).toISOString(), job.owner);
     return job.full ? workFullJob(job, String(row.project_id)) : work(job, ws.sha, String(row.project_id));
   });
 }
@@ -284,7 +305,7 @@ function newJob(env: Env, row: Row, deps: LiveDeps, at: { runId: number; roundKe
     env, id, runId: at.runId, repo: String(row.repo ?? ''), client: deps.client, runner: retryingRunner(deps.runner, deps.retry), relay: deps.relay ?? REAL_RELAY,
     clock, started: clock(), jobId: at.jobId, calls: 0, cost: 0, full: deps.full === true,
     budget: deps.budget ?? DEFAULT_CODE_BUDGET, deadline: deps.deadline ?? Number.POSITIVE_INFINITY, roundKey: at.roundKey, plan: at.plan,
-    onMerged: deps.onMerged, retry: deps.retry, usedMs: 0, baseSha: '',
+    onMerged: deps.onMerged, retry: deps.retry, usedMs: 0, baseSha: '', owner: deps.owner ?? '',
     risky: deps.risky === true && Number(row.risky_work ?? 0) === 1, review: '',
     hint: deps.full === true && !at.plan ? planHint(row.route_lane, row.route_hours, row.route_slices) : '', repos: [],
     task: { code: requestCode(id), title: String(row.title ?? ''), description: String(row.description ?? ''), criteria: String(row.acceptance_criteria ?? '') },
@@ -308,7 +329,13 @@ async function guarded(job: Job, isOpen: () => boolean, body: () => Promise<Code
   } catch (error) {
     if (error instanceof Pause) {
       paused = true;
-      await pauseJob(job, error.step);
+      await pauseJob(job, `paused at step ${error.step}`);
+      return 'paused';
+    }
+    // RT-1687 (ADR 0175): under a drive a transient fault costs one step, not the job: it waits at its checkpoint.
+    if (job.full && job.owner && transient(error) && await faultLoop(job.env, job.runId, new Date(job.clock()).toISOString())) {
+      paused = true;
+      await pauseJob(job, `retry after: ${String(error).slice(0, 200)}`);
       return 'paused';
     }
     return failJob(job, error);
@@ -326,7 +353,7 @@ async function guarded(job: Job, isOpen: () => boolean, body: () => Promise<Code
 async function failJob(job: Job, error: unknown): Promise<CodeState> {
   const { env, id, plan } = job;
   const handoff = error instanceof Handoff;
-  const reason = handoff ? error.message : String(error).slice(0, 300);
+  const reason = handoff ? error.message : workspaceLost(error) ? `${WORKSPACE_LOST}: ${String(error).slice(0, 200)}` : String(error).slice(0, 300);
   if (!handoff) console.error(JSON.stringify({ event: 'hub_code_failed', request: job.task.code, error: reason }));
   if (plan) {
     // RT-1621: a failed slice is tried once more in a later run; a second failure or a policy stop ends the plan.
@@ -352,13 +379,13 @@ async function failJob(job: Job, error: unknown): Promise<CodeState> {
 }
 
 /** RT-1621: the loop is saved (workFull called save); the job stays running and keeps its claim for the next tick. */
-async function pauseJob(job: Job, step: number): Promise<void> {
+async function pauseJob(job: Job, reason: string): Promise<void> {
   await job.env.DB.prepare('UPDATE hub_code_jobs SET reason = ?, calls = ?, cost_usd = ? WHERE id = ?')
-    .bind(`paused at step ${step}`, job.calls, job.cost, job.runId).run();
+    .bind(reason.slice(0, 300), job.calls, job.cost, job.runId).run();
   if (!(await claimForHub(job.env, job.id, job.clock()))) {
     console.warn(JSON.stringify({ event: 'hub_code_pause_claim_lost', request: job.task.code, run: job.runId }));
   }
-  console.info(JSON.stringify({ event: 'hub_code_paused', request: job.task.code, run: job.runId, step, used_ms: job.usedMs + job.clock() - job.started, cost: job.cost }));
+  console.info(JSON.stringify({ event: 'hub_code_paused', request: job.task.code, run: job.runId, reason: reason.slice(0, 120), used_ms: job.usedMs + job.clock() - job.started, cost: job.cost }));
 }
 
 /**
@@ -372,7 +399,7 @@ async function resumePaused(env: Env, now: number, deps: LiveDeps, wanted: numbe
     if (started.length >= wanted) break;
     if (!freeRows([row], holds, projects, 1, { resume: true }).length) continue;
     // Lost to another tick: that tick works the project now, so it stays taken here.
-    if (await takeLoop(env, Number(row.run_id), new Date(now).toISOString())) started.push(resumeJob(env, now, row, deps));
+    if (await takeLoop(env, Number(row.run_id), new Date(now).toISOString(), deps.owner ?? '')) started.push(resumeJob(env, now, row, deps));
   }
   return started;
 }
@@ -519,6 +546,7 @@ async function workFullJob(job: Job, projectId: string): Promise<CodeState> {
     ...(job.resume ? { resume: job.resume } : {}),
     pauseNow: () => job.deadline - job.clock() < PAUSE_MS,
     save: (state) => saveLoop(job.env, job.runId, state, { usedMs: job.usedMs + job.clock() - job.started, calls: job.calls, cost: job.cost }, new Date(job.clock()).toISOString()),
+    checkpoint: async (state) => { await checkpointLoop(job.env, job.runId, state, { usedMs: job.usedMs + job.clock() - job.started, calls: job.calls, cost: job.cost }, new Date(job.clock()).toISOString()); },
     ...(job.risky ? { risky: { rules: RISKY_RULES_VI, review: (o: FullOutcome, round: number, previous: string) => reviewRound(job, o, round, previous) } } : {}),
   });
   if (isPlan(out)) return storePlan(job, projectId, out.plan, out.steps);

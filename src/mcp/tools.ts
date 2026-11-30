@@ -1,9 +1,9 @@
-import { AppError, invalid, type Env } from '../env';
+import { AppError, forbidden, invalid, type Env } from '../env';
 import {
   FIELD_LABELS, INVESTIGATION_STAGES, PRIORITIES, REQUEST_TYPES, SEVERITIES, STATUSES, TASK_STATUSES, WORK_KINDS, parseRequestCode,
   requiredFields, type RequestType,
 } from '../shared';
-import { costOrg, type Ctx } from '../services/context';
+import { costOrg, isStaff, type Ctx } from '../services/context';
 import { listProjects, saveProject } from '../services/admin';
 import { TOOLCHAINS } from '../services/toolchains';
 import { listOrgs } from '../services/orgs';
@@ -33,6 +33,7 @@ import { POST_RELEASE_TOOLS } from './postReleaseTools';
 import { SLO_TOOLS } from './sloTools';
 import { RUNBOOK_TOOLS } from './runbookTools';
 import { PARTNER_KEY_TOOLS } from './partnerTools';
+import { DOC_READ_KEY_TOOLS } from './docReadTools';
 import { GOAL_TOOLS } from './goalTools';
 import { MODEL_ROUTER_TOOLS } from './modelRouterTools';
 import { COMPARE_TOOLS } from './compareTools';
@@ -40,6 +41,10 @@ import { withCompare } from '../services/compareRun';
 import { SOAK_TOOLS } from './soakTools';
 import { withModelRoutes } from '../services/modelRouterRun';
 import { briefLessons, lessonBook } from '../services/lessons';
+import { similarRequests } from '../services/requestSimilar';
+import { searchRequests } from '../services/requestSearch';
+import { syncRequestVectors, vectorStatus } from '../services/requestVectors';
+import { embeddingUsage } from '../services/embeddings';
 
 type Args = Record<string, unknown>;
 export type { ToolContent };
@@ -207,6 +212,48 @@ export const TOOLS: Tool[] = [
       status: Array.isArray(args.status) && args.status.length ? (args.status as string[]) : ['approved', 'in_progress', 'needs_info'],
       project: text(args, 'project'), q: text(args, 'q'),
     }))),
+  },
+  {
+    name: 'find_similar_requests',
+    description:
+      'Existing requests whose title looks like a text (accents and case do not count), most alike first, with a similarity 0..1. ' +
+      'Call it before create_request, and when a new request may repeat an older one (link the older one in a comment instead of filing twice).',
+    inputSchema: obj({
+      text: str('The title or a short description of the work.'), project: str('Only this project id.'),
+      exclude_id: ID, limit: num('Results (default 5, at most 20).'), min: num('Lowest similarity kept, 0..1 (default 0.3).'),
+    }, ['text']),
+    run: async (ctx, args) => similarRequests(ctx, {
+      text: text(args, 'text') ?? '', project: text(args, 'project'),
+      exclude_id: args.exclude_id === undefined ? undefined : parseRequestCode(String(args.exclude_id)) ?? undefined,
+      limit: Math.min(Math.max(Math.trunc(Number(args.limit)) || 5, 1), 20),
+      min: Number(args.min) > 0 && Number(args.min) <= 1 ? Number(args.min) : 0.3,
+    }),
+  },
+  {
+    name: 'search_requests',
+    description:
+      'Search requests by words and by meaning (keyword index fused with the vector index): finds related requests even when they share no word ' +
+      'with the query, e.g. an older solved request about the same problem. Hits carry a snippet; read one with get_request.',
+    inputSchema: obj({
+      q: str('What to look for: words, a sentence or a request code.'), project: str('Only this project id.'),
+      status: { type: 'array', items: { type: 'string', enum: STATUSES } }, limit: num('Results (default 20, at most 50).'),
+    }, ['q']),
+    run: async (ctx, args) => searchRequests(ctx, text(args, 'q') ?? '', {
+      project: text(args, 'project'), limit: args.limit === undefined ? undefined : Number(args.limit),
+      status: Array.isArray(args.status) && args.status.length ? (args.status as string[]) : undefined,
+    }),
+  },
+  {
+    name: 'search_index',
+    description:
+      'The semantic search index (RT-1688): action "status" (default) = vectors on record, requests still to embed and the embedding cost per month; ' +
+      'action "sync" = embed one more batch now (the cron does this every 5 minutes; use it to back-fill faster).',
+    inputSchema: obj({ action: str('status or sync.', { enum: ['status', 'sync'] }), batch: num('Requests per sync round (default 40, at most 100).') }),
+    run: async (ctx, args) => {
+      if (!isStaff(ctx)) throw forbidden();
+      const synced = args.action === 'sync' ? await syncRequestVectors(ctx.env, Number(args.batch) || undefined) : undefined;
+      return { ...(synced ? { synced } : {}), ...(await vectorStatus(ctx.env)), usage: await embeddingUsage(ctx.env) };
+    },
   },
   {
     name: 'get_request',
@@ -532,6 +579,7 @@ export const TOOLS: Tool[] = [
   ...SLO_TOOLS,
   ...RUNBOOK_TOOLS,
   ...PARTNER_KEY_TOOLS,
+  ...DOC_READ_KEY_TOOLS,
   ...GOAL_TOOLS,
   ...MODEL_ROUTER_TOOLS,
   ...COMPARE_TOOLS,

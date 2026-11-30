@@ -1,8 +1,10 @@
+import type { MessageCreateParamsNonStreaming as BetaMessageCreateParamsNonStreaming } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { z } from 'zod';
 import type { Env } from '../env';
 import type { OpsClient, OpsResponse } from './opsAgent';
 import { modelFor } from './models';
 import { outputSchema } from './outputSchema';
+import { cachedSystem } from './promptCache';
 import { usageOf, type UsageRecord } from './usage';
 
 /**
@@ -41,19 +43,33 @@ function lastJson(content: OpsResponse['content']): unknown {
   return last ? JSON.parse(String(last.text)) : null;
 }
 
+/**
+ * The request of one structured call. The system prompt is the stable prefix and is cached (RT-1689): the hub code
+ * loop, the lesson and router sweeps and the health check send the same one call after call.
+ */
+export function askParams<T>(model: string, system: string, prompt: string, schema: z.ZodType<T>, maxTokens: number): BetaMessageCreateParamsNonStreaming {
+  return {
+    model,
+    max_tokens: maxTokens,
+    thinking: { type: 'adaptive' },
+    system: cachedSystem(system),
+    messages: [{ role: 'user', content: prompt }],
+    output_config: { format: { type: 'json_schema', schema: outputSchema(schema) } },
+  };
+}
+
 /** One structured call (also used by the signal sweep's judge, RT-0484). */
 export async function ask<T>(
   client: OpsClient, model: string, system: string, prompt: string, schema: z.ZodType<T>, maxTokens: number,
 ): Promise<ModelAnswer<T>> {
-  const response = await client.beta.messages.create({
-    model,
-    max_tokens: maxTokens,
-    thinking: { type: 'adaptive' },
-    system,
-    messages: [{ role: 'user', content: prompt }],
-    output_config: { format: { type: 'json_schema', schema: outputSchema(schema) } },
-  });
-  const usage = usageOf(model, response.usage);
+  const response = await client.beta.messages.create(askParams(model, system, prompt, schema, maxTokens));
+  return answerOf(model, response, usageOf(model, response.usage), schema);
+}
+
+/** Reads a structured answer (a synchronous call or a batch result, RT-1689); value null when it is not usable. */
+export function answerOf<T>(
+  model: string, response: Pick<OpsResponse, 'content' | 'stop_reason'>, usage: UsageRecord | null, schema: z.ZodType<T>,
+): ModelAnswer<T> {
   const stop = response.stop_reason ?? 'unknown';
   if (stop !== 'end_turn') return { value: null, usage, model, stop };
   try {

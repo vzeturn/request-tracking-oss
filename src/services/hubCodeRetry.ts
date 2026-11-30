@@ -19,13 +19,16 @@ export const transient = (error: unknown): boolean =>
  * The SQL reads a job row `j`; its LIKE list mirrors TRANSIENT (D1 has no regex).
  */
 export const MAX_ROUND_TRIES = 3;
+/** RT-1687 (ADR 0175): the runner restarted (a deploy, a crash) and the job's checkout is gone; the round starts again. */
+export const WORKSPACE_LOST = 'workspace lost';
+export const workspaceLost = (error: unknown): boolean => /runner \S+ \/jobs: 404 /.test(String(error));
 /** The failure text of a full job whose model answered twice without a readable step (hubCodeFull.ts). */
 export const UNREADABLE_STEP = 'không trả bước đọc được';
 export const TRANSIENT_FAIL_SQL = `(j.state = 'failed' AND (${[
   'network connection lost', 'fetch failed', 'econnreset', 'econnrefused', 'socket hang up', 'connection reset', 'connection closed',
   'connection refused', 'timeouterror', 'aborterror', 'timed out', ': 502 ', ': 503 ', ': 504 ', ': 520', ': 522', ': 524', '529', 'overloaded',
   // RT-1621 (ADR 0173): the model gave no readable step twice in a row; a fault of that call, not of the request.
-  UNREADABLE_STEP,
+  UNREADABLE_STEP, WORKSPACE_LOST,
 ].map((s) => `LOWER(j.reason) LIKE '%${s}%'`).join(' OR ')}))`;
 /** Jobs of the request's current approval round, the first attempt and its transient retries (not slice jobs). */
 export const ROUND_JOBS_SQL = `j.request_id = r.id AND (j.round_key = COALESCE(r.decided_at, '') OR j.round_key LIKE COALESCE(r.decided_at, '') || '/r%')`;

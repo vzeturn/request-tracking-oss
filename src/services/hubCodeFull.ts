@@ -169,6 +169,8 @@ export interface FullDeps {
   /** RT-1621: true when this tick must stop taking steps; the loop is then saved with `save` and Pause is thrown. */
   pauseNow?(): boolean;
   save?(state: LoopState): Promise<void>;
+  /** RT-1687 (ADR 0175): called with the loop after every step (and before the first), so a dead step continues from it. */
+  checkpoint?(state: LoopState): Promise<void>;
   /** RT-1624: set for a risky-lane job (money, migration, integration): its rules, path policy, SQL guard and review. */
   risky?: RiskyLane;
   /** RT-1621 (ADR 0173): the router sized the request above one job (hubCodeHandoff.planHint); shown until a plan exists. */
@@ -237,6 +239,7 @@ export async function workFull(d: FullDeps): Promise<FullOutcome | FullPlan> {
     return ans;
   };
 
+  if (!r) await d.checkpoint?.(snapshot(0));
   for (let i = r?.step ?? 0; i < d.steps; i += 1) {
     if (d.pauseNow?.()) {
       if (!d.save) throw new Handoff('hết thời gian của lượt cron');
@@ -344,6 +347,7 @@ export async function workFull(d: FullDeps): Promise<FullOutcome | FullPlan> {
       }
     }
     turns.push({ step, result });
+    await d.checkpoint?.(snapshot(i + 1));
   }
   throw new Handoff(`hết ${d.steps} lượt mà chưa xong`);
 }

@@ -24,6 +24,8 @@
       { "name": "DISPATCH", "class_name": "DispatchCoordinator" }
     ]
   },
+  // RT-1687 (ADR 0175): the hub code lane as a Workflow; the cron stays the safety net and starts it.
+  "workflows": [{ "name": "rt-hub-code-drive", "binding": "HUB_DRIVE", "class_name": "HubCodeDrive" }],
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["LiveHub"] },
     { "tag": "v2", "new_sqlite_classes": ["DispatchCoordinator"] }

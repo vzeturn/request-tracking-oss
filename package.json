@@ -27,6 +27,8 @@
     "test:coverage": "vitest run --coverage && node scripts/coverage-ratchet.mjs",
     "eval:golden": "tsx scripts/eval-golden.ts",
     "golden:gate": "node scripts/golden-gate.mjs",
+    "eval:doc-read": "tsx scripts/doc-read-eval.ts",
+    "eval:doc-read:images": "tsx scripts/doc-read-images.ts",
     "evidence:gap": "node scripts/evidence-gap.mjs",
     "x": "node scripts/dev.mjs",
     "prepare": "node scripts/wrangler-config.mjs --quiet"

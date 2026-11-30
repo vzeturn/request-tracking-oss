@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import type { Env } from '../env';
-import { ask, type ModelAnswer } from './healthCheck';
+import { answerOf, ask, askParams, type ModelAnswer } from './healthCheck';
+import type { BatchItem } from './batch';
 import { modelFor } from './models';
-import type { OpsClient } from './opsAgent';
+import type { OpsClient, OpsResponse } from './opsAgent';
+import type { UsageRecord } from './usage';
 import { UNTRUSTED_RULE, untrusted } from './untrusted';
 
 /**
@@ -72,8 +74,21 @@ function lessonPrompt(input: LessonInput): string {
   ].join('\n');
 }
 
+const LESSON_MAX_TOKENS = 1_500;
+
 export function draftLesson(client: OpsClient, env: Env, input: LessonInput): Promise<ModelAnswer<LessonOut>> {
-  return ask(client, lessonModel(env), SYSTEM, lessonPrompt(input), LessonOutSchema, 1_500);
+  return ask(client, lessonModel(env), SYSTEM, lessonPrompt(input), LessonOutSchema, LESSON_MAX_TOKENS);
+}
+
+/** The same call as draftLesson, as a Message Batch request (RT-1689). */
+export function lessonRequest(env: Env, input: LessonInput): { model: string; params: BatchItem['params'] } {
+  const model = lessonModel(env);
+  return { model, params: askParams(model, SYSTEM, lessonPrompt(input), LessonOutSchema, LESSON_MAX_TOKENS) };
+}
+
+/** Reads a batch answer to lessonRequest. */
+export function readLesson(model: string, response: Pick<OpsResponse, 'content' | 'stop_reason'>, usage: UsageRecord | null): ModelAnswer<LessonOut> {
+  return answerOf(model, response, usage, LessonOutSchema);
 }
 
 /** Normalises a model slug: lower-case kebab, 3-48 chars; empty when nothing usable is left. */

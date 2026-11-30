@@ -7,6 +7,7 @@ import {
   draftViews, publicRef, readDrafts, sessionRequests, type ChatDraftView, type ChatRequestRef, type ChatSessionRow, type CreatedRef, type StoredDraft,
 } from './chatDrafts';
 import { createRequest } from './requests';
+import { withSimilar } from './requestSimilar';
 
 /**
  * Creating requests from a chat conversation (RT-0369, RT-1690; ADR 0063). One conversation may create several: each
@@ -172,7 +173,7 @@ export async function createFromChat(ctx: Ctx, session: ChatSessionRow, body: Re
   const mine = new Set(made.map((request) => request.id));
   return {
     request: made.at(-1)!, session_id: session.id,
-    requests: created.filter((ref) => mine.has(ref.id)).map(publicRef), drafts: draftViews(stored, created),
+    requests: created.filter((ref) => mine.has(ref.id)).map(publicRef), drafts: await withSimilar(ctx, draftViews(stored, created)),
     ...(failed.length ? { failed } : {}),
     ...(driveError ? { drive_error: driveError } : {}),
   };

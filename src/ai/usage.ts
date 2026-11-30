@@ -56,3 +56,15 @@ export function usageOf(model: string, raw: RawUsage): UsageRecord {
     ...(typeof raw.rt_fallback_reason === 'string' ? { fallbackReason: raw.rt_fallback_reason } : {}),
   };
 }
+
+/** Message Batches bill every token at half the price; the cache prices apply on top (RT-1689, ADR 0177). */
+export const BATCH_RATE = 0.5;
+
+/**
+ * A call answered through a Message Batch: the cached price times BATCH_RATE. `listCostUsd` stays the synchronous
+ * no-cache price, so the AI usage page's saving shows the batch discount and the cache together.
+ */
+export function batchUsageOf(model: string, raw: RawUsage, keySlot?: number): UsageRecord {
+  const usage = usageOf(model, raw);
+  return { ...usage, costUsd: usage.costUsd * BATCH_RATE, ...(keySlot ? { keySlot } : {}) };
+}

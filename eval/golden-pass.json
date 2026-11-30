@@ -1,9 +1,9 @@
 {
   "source": "run",
-  "fingerprint": "0da44661d05be7e623b0af5d1e683f50cf51da2891bdd3837c057d21df0aef25",
+  "fingerprint": "1c16a1b910c604ce8534de79ea49e94eb90af067c36b0cd20a18803a325301bd",
   "model": "claude-haiku-5-5",
   "runs": 1,
-  "at": "2026-11-29T16:43:29.754Z",
+  "at": "2026-11-30T08:53:44.158Z",
   "task_runs": {
     "triage": 1,
     "accept": 1,
@@ -11,13 +11,13 @@
     "health": 1
   },
   "task_fingerprints": {
-    "triage": "c1e18df2c5d89fbde378e5c52eb1162d3083119e6a8181db0250fc2041f37da7",
-    "accept": "f269b3046e933005172b9f47e4b36463b0870dbb234af28df8d6652547fd00d7",
-    "signals": "67a260c6642bb96d2cff0f1923ddbafc4207d5b6a9ea42f883e6578b08e68412",
-    "health": "48111d74aaaabb2e8b7a4db3acff6743ab1890ce5510723f1727039d7a909537"
+    "triage": "99033941c312282a2e5760196e754ce0c5421123b61e4db3af571532c69a6407",
+    "accept": "329890fd8e5ca3bf9390f8ac3bfc7d0836296dd000e21725c5a67765fc85fcc3",
+    "signals": "934709b89430cd5b80339c4c8b58dc6d2d19851c72d7df5910817eebcf60ed2e",
+    "health": "050ae7fe73471c6491e7fc7d7d61d9b12da7e9529007cc58ddee4f289873717f"
   },
   "scores": {
-    "triage": 97,
+    "triage": 98,
     "accept": 85.7,
     "signals": 95,
     "health": 100

@@ -26,6 +26,8 @@ export const chat = {
   'chat.source': { en: 'Sources:', vi: 'Nguồn:' },
   'chat.askTeam': { en: 'Create a request for the team to check', vi: 'Tạo yêu cầu để đội kiểm tra' },
   'chat.missing': { en: 'Still missing:', vi: 'Còn thiếu:' },
+  'chat.similar': { en: 'May repeat an existing request:', vi: 'Có thể trùng với yêu cầu đã có:' },
+  'chat.similarHint': { en: 'Open it to check. If it is the same thing, comment there instead of creating a new one.', vi: 'Mở ra xem thử. Nếu đúng là cùng một việc, hãy bình luận vào đó thay vì tạo mới.' },
   'chat.openThat': { en: 'Open that request', vi: 'Mở yêu cầu đó' },
   'chat.toAttach': { en: 'Files to attach', vi: 'Tệp sẽ đính kèm' },
   'chat.need': { en: 'What you need', vi: 'Điều bạn cần' },

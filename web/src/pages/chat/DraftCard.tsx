@@ -1,4 +1,5 @@
-import { type FIELD_LABELS, type Priority, type RequestType } from '@shared';
+import { Link } from 'react-router-dom';
+import { type FIELD_LABELS, type Priority, type RequestType, type Status } from '@shared';
 import type { ChatDraftView } from '../../api';
 import { Bi } from '../../i18n/Bi';
 import { both } from '../../i18n';
@@ -34,6 +35,20 @@ export function DraftCard({ view, project, files, creating, onConfirm, onMore }:
           <p className="small"><Bi k="chat.missing" /></p>
           {gaps.length > 0 && <ul className="small">{gaps.map((gap, i) => <li key={i}>{gap}</li>)}</ul>}
           <p className="muted small"><Bi k="chat.notReady" /></p>
+        </div>
+      )}
+      {!!view.similar?.length && (
+        <div className="chat-similar" role="note">
+          <p className="small"><Bi k="chat.similar" /></p>
+          <ul className="small">
+            {view.similar.map((ref) => (
+              <li key={ref.id}>
+                <Link to={`/r/${ref.id}`} target="_blank" rel="noopener"><span className="chat-code">{ref.code}</span> {ref.title}</Link>
+                {' '}<span className="muted">(<Bi k={`status.${ref.status as Status}`} />)</span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small"><Bi k="chat.similarHint" /></p>
         </div>
       )}
       {view.ready && <p className="muted small"><Bi k="chat.sentAsYou" /></p>}

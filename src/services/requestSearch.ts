@@ -1,11 +1,12 @@
 // Keyword search over requests (RT-1688 slice 1, ADR 0174). Ranking is separate from fetching: a ranker returns ids
 // with a score, fuseRanks merges several rankers (reciprocal rank fusion) and fetchHits loads what the caller may see.
-// Today there is one ranker (FTS5 bm25); the vector ranker of the next slice plugs in beside it.
+// Two rankers: FTS5 bm25 (here) and the vector index (requestVectors.ts, off when its bindings are missing).
 // Visibility is the request list's rule (scopedOrg): a partner only ever gets requests of their organisation's projects.
 import { invalid } from '../env';
 import { requestCode, type Status } from '../shared';
 import { scopedOrg, type Ctx } from './context';
 import { listRequests } from './requests';
+import { rankByVectors } from './requestVectors';
 import { FTS_TABLE, FTS_WEIGHTS, endsInWord, ftsPhrase, isFtsError, searchTokens, snippetOf } from './requestSearchQuery';
 
 export interface SearchHit { id: number; code: string; title: string; status: Status; project_id: string; snippet: string; score: number }
@@ -114,7 +115,7 @@ const rankByLike: Ranker = async (ctx, query, opts) => {
  * searchable word, or the index is missing or refuses the expression, the LIKE path answers instead (logged).
  * `rankers` is the fusion seam: with more than one, their lists are merged by reciprocal rank fusion.
  */
-export async function searchRequests(ctx: Ctx, query: string, opts: SearchOpts = {}, rankers: readonly Ranker[] = [rankByKeywords]): Promise<SearchHit[]> {
+export async function searchRequests(ctx: Ctx, query: string, opts: SearchOpts = {}, rankers: readonly Ranker[] = [rankByKeywords, rankByVectors]): Promise<SearchHit[]> {
   // A trailing space is kept: it says the last word is finished (matched whole, not as a prefix).
   const text = query.replace(/\s+/g, ' ').trimStart();
   if (text.trim() === '') return [];
@@ -122,7 +123,9 @@ export async function searchRequests(ctx: Ctx, query: string, opts: SearchOpts =
   let ranked: Ranked[];
   try {
     const lists = searchTokens(text).length === 0 ? [await rankByLike(ctx, text, opts)] : await Promise.all(rankers.map((rank) => rank(ctx, text, opts)));
-    ranked = lists.length === 1 ? [...(lists[0] ?? [])] : fuseRanks(lists);
+    // A ranker with nothing to say (semantic search off, no related request) leaves the other's order and scores as they are.
+    const answered = lists.filter((list) => list.length > 0);
+    ranked = answered.length <= 1 ? [...(answered[0] ?? [])] : fuseRanks(answered);
   } catch (error) {
     if (!isFtsError(error)) throw error;
     console.error(JSON.stringify({ event: 'request_search_fts_unavailable', where: 'search', error: String(error) }));

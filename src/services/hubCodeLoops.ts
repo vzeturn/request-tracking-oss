@@ -19,10 +19,14 @@ export const OPEN_LOOP_SQL = "EXISTS (SELECT 1 FROM hub_code_loops lp WHERE lp.r
 export const STALE_ACTIVE_MS = 20 * 60_000;
 const STALE_PAUSED_MS = 25 * 60_000;
 
-export async function openLoop(env: Env, runId: number, requestId: number, runnerJob: string, baseSha: string, at: string): Promise<void> {
+/** RT-1687 (ADR 0175): faults a job may continue after, from its checkpoint, before it fails. */
+const MAX_FAULTS = 3;
+
+/** `owner` (RT-1687): the Workflow instance that works the loop; '' for a cron tick. */
+export async function openLoop(env: Env, runId: number, requestId: number, runnerJob: string, baseSha: string, at: string, owner = ''): Promise<void> {
   await env.DB.prepare(
-    `INSERT INTO hub_code_loops (run_id, request_id, runner_job, base_sha, state, created_at, updated_at) VALUES (?, ?, ?, ?, 'active', ?, ?)`,
-  ).bind(runId, requestId, runnerJob, baseSha, at, at).run();
+    `INSERT INTO hub_code_loops (run_id, request_id, runner_job, base_sha, state, owner, created_at, updated_at) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)`,
+  ).bind(runId, requestId, runnerJob, baseSha, owner, at, at).run();
 }
 
 export interface LoopTotals { usedMs: number; calls: number; cost: number }
@@ -36,10 +40,41 @@ export async function saveLoop(env: Env, runId: number, state: LoopState, totals
   if (!run.meta.changes) throw new Error(`hub_code_loops ${runId}: not active, loop not saved`);
 }
 
+/**
+ * RT-1687 (ADR 0175): the loop as it stands after a step, written while the job keeps working. A step that dies (the
+ * Worker replaced, a fault of the runner or the model) continues from here instead of losing the job. False when the
+ * loop is no longer this tick's (closed or taken back); the job goes on, its next save or close settles it.
+ */
+export async function checkpointLoop(env: Env, runId: number, state: LoopState, totals: LoopTotals, at: string): Promise<boolean> {
+  const run = await env.DB.prepare(
+    `UPDATE hub_code_loops SET loop = ?, steps = ?, used_ms = ?, calls = ?, cost_usd = ?, updated_at = ? WHERE run_id = ? AND state = 'active'`,
+  ).bind(JSON.stringify(state), state.step, Math.round(totals.usedMs), totals.calls, totals.cost, at, runId).run();
+  return Boolean(run.meta.changes);
+}
+
+/** RT-1687: a job that hit a transient fault waits, paused at its checkpoint, for the next tick. False when it has no
+ * checkpoint or used up MAX_FAULTS: the job then fails as before. */
+export async function faultLoop(env: Env, runId: number, at: string): Promise<boolean> {
+  const run = await env.DB.prepare(
+    "UPDATE hub_code_loops SET state = 'paused', faults = faults + 1, updated_at = ? WHERE run_id = ? AND state = 'active' AND loop <> '' AND faults < ?",
+  ).bind(at, runId, MAX_FAULTS).run();
+  return Boolean(run.meta.changes);
+}
+
+/** RT-1687: the loops an earlier, dead attempt of this Workflow instance's step left active go back to paused (one
+ * fault each), so the retried step continues them. One instance runs one step at a time, so they cannot be at work. */
+export async function reclaimLoops(env: Env, owner: string, at: string): Promise<number> {
+  if (!owner) return 0;
+  const run = await env.DB.prepare(
+    "UPDATE hub_code_loops SET state = 'paused', faults = faults + 1, updated_at = ? WHERE state = 'active' AND owner = ? AND loop <> '' AND faults < ?",
+  ).bind(at, owner, MAX_FAULTS).run();
+  return Number(run.meta.changes) || 0;
+}
+
 /** Takes a paused loop for this tick; false when another tick took it first. */
-export async function takeLoop(env: Env, runId: number, at: string): Promise<boolean> {
-  const run = await env.DB.prepare("UPDATE hub_code_loops SET state = 'active', ticks = ticks + 1, updated_at = ? WHERE run_id = ? AND state = 'paused'")
-    .bind(at, runId).run();
+export async function takeLoop(env: Env, runId: number, at: string, owner = ''): Promise<boolean> {
+  const run = await env.DB.prepare("UPDATE hub_code_loops SET state = 'active', ticks = ticks + 1, owner = ?, updated_at = ? WHERE run_id = ? AND state = 'paused'")
+    .bind(owner, at, runId).run();
   return Boolean(run.meta.changes);
 }
 

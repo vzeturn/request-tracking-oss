@@ -100,3 +100,16 @@ export function freeRows<T extends Record<string, unknown>>(rows: T[], holds: La
   if (passed.length) console.info(JSON.stringify({ event: 'hub_code_project_busy', resume: Boolean(opts.resume), passed: passed.slice(0, 20) }));
   return picked;
 }
+
+/**
+ * RT-1687: runs that overlap (a drive and the cron's safety net, two drives) read the holds at the same moment and may
+ * each start a request of one project. Asked right after a job row is inserted: true when an earlier running job of
+ * another request holds the project, so this one yields and the rule "one request per project" stands.
+ */
+export async function lostProjectRace(env: Env, runId: number, requestId: number, projectId: string): Promise<boolean> {
+  const row = await env.DB.prepare(
+    `SELECT 1 AS held FROM hub_code_jobs j JOIN requests r ON r.id = j.request_id
+      WHERE j.state = 'running' AND j.id < ? AND j.request_id <> ? AND r.project_id = ? LIMIT 1`,
+  ).bind(runId, requestId, projectId).first();
+  return row !== null;
+}

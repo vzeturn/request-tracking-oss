@@ -153,6 +153,21 @@ def push(message):
     )
     # Keep the local branch on the commit GitHub now has, so a later rebase/push starts from it.
     git("fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+    # The hub wrote the same files as one new commit, so the local commits now have another SHA than GitHub's. Move the
+    # local branch to GitHub's commit (soft: the working tree and index are untouched, they already match) so the session's
+    # stop hook sees nothing unpushed (RT-1635).
+    try:
+        if git("rev-parse", "--abbrev-ref", "HEAD") == branch and not git(
+            "diff", "--name-only", f"origin/{branch}"
+        ):
+            git("reset", "-q", "--soft", f"origin/{branch}")
+        git("branch", "-q", f"--set-upstream-to=origin/{branch}", branch)
+    except subprocess.CalledProcessError as error:
+        print(
+            "note: local branch not aligned:",
+            (error.stderr or b"").decode().strip()[:160],
+            file=sys.stderr,
+        )
     print(
         f"pushed {out['files']} files to {branch} as {out['commit'][:12]} (one commit on top of origin/{default})"
     )
@@ -187,7 +202,9 @@ def main():
         )
     elif cmd == "ready" and rest:
         out = call({"action": "ready", "repo": repo_name(), "number": int(rest[0])})
-        print(f"PR #{out['number']} ready={out['ready']} (was draft: {out['was_draft']})")
+        print(
+            f"PR #{out['number']} ready={out['ready']} (was draft: {out['was_draft']})"
+        )
     elif cmd == "merge" and rest:
         out = call({"action": "merge", "repo": repo_name(), "number": int(rest[0])})
         print(f"merged={out['merged']} sha={out['sha'][:12]}")

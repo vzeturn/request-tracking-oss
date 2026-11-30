@@ -65,6 +65,9 @@
 .chat-made h3 { overflow-wrap: anywhere; }
 .chat-made-desc { margin: 0; }
 .chat-gaps { display: grid; gap: 4px; }
+.chat-similar { display: grid; gap: 4px; padding: var(--s2) var(--s3); border-left: 3px solid var(--color-warning); background: var(--color-warning-surface); border-radius: 4px; }
+.chat-similar p, .chat-similar ul { margin: 0; }
+.chat-similar ul { padding-left: var(--s4); overflow-wrap: anywhere; }
 .chat-gaps p, .chat-gaps ul { margin: 0; }
 .chat-gaps ul { padding-left: var(--s4); overflow-wrap: anywhere; }
 .chat-made-list { display: grid; gap: var(--s2); }

@@ -7,6 +7,15 @@ import { AGENT, FEATURE, PARTNER, ctxOf, testEnv } from './d1';
 
 const base = { name: 'account-1' as const, url: 'https://x.test/fire', token: 't', plan: 'max' as const, sessions: 1, fires: 1 };
 
+describe('hub address in the fire text (RT-1700)', () => {
+  it('hands the copied template lead.sh the hub address, only when it is a plain https origin', () => {
+    expect(fireText({ ...base, dispatchToken: 'abc', hub: 'https://hub.example.test/' })).toContain("RT_DISPATCH_TOKEN='abc' RT_HUB='https://hub.example.test' bash");
+    expect(fireText({ ...base, dispatchToken: 'abc', hub: 'https://hub.example.test' })).toContain("sed -i 's|__RT_PUBLIC_URL__|https://hub.example.test|g' /tmp/rt-lead.sh");
+    expect(fireText({ ...base, dispatchToken: 'abc', hub: "https://x'; rm -rf /" })).not.toContain('RT_HUB');
+    expect(fireText({ ...base, dispatchToken: 'abc' })).not.toContain('RT_HUB');
+  });
+});
+
 describe('per-session fire text (RT-0860)', () => {
   it('names the request, project and repo and hands lead.sh the project', () => {
     const text = fireText({ ...base, dispatchToken: 'abc', lean: true,
@@ -14,6 +23,9 @@ describe('per-session fire text (RT-0860)', () => {
     expect(text.split('\n')[0]).toBe('RT_DISPATCH_TOKEN=abc'); // older saved prompts still find the key
     expect(text).toContain('RT-0860 (project request-tracking, repo example-org/request-tracking, toolchain web, lean profile)');
     expect(text).toContain("RT_DISPATCH_TOKEN='abc' RT_PROJECT='request-tracking' bash /tmp/rt-lead.sh");
+    // RT-1700: the script is copied from the checked-out hub repo; a download command is denied by the classifier.
+    expect(text).toContain('cp web/public/cloud/lead.sh /tmp/rt-lead.sh &&');
+    expect(text).not.toMatch(/curl/);
   });
 
   it('a wake for no request asks generally; an unsafe project id is left out', () => {

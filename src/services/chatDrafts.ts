@@ -1,5 +1,6 @@
 import { MAX_CHAT_DRAFTS, type ChatModelDraft } from '../ai/chat';
 import type { IntakeDraftData } from '../ai/intake';
+import type { SimilarRef } from './requestSimilar';
 import type { Env } from '../env';
 import { requestCode, validateRequestInput } from '../shared';
 
@@ -12,6 +13,8 @@ export interface StoredDraft { key: string; draft: IntakeDraftData; ready: boole
 export interface ChatRequestRef { id: number; code: string; title: string; status: string; project_id: string }
 export interface ChatDraftView {
   key: string; draft: IntakeDraftData; ready: boolean; gaps: Record<string, string>; request: { id: number; code: string } | null;
+  /** RT-1688: existing requests an open draft may repeat (shown as a warning with links, never a block). */
+  similar?: SimilarRef[];
 }
 /** A request the conversation created, with the draft it came from. */
 export type CreatedRef = ChatRequestRef & { key: string };

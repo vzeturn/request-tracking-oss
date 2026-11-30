@@ -3,6 +3,7 @@ import { AppError, safeEqual, type Env } from './env';
 import { partnerName } from './deployment';
 import { api } from './routes/api';
 import { servePublicSyncFile, syncApi } from './routes/sync';
+import { docRead } from './routes/docRead';
 import { handleInteraction } from './discord/interactions';
 import { handleInspect } from './mcp/inspect';
 import { AGENT, handleMcp } from './mcp/server';
@@ -305,6 +306,8 @@ app.get('/logout', async (c) => {
 app.route('/api/sync', syncApi);
 app.get('/sync/:name', (c) => servePublicSyncFile(c.env, c.req.param('name')));
 app.route('/api/owner/claude-accounts', claudeAccounts);
+// Document-reading gateway (RT-1684): bearer project key, no session; ahead of the people API.
+app.route('/api/ai', docRead);
 app.route('/api', api);
 // One-tap owner answer links (F3, RT-1537): the signed token is the authorisation; off unless orca_f3_enabled.
 app.route('/a', ownerAnswer);
@@ -325,3 +328,4 @@ export { app };
 export { LiveHub } from './live/hub';
 // Durable Object that serialises dispatch steps and holds waiting sessions (RT-0522, ADR 0097), bound as DISPATCH.
 export { DispatchCoordinator } from './services/dispatchCoordinator';
+export { HubCodeDrive } from './services/hubCodeDriveFlow';

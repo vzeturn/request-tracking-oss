@@ -18,6 +18,7 @@ export interface AutonomyPause { paused: boolean; reason: string; by: string; at
 /** Cron jobs that act on the AI's own decision; skipped while paused. */
 export const PAUSABLE_JOBS = new Set([
   'triage', 'reconsider_held', 'ops_agent', 'accept_check', 'auto_accept', 'acceptance_sweep', 'standby_fire', 'runtime_drill', 'self_improve', 'lessons', 'injection_suite',
+  'ai_batches', // RT-1689: stores the lessons of an ended Message Batch and files their fix requests
   'needs_info_sweep', // RT-0553: resumes requests on the AI's reading of the replies
   'scheduled_sweep', // RT-0879: resumes scheduled waits early once the requests they name are finished
   'tuning_propose', // RT-1049: the cron proposes and tries a new dispatch knob (evaluation and revert are not pausable)

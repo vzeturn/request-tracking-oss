@@ -31,6 +31,11 @@ the log phase (RT-0781), and `OPS_VPC_BINDINGS` listing exactly the `OPS_*` `vpc
 - A value of this deployment: edit the overlay, then update the kit copy (`RT_WRANGLER_OVERLAY`, base64 of the file)
   so cloud sessions and a rebuilt machine get the same config. The overlay is not in git: say what changed in the
   request's work log, since the deploy's risk class no longer sees it.
+- Semantic search (RT-1688, optional): create the index once, with its metadata indexes **before** any vector is
+  stored, then bind it in the overlay as `"vectorize": [{ "binding": "REQUEST_VECTORS", "index_name": "rt-requests" }]`:
+  `wrangler vectorize create rt-requests --dimensions=1024 --metric=cosine`,
+  `wrangler vectorize create-metadata-index rt-requests --property-name=org --type=string` and the same for
+  `project_id`. Without the binding search is keyword-only.
 - A new ops console behind Workers VPC: add its `vpc_services` entry **and** its name to `vars.OPS_VPC_BINDINGS` in
   the overlay (the render refuses a mismatch).
 

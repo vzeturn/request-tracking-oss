@@ -43,6 +43,8 @@ import { runHubCodeReport } from './hubCodeReport';
 import { runInjectionWeekly } from './injectionSuite';
 import { reconsiderHeld } from './autoApprove';
 import { anthropicOpsClient } from '../ai/opsAgent';
+import { anthropicBatchClient } from '../ai/batch';
+import { pollBatches } from './aiBatch';
 import { runModelRouter } from './modelRouterRun';
 import { settleFinishedAlerts } from './ownerAlerts';
 import { noticeFor } from './hubCalls';
@@ -60,7 +62,7 @@ import { runVaultRotation } from './vaultRotation';
 import { runKitExpiry } from './kitExpirySweep';
 import { runSessionLogSweep } from './sessionLogSweep';
 import { runRuntimeDrill } from './runtimeDrill';
-import { runLessons } from './lessons';
+import { finishBatchedLesson, runLessons } from './lessons';
 import { runQualityReview } from './qualityReview';
 import { runSelfAssess } from './selfAssess';
 import { runUiReview } from './uiReview';
@@ -74,11 +76,14 @@ import { sweepDriveKeeps } from './chatDrive';
 import { runPostReleaseWatch } from './postRelease';
 import { runKiroCreditReport } from './kiroCredit';
 import { runHubEasy } from './hubEasy';
-import { CRON_WALL_MS, runHubCode } from './hubCode';
+import { CRON_WALL_MS, hubCodeWaiting } from './hubCode';
+import { driveAlive, startDrive } from './hubCodeDrive';
+import { hubCodeTick } from './hubCodeTick';
 import { httpRunner } from './codeRunner';
-import { runHubShip, shipOnMerged } from './hubShip';
+import { runHubShip } from './hubShip';
 import { httpShipRunner } from './hubShipRunner';
 import { loadEasyTuning } from './hubEasyRuns';
+import { syncRequestVectors } from './requestVectors';
 
 /**
  * Cron AI jobs nobody waits on start on the gateway key 3 (Kiro, prepaid credit; 2026-11-23): golden-set scores hold on
@@ -137,6 +142,8 @@ export async function runScheduled(env: Env, digest: DigestChannel, now = Date.n
     // Every 8 hours the hub rolls every project's costs up itself and stores the day's 00:00 baseline (RT-0391).
     ['cost_rollup', () => runCostRollup(env, now)],
     ['cloud_cost', () => runCloudCost(env, now)],
+    // RT-1688: new and changed requests get their vector for semantic search (no-op when the bindings are missing).
+    ['request_vectors', () => syncRequestVectors(env)],
     // RT-0524: every closed request carries its value estimate (backfill + repair of a missed hook).
     ['request_value', () => runValueSweep(env, now)],
     ['auto_accept', () => runAutoAccept(env, now)],
@@ -187,7 +194,9 @@ export async function runScheduled(env: Env, digest: DigestChannel, now = Date.n
     // Every 30 minutes the hub checks itself, fixes what is safe and escalates the rest (RT-0357).
     ['health_check', () => runHealthCheck(env, now, anthropicOpsClient(env, BACKGROUND_CLIENT), noticeFor(env, 'health_check'))],
     // Each reopen, AI send-back and stall fix becomes a lesson; a pattern on 3 requests files a fix (RT-0507).
-    ['lessons', () => runLessons(env, now, anthropicOpsClient(env, BACKGROUND_CLIENT))],
+    // RT-1689 (ADR 0177): Message Batches that ended hand their answers back to the job that sent them (setting ai_batch_jobs).
+    ['ai_batches', () => pollBatches(env, now, (slot) => anthropicBatchClient(env, slot), { lesson: finishBatchedLesson })],
+    ['lessons', () => runLessons(env, now, anthropicOpsClient(env, BACKGROUND_CLIENT), anthropicBatchClient(env))],
     // RT-0885: after every 20 accepted requests one approved quality-review request is opened (no model call here).
     ['quality_review', () => runQualityReview(env, now)],
     // RT-1166: weekly self-assessment of how well the hub knows each active project; files cheap refresh/upgrade requests (no model call).
@@ -240,11 +249,18 @@ export async function runScheduled(env: Env, digest: DigestChannel, now = Date.n
     ['backup_drill', () => runBackupDrillWeekly(env, now)],
     // RT-1523 (ADR 0163): opt-in class 'code': one simple docs request edited on the code runner, a pull request opened
     // for a session to review. A job may take minutes, so it runs after the jobs above.
-    ['hub_code', async () => runHubCode(env, now, await loadEasyTuning(env, now), {
-      client: anthropicOpsClient(env, BACKGROUND_CLIENT), runner: httpRunner(env), deadline: startedMs + CRON_WALL_MS,
-      // RT-1621 (ADR 0168): a final merge queues a ship job (deploy, version, verify, deliver); slices wait for the last one.
-      onMerged: shipOnMerged,
-    })],
+    // RT-1687 (ADR 0175): with the HUB_DRIVE Workflow bound, the cron only starts a drive when work waits and none is alive;
+    // a failed start, or no binding, runs the lane in this tick as before.
+    ['hub_code', async () => {
+      if (await driveAlive(env, now)) return;
+      if (env.HUB_DRIVE && !(await hubCodeWaiting(env, now, await loadEasyTuning(env, now)))) return;
+      try {
+        if ((await startDrive(env, now)) !== 'off') return;
+      } catch (error) {
+        console.error(JSON.stringify({ event: 'hub_code_drive_start_failed', error: String(error).slice(0, 300) }));
+      }
+      await hubCodeTick(env, now, startedMs + CRON_WALL_MS);
+    }],
     // RT-1621 (ADR 0168): ships what the hub merged, one step per tick (deploy, version, verify, deliver).
     // RT-1621 review: hub_ship runs after hub_code in the same tick, so it gets the tick's wall (no gate start and no
     // verify pass with less than 3 minutes left).

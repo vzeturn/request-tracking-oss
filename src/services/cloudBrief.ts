@@ -155,6 +155,7 @@ export function cloudBrief(
     'operations on customer data without a verified backup, passwords, or a step a person must do on site or on their own device; the hub ' +
     'answers any other owner wait itself with your recommended option. Destructive migrations run only after a backup was taken and verified.\n' +
     '- Work needed in another project: list_projects/list_requests to find an open request, else create_request in that project ' +
+    '(call find_similar_requests with the title first: when a request already covers it, comment there instead of filing a duplicate) ' +
     '(pre-approved) and add_comment stating the dependency; get_request reads any request.\n' +
     '- After deploy: verify on the running product against each acceptance criterion, then deliver with solution, result, ' +
     'verification (where checked + what you saw; one line per acceptance criterion, starting with its number "1.", or deliver is refused, ADR 0113), tests (command + passed/failed counts from a real run, 0 failures; no-code work: command "n/a: <reason>") ' +

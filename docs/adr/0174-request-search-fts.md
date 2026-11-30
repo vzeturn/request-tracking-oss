@@ -52,7 +52,32 @@ requests" tool for the hub AI, all inside the caller's organisation.
 - Every insert and every text update of a request writes the index too (one small row).
 
 ## Planned (next slices of RT-1688)
-- Vector ranker: embeddings by Workers AI stored in Vectorize (metadata: project and organisation), added as a second
-  `Ranker` and fused with bm25 by `fuseRanks`; monthly embedding cost recorded with the AI usage.
-- Duplicate warning at intake (`mode: 'any'`, `exclude_id`) and a hub AI tool "similar solved requests" on the same port.
+- Done (slices 2 and 5, `src/services/embeddings.ts`, `src/services/requestVectors.ts`): the vector ranker. Each
+  request's text (title, description, reasons, behaviour, criteria, solution, result; at most 6000 characters) is
+  embedded by Workers AI `@cf/baai/bge-m3` (multilingual, 1024 dimensions) and stored in the Vectorize index bound as
+  `REQUEST_VECTORS`, with the project and organisation ids as metadata. `rankByVectors` is the second default
+  `Ranker` of `searchRequests`: it embeds the query, asks the index for the nearest requests (filtered by the
+  caller's organisation and the project) and keeps those at or above the setting `search_semantic_min` (cosine,
+  default 0.45: on the live index unrelated queries top out near 0.41 and paraphrases score 0.50-0.58); the two lists are fused by `fuseRanks`. A ranker that returns nothing leaves the other's order
+  untouched; a model or index failure is logged (`request_search_vector_failed`) and keywords answer alone.
+  - Keeping in step: the cron job `request_vectors` embeds what is new or changed (`request_embeddings` holds a
+    content hash per request, so a status move costs no model call) and drops vectors of deleted requests. The MCP
+    tool `search_index` shows the state and runs extra rounds for a back-fill; `search_requests` is the hybrid search
+    for the hub and jobs.
+  - Optional by design: without the `AI` or `REQUEST_VECTORS` binding, or with setting `search_semantic` = `off`,
+    everything above is a no-op and search is keyword-only (a public copy needs no Vectorize index).
+  - Duplicate warning: a request worded differently is shown too when its cosine reaches
+    `intake_similar_semantic_min` (default 0.8).
+  - Cost (slice 5): every embedding call adds to `embedding_usage` (month, model, purpose index/query: calls, texts,
+    estimated tokens at 3 characters per token, cost at setting `embedding_usd_per_mtok`, default 0.012 USD per million
+    tokens). Its own table because `ai_usage.kind` is a closed list of chat-model roles.
+  - Privacy: the text is embedded by a model running inside the same Cloudflare account that already stores it; the
+    index holds numbers plus project and organisation ids, no text. Visibility is still decided by the SQL scope in
+    `fetchHits`, so a wrong or missing index filter cannot show a partner another organisation's request (tested).
+- Done (slices 3 and 4, `src/services/requestSimilar.ts`): the chat intake shows, under an open draft, the existing
+  requests its title may repeat (a warning with links, never a block), and the MCP tool `find_similar_requests` gives
+  the hub and cloud jobs the same look-up (the cloud brief tells a job to call it before `create_request`). Candidates
+  come from the keyword index in `any` mode and are kept when the share of common title words (Jaccard over folded
+  words) reaches the setting `intake_similar_min` (default 0.5; the tool's default is 0.3). Same organisation scope as
+  search. The vector ranker will widen the candidates to requests worded differently.
 - FTS indexes for project lessons and project knowledge; live hits in the command palette.

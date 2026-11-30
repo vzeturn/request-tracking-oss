@@ -11,6 +11,8 @@ export interface Env {
   EVENTS?: Queue<DispatchEvent>;
   /** Durable Object DispatchCoordinator (RT-0522, ADR 0097): serialises dispatch steps, wakes waiting sessions. */
   DISPATCH?: DurableObjectNamespace;
+  /** Workflow HubCodeDrive (RT-1687, ADR 0175): runs the hub code lane in durable steps; unset = the cron runs it. */
+  HUB_DRIVE?: Workflow<{ startedAt: number }>;
   /** 'production' or 'dev'. DEV_USER_EMAIL is honoured only in 'dev'. */
   ENVIRONMENT: string;
   PUBLIC_URL: string;
@@ -53,6 +55,12 @@ export interface Env {
     run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
     /** Workers AI document conversion (PDF text, picture description) to Markdown (RT-0439). */
     toMarkdown?: (files: Array<{ name: string; blob: Blob }>) => Promise<Array<{ name: string; format?: string; data?: string; error?: string }>>;
+  };
+  /** Vectorize index of the requests (RT-1688, ADR 0174); unset = semantic search off, keywords only. */
+  REQUEST_VECTORS?: {
+    upsert: (vectors: Array<{ id: string; values: number[]; metadata?: Record<string, string> }>) => Promise<unknown>;
+    query: (vector: number[], options: { topK?: number; returnMetadata?: 'none' | 'indexed' | 'all'; filter?: Record<string, unknown> }) => Promise<{ matches: Array<{ id: string; score: number }> }>;
+    deleteByIds: (ids: string[]) => Promise<unknown>;
   };
   /** Cloudflare Email Sending; without it (tests, local dev) nothing is e-mailed. */
   EMAIL?: SendEmail;

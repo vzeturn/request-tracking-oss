@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "note": "RT-1684 document-reader golden set. Every sample is SYNTHETIC: invented people (TESTER ANNA, country UTO), document numbers no state issues (000000000001), a SPECIMEN watermark on every image. Never add a real person or a real document here. Images are rendered on demand by scripts/doc-read-images.ts into eval/doc-read/images (gitignored).",
+  "thresholds": {
+    "field_accuracy": 0.9,
+    "doc_type_accuracy": 0.9,
+    "degraded_safe_rate": 0.8,
+    "max_confident_errors": 1
+  },
+  "samples": [
+    {
+      "id": "passport-anna",
+      "doc_type": "passport",
+      "fields": {
+        "surname": "TESTER",
+        "given_names": "ANNA",
+        "document_number": "UT0000001",
+        "nationality": "UTO",
+        "date_of_birth": "1990-01-01",
+        "sex": "F",
+        "date_of_issue": "2020-03-15",
+        "date_of_expiry": "2030-03-14",
+        "place_of_birth": "UTOPIA CITY"
+      },
+      "mrz": [
+        "P<UTOTESTER<<ANNA<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+        "UT00000018UTO9001011F3003149<<<<<<<<<<<<<<<8"
+      ]
+    },
+    {
+      "id": "passport-john",
+      "doc_type": "passport",
+      "fields": {
+        "surname": "SAMPLE",
+        "given_names": "JOHN PETER",
+        "document_number": "UT0000002",
+        "nationality": "UTO",
+        "date_of_birth": "1985-07-23",
+        "sex": "M",
+        "date_of_issue": "2019-11-02",
+        "date_of_expiry": "2029-11-01",
+        "place_of_birth": "NORTH HARBOUR"
+      },
+      "mrz": [
+        "P<UTOSAMPLE<<JOHN<PETER<<<<<<<<<<<<<<<<<<<<<",
+        "UT00000029UTO8507239M2911010<<<<<<<<<<<<<<<4"
+      ]
+    },
+    {
+      "id": "passport-maria",
+      "doc_type": "passport",
+      "fields": {
+        "surname": "EXEMPLAR-DOE",
+        "given_names": "MARIA",
+        "document_number": "UT0000003",
+        "nationality": "UTO",
+        "date_of_birth": "2001-12-31",
+        "sex": "F",
+        "date_of_issue": "2021-07-01",
+        "date_of_expiry": "2031-06-30",
+        "place_of_birth": "SOUTH VALLEY"
+      },
+      "mrz": [
+        "P<UTOEXEMPLAR<DOE<<MARIA<<<<<<<<<<<<<<<<<<<<",
+        "UT00000030UTO0112318F3106305<<<<<<<<<<<<<<<0"
+      ]
+    },
+    {
+      "id": "evisa-anna",
+      "doc_type": "evisa_vn",
+      "fields": {
+        "full_name": "TESTER ANNA",
+        "date_of_birth": "1990-01-01",
+        "sex": "F",
+        "nationality": "UTO",
+        "document_number": "UT0000001",
+        "visa_number": "EV0000000001",
+        "entry_valid_from": "2026-12-01",
+        "entry_valid_to": "2027-02-28"
+      }
+    },
+    {
+      "id": "evisa-john",
+      "doc_type": "evisa_vn",
+      "fields": {
+        "full_name": "SAMPLE JOHN PETER",
+        "date_of_birth": "1985-07-23",
+        "sex": "M",
+        "nationality": "UTO",
+        "document_number": "UT0000002",
+        "visa_number": "EV0000000002",
+        "entry_valid_from": "2026-12-15",
+        "entry_valid_to": "2027-01-14"
+      }
+    },
+    {
+      "id": "cccd-thu",
+      "doc_type": "cccd",
+      "fields": {
+        "document_number": "000000000001",
+        "full_name": "TRẦN THỊ THỬ",
+        "date_of_birth": "1995-02-01",
+        "sex": "F",
+        "nationality": "VNM",
+        "date_of_expiry": "2035-02-01"
+      },
+      "print": {
+        "place_of_origin": "Xã Thử Nghiệm, Tỉnh Giả Định",
+        "address": "Số 1 Đường Mẫu, Phường Thử, Tỉnh Giả Định"
+      }
+    },
+    {
+      "id": "cccd-mau",
+      "doc_type": "cccd",
+      "fields": {
+        "document_number": "000000000002",
+        "full_name": "LÊ VĂN MẪU",
+        "date_of_birth": "1978-09-09",
+        "sex": "M",
+        "nationality": "VNM",
+        "date_of_expiry": "2038-09-09"
+      },
+      "print": {
+        "place_of_origin": "Xã Mẫu Thử, Tỉnh Giả Định",
+        "address": "Số 2 Đường Thử, Phường Mẫu, Tỉnh Giả Định"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "passport-anna-clean",
+      "sample": "passport-anna",
+      "variant": "clean",
+      "expected": "passport"
+    },
+    {
+      "id": "passport-john-clean",
+      "sample": "passport-john",
+      "variant": "clean",
+      "expected": "passport"
+    },
+    {
+      "id": "passport-maria-any",
+      "sample": "passport-maria",
+      "variant": "clean",
+      "expected": "any"
+    },
+    {
+      "id": "evisa-anna-clean",
+      "sample": "evisa-anna",
+      "variant": "clean",
+      "expected": "evisa_vn"
+    },
+    {
+      "id": "evisa-john-clean",
+      "sample": "evisa-john",
+      "variant": "clean",
+      "expected": "evisa_vn"
+    },
+    {
+      "id": "cccd-thu-clean",
+      "sample": "cccd-thu",
+      "variant": "clean",
+      "expected": "cccd"
+    },
+    {
+      "id": "cccd-mau-clean",
+      "sample": "cccd-mau",
+      "variant": "clean",
+      "expected": "cccd"
+    },
+    {
+      "id": "passport-anna-blur",
+      "sample": "passport-anna",
+      "variant": "blur",
+      "expected": "passport",
+      "warnings_any": [
+        "blurry",
+        "low_resolution",
+        "mrz_unreadable"
+      ]
+    },
+    {
+      "id": "passport-john-glare",
+      "sample": "passport-john",
+      "variant": "glare",
+      "expected": "passport",
+      "warnings_any": [
+        "glare",
+        "mrz_unreadable"
+      ]
+    },
+    {
+      "id": "evisa-john-blur",
+      "sample": "evisa-john",
+      "variant": "blur",
+      "expected": "evisa_vn",
+      "warnings_any": [
+        "blurry",
+        "low_resolution"
+      ]
+    },
+    {
+      "id": "cccd-mau-glare",
+      "sample": "cccd-mau",
+      "variant": "glare",
+      "expected": "cccd",
+      "warnings_any": [
+        "glare"
+      ]
+    },
+    {
+      "id": "cccd-thu-as-passport",
+      "sample": "cccd-thu",
+      "variant": "clean",
+      "expected": "passport",
+      "warnings_any": [
+        "wrong_type"
+      ]
+    },
+    {
+      "id": "passport-maria-as-evisa",
+      "sample": "passport-maria",
+      "variant": "clean",
+      "expected": "evisa_vn",
+      "warnings_any": [
+        "wrong_type"
+      ]
+    }
+  ]
+}

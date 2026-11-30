@@ -4,7 +4,8 @@ import { configDefaults, defineConfig } from 'vitest/config';
 // e2e/ holds the Playwright journeys (`pnpm e2e`), not unit tests; .worktrees/ holds other branches checked out locally.
 // Coverage is opt-in (`pnpm test:coverage`) and checked by scripts/coverage-ratchet.mjs.
 export default defineConfig({
-  resolve: { alias: { '@shared': new URL('./src/shared.ts', import.meta.url).pathname } },
+  // 'cloudflare:workers' only exists inside workerd; tests that import src/index.ts get a stub of its Workflow base class.
+  resolve: { alias: { '@shared': new URL('./src/shared.ts', import.meta.url).pathname, 'cloudflare:workers': new URL('./test/stubs/cloudflareWorkers.ts', import.meta.url).pathname } },
   test: {
     // Cap workers: an uncapped run spawned ~20 node workers and froze the shared iMac.
     pool: 'threads',

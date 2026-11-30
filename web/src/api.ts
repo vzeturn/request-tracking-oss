@@ -282,6 +282,8 @@ export interface ChatRequestRef { id: number; code: string; title: string; statu
 /** One draft of a conversation (RT-1690); `request` is set once it has been created. */
 export interface ChatDraftView {
   key: string; draft: Record<string, string | null>; ready: boolean; gaps: Record<string, string>; request: { id: number; code: string } | null;
+  /** RT-1688: existing requests this open draft may repeat. */
+  similar?: Array<ChatRequestRef & { similarity: number }>;
 }
 /** What a confirm did (RT-1690): `request` is the last one created, `requests` all those this call created. */
 export interface ChatConfirmResult {

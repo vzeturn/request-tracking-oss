@@ -19,6 +19,7 @@ import {
   draftState, draftViews, mergeDrafts, publicRef, readDrafts, sessionRequests,
   type ChatDraftView, type ChatRequestRef, type ChatSessionRow, type CreatedRef, type StoredDraft,
 } from './chatDrafts';
+import { withSimilar } from './requestSimilar';
 import { readChatFiles, uploadedFiles, type ChatFileView, type ChatFiles } from './chatFiles';
 
 /**
@@ -202,6 +203,11 @@ function draftFields(stored: StoredDraft[], created: CreatedRef[], gate: boolean
   return { draft: open?.draft ?? null, ready: gate && !!open?.ready, gaps: open?.gaps ?? {}, drafts, requests: created.map(publicRef) };
 }
 
+/** The same fields, each open draft carrying the existing requests it may repeat (RT-1688). */
+async function similarFields<T extends { drafts: ChatDraftView[] }>(ctx: Ctx, fields: T): Promise<T> {
+  return { ...fields, drafts: await withSimilar(ctx, fields.drafts) };
+}
+
 const fileNames = (views: ChatFileView[]): string => views.map((view) => view.name).join(', ');
 const unreadNote = (views: ChatFileView[]): string => {
   const unread = views.filter((view) => !view.read);
@@ -322,7 +328,7 @@ export async function chatTurn(
     outcome.model, outcome.costUsd, drafts, decision.pending ?? capability?.pending ?? null);
   return {
     session_id: session.id, reply, refused: false,
-    ...draftFields(drafts, created, !capability && !answer && decision.pending === null),
+    ...await similarFields(ctx, draftFields(drafts, created, !capability && !answer && decision.pending === null)),
     pending: decision.pending ? { ...decision.pending, code: requestCode(decision.pending.request_id) } : null,
     ...(capability ? { capability: capability.view } : {}),
     ...(answer ? { answer } : {}),
@@ -411,6 +417,6 @@ export async function getChatSession(ctx: Ctx, id: number): Promise<ChatSessionV
   return {
     id: row.id, user_email: row.user_email, user_name: row.user_name, messages: parse<IntakeMessage[]>(row.transcript, []),
     request_id: first, request_code: first ? requestCode(first) : null, created_at: row.created_at,
-    requests: created.map(publicRef), drafts: draftViews(readDrafts(row.draft), created),
+    requests: created.map(publicRef), drafts: await withSimilar(ctx, draftViews(readDrafts(row.draft), created)),
   };
 }

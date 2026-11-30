@@ -22,7 +22,11 @@ import { keyResetDay, nextReset } from './keyCycle';
 
 export type KeyLane = 'main' | 'background';
 /** `gateway`: the call prefers the gateway key (key 3) and structured answers reach it as forced tool calls; only for features whose golden-set score holds on it. */
-export interface ClientOptions { timeoutMs: number; maxRetries: number; lane?: KeyLane; gateway?: boolean }
+export interface ClientOptions {
+  timeoutMs: number; maxRetries: number; lane?: KeyLane; gateway?: boolean;
+  /** Only these key slots may serve the calls (RT-1684: personal documents never go through the Kiro slot 3). */
+  slots?: number[];
+}
 
 /** A refused key rests this long when the answer names no Retry-After (rate limit), or one hour (billing, auth). */
 export const RATE_REST_MS = 60_000;
@@ -329,7 +333,7 @@ export function failoverFetch(keys: ApiKey[], lane: KeyLane, base: typeof fetch 
 
 /** The hub's Anthropic client for a lane; null without any API key (the AI features are then off). */
 export function anthropicClient(env: Env, options: ClientOptions): Anthropic | null {
-  const keys = apiKeys(env);
+  const keys = apiKeys(env).filter((k) => !options.slots || options.slots.includes(k.slot));
   if (keys.length === 0) return null;
   const lane = options.lane ?? 'main';
   return new Anthropic({

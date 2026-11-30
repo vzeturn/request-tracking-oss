@@ -1,6 +1,7 @@
 import type { Env } from '../env';
 import { autonomyPause } from './autonomyPause';
 import { runEvent } from './dispatchCoordinator';
+import { startDrive } from './hubCodeDrive';
 
 /**
  * Event-driven dispatch (RT-0522, ADR 0097). The moments that make work ready for a session (a request approved, the
@@ -69,6 +70,8 @@ export async function consumeEvents(batch: MessageBatch<unknown>, env: Env, deps
         message.ack();
         continue;
       }
+      // RT-1687: an approval starts the code drive at once (within seconds, not at the next 5-minute tick); best effort.
+      if (body.kind === 'approved') await startDrive(env, Date.now()).catch((error) => console.warn(JSON.stringify({ event: 'hub_code_drive_kick_failed', error: String(error).slice(0, 200) })));
       const outcome = await run(env, body);
       console.info(JSON.stringify({ event: 'event_dispatched', name: body.kind, request: body.request_id, outcome, attempts: message.attempts }));
       message.ack();

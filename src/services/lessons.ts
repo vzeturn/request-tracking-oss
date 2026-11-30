@@ -1,5 +1,10 @@
-import { draftLesson, LESSON_TARGETS, normalisePattern, type LessonOut, type LessonTarget } from '../ai/lessons';
+import type { BatchClient } from '../ai/batch';
+import type { ModelAnswer } from '../ai/healthCheck';
+import {
+  draftLesson, LESSON_TARGETS, lessonRequest, normalisePattern, readLesson, type LessonInput, type LessonOut, type LessonTarget,
+} from '../ai/lessons';
 import type { OpsClient } from '../ai/opsAgent';
+import { batchEnabled, submitBatch, type BatchHandler, type JobItem } from './aiBatch';
 import type { Env } from '../env';
 import { requestCode } from '../shared';
 import { ACCEPTOR, fileProposal } from './aiLoop';
@@ -42,7 +47,8 @@ interface EventRow {
   project_id: string; title: string; type: string;
 }
 
-export interface LessonsReport { events: number; lessons: number; calls: number; reused: number; skipped: number; filed: number[] }
+/** `batched`: calls of this run sent as a Message Batch (RT-1689); their lessons are stored when the batch ends. */
+export interface LessonsReport { events: number; lessons: number; calls: number; batched: number; reused: number; skipped: number; filed: number[] }
 
 const vnDay = (now: number): string => new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -86,7 +92,7 @@ async function learnedFix(env: Env, detail: string): Promise<LessonRow | null> {
 }
 
 /** Stores the lesson and counts its pattern once per request. Returns the pattern row after the update. */
-async function store(env: Env, event: EventRow, source: LessonSource, out: LessonOut, model: string, cost: number, at: string): Promise<PatternRow | null> {
+async function store(env: Env, event: Pick<EventRow, 'id' | 'request_id' | 'project_id'>, source: LessonSource, out: LessonOut, model: string, cost: number, at: string): Promise<PatternRow | null> {
   const pattern = normalisePattern(out.pattern) || 'unclassified';
   const target: LessonTarget = LESSON_TARGETS.includes(out.target) ? out.target : 'rule';
   // A health fix teaches the hub, whatever project the stuck request belongs to.
@@ -143,9 +149,60 @@ async function fileFix(env: Env, row: PatternRow, at: string): Promise<number | 
   return filed.id;
 }
 
+interface QueuedLesson { event: EventRow; source: LessonSource; input: LessonInput }
+/** What a batched lesson needs when its answer comes back (stored in ai_batches.payload). */
+interface BatchedLesson { event: Pick<EventRow, 'id' | 'request_id' | 'project_id'>; source: LessonSource }
+
+async function lessonInput(env: Env, event: EventRow, source: LessonSource): Promise<LessonInput> {
+  return {
+    source, project: event.project_id, code: requestCode(event.request_id), title: event.title, type: event.type,
+    reason: source === 'health_fix' ? event.detail : await reopenNote(env, event),
+    known: await knownPatterns(env, source === 'health_fix' ? HUB : event.project_id),
+  };
+}
+
+/** An unreadable answer is not retried: the cap is one call per event. */
+const orUnclassified = (answer: ModelAnswer<LessonOut>): LessonOut =>
+  answer.value ?? { pattern: 'unclassified', title: 'Chưa phân loại được', cause: `Model không trả lời được (${answer.stop}).`, rule: '', target: 'rule' };
+
+/** Stores the lesson and files its fix at the threshold. */
+async function finish(
+  env: Env, event: Pick<EventRow, 'id' | 'request_id' | 'project_id'>, source: LessonSource, out: LessonOut, model: string, cost: number,
+  at: string, report: Pick<LessonsReport, 'lessons' | 'filed'>,
+): Promise<void> {
+  const pattern = await store(env, event, source, out, model, cost, at);
+  if (!pattern) return;
+  report.lessons += 1;
+  if (pattern.pattern === 'unclassified') return;
+  const filed = await fileFix(env, pattern, at);
+  if (filed !== null) report.filed.push(filed);
+}
+
+/** One synchronous call, recorded at the full price. */
+async function learnNow(env: Env, client: OpsClient, event: EventRow, source: LessonSource, input: LessonInput, at: string, report: LessonsReport): Promise<void> {
+  const answer = await draftLesson(client, env, input);
+  if (answer.usage) await recordUsage(env, 'lesson', answer.usage);
+  await finish(env, event, source, orUnclassified(answer), answer.model, answer.usage?.costUsd ?? 0, at, report);
+}
+
+/**
+ * Batch handler of the lesson book (RT-1689): the answer (its usage already recorded at the batch price by
+ * pollBatches) becomes the lesson, exactly as a synchronous answer would; a failed item is stored as unclassified.
+ */
+export const finishBatchedLesson: BatchHandler = async (env, done, at) => {
+  const { event, source } = done.context as BatchedLesson;
+  const response = done.outcome.response;
+  const answer: ModelAnswer<LessonOut> = response
+    ? readLesson(done.model, response, done.usage)
+    : { value: null, usage: null, model: done.model, stop: done.outcome.type };
+  const report = { lessons: 0, filed: [] as number[] };
+  await finish(env, event, source, orUnclassified(answer), done.model, done.usage?.costUsd ?? 0, at, report);
+  if (report.lessons) console.info(JSON.stringify({ event: 'lessons_batch_item', request: requestCode(event.request_id), filed: report.filed }));
+};
+
 /** Cron entry: every run, the new rework events after the cursor. */
-export async function runLessons(env: Env, now: number, client: OpsClient | null): Promise<LessonsReport> {
-  const report: LessonsReport = { events: 0, lessons: 0, calls: 0, reused: 0, skipped: 0, filed: [] };
+export async function runLessons(env: Env, now: number, client: OpsClient | null, batch: BatchClient | null = null): Promise<LessonsReport> {
+  const report: LessonsReport = { events: 0, lessons: 0, calls: 0, batched: 0, reused: 0, skipped: 0, filed: [] };
   const at = new Date(now).toISOString();
   const cursor = await startCursor(env, now);
   const { results } = await env.DB.prepare(
@@ -157,13 +214,14 @@ export async function runLessons(env: Env, now: number, client: OpsClient | null
   const state = JSON.parse((await getSetting(env, 'lessons_calls')) || '{}') as { day?: string; n?: number };
   let used = state.day === day ? state.n ?? 0 : 0;
   let last = cursor;
+  // RT-1689: with the batch path on, the calls of this run go out as one Message Batch at half the price; the cron
+  // hands the answers to finishBatchedLesson when the batch ends (minutes, at most 24 hours).
+  const queued: QueuedLesson[] | null = batch && client && (await batchEnabled(env, 'lesson')) ? [] : null;
   for (const [index, event] of results.entries()) {
     const source = sourceOf(event);
     if (!source) { last = event.id; continue; }
     report.events += 1;
     let out: LessonOut | null = null;
-    let model = '';
-    let cost = 0;
     if (source === 'health_fix') {
       const learned = await learnedFix(env, event.detail);
       if (learned) {
@@ -171,29 +229,32 @@ export async function runLessons(env: Env, now: number, client: OpsClient | null
         report.reused += 1;
       }
     }
-    if (!out) {
-      // No key, the daily cap or the hub budget: stop here and keep the event for a later run.
-      if (!client || used >= CALLS_PER_DAY || !(await dailyBudget(env, 'lesson', now)).ok) { report.skipped = results.length - index; report.events -= 1; break; }
-      const answer = await draftLesson(client, env, {
-        source, project: event.project_id, code: requestCode(event.request_id), title: event.title, type: event.type,
-        reason: source === 'health_fix' ? event.detail : await reopenNote(env, event),
-        known: await knownPatterns(env, source === 'health_fix' ? HUB : event.project_id),
-      });
-      used += 1;
-      report.calls += 1;
-      if (answer.usage) await recordUsage(env, 'lesson', answer.usage);
-      cost = answer.usage?.costUsd ?? 0;
-      model = answer.model;
-      // An unreadable answer is not retried: the cap is one call per event.
-      out = answer.value ?? { pattern: 'unclassified', title: 'Chưa phân loại được', cause: `Model không trả lời được (${answer.stop}).`, rule: '', target: 'rule' };
+    if (out) {
+      await finish(env, event, source, out, '', 0, at, report);
+      last = event.id;
+      continue;
     }
-    const pattern = await store(env, event, source, out, model, cost, at);
+    // No key, the daily cap or the hub budget: stop here and keep the event for a later run.
+    if (!client || used >= CALLS_PER_DAY || !(await dailyBudget(env, 'lesson', now)).ok) { report.skipped = results.length - index; report.events -= 1; break; }
+    const input = await lessonInput(env, event, source);
+    used += 1;
+    report.calls += 1;
+    if (queued) queued.push({ event, source, input });
+    else await learnNow(env, client, event, source, input, at, report);
     last = event.id;
-    if (!pattern) continue;
-    report.lessons += 1;
-    if (pattern.pattern === 'unclassified') continue;
-    const filed = await fileFix(env, pattern, at);
-    if (filed !== null) report.filed.push(filed);
+  }
+  if (queued?.length && batch && client) {
+    try {
+      await submitBatch(env, batch, 'lesson', queued.map((q): JobItem<BatchedLesson> => ({
+        customId: `lesson-${q.event.id}`, ...lessonRequest(env, q.input),
+        context: { event: { id: q.event.id, request_id: q.event.request_id, project_id: q.event.project_id }, source: q.source },
+      })), at);
+      report.batched = queued.length;
+    } catch (error) {
+      // The batch API refused: the same calls go out one by one now, so no event is lost or delayed.
+      console.error(JSON.stringify({ event: 'lessons_batch_submit_failed', items: queued.length, error: String(error) }));
+      for (const q of queued) await learnNow(env, client, q.event, q.source, q.input, at, report);
+    }
   }
   if (last !== cursor) await setSetting(env, CURSOR_KEY, String(last), at);
   if (report.calls) await setSetting(env, 'lessons_calls', JSON.stringify({ day, n: used }), at);
