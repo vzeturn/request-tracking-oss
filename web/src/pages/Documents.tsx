@@ -104,7 +104,6 @@ export function Documents() {
         </div>
         <div className="voice-tools">
           <Link className="btn sm ghost" to="/voice"><Bi k="wiz.voice" /></Link>
-          <Link className="btn sm ghost" to="/new"><Bi k="chat.useForm" /></Link>
         </div>
       </header>
 
@@ -183,7 +182,7 @@ export function Documents() {
                     <p className="docs-desc">{item.draft.description}</p>
                     {!item.ready && (
                       <p className="voice-gaps small"><Bi k="chat.missing" /> {Object.values(item.gaps).join(' ')}{' '}
-                        <button type="button" className="link" onClick={() => navigate('/new', { state: { draft: item.draft } })}><Bi k="docs.fillForm" /></button>
+                        <button type="button" className="link" onClick={() => navigate('/chat', { state: { draft: item.draft } })}><Bi k="docs.toChat" /></button>
                       </p>
                     )}
                   </li>

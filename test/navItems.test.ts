@@ -8,23 +8,23 @@ const paths = (items: { to: string }[]): string[] => items.map((item) => item.to
 
 describe('navigation items', () => {
   it('keeps the rail gating: owner sees everything, viewer cannot create, machines and admin are owner-only', () => {
-    expect(paths(navItems(me('owner', true)))).toEqual(['/', '/new', '/chat', '/costs', '/metrics', '/customers', '/roadmap', '/machines', '/acceptance', '/library', '/app', '/privacy', '/admin']);
-    expect(paths(navItems(me('partner', true)))).toEqual(['/', '/new', '/chat', '/costs', '/metrics', '/customers', '/library', '/app', '/privacy']);
+    expect(paths(navItems(me('owner', true)))).toEqual(['/', '/chat', '/costs', '/metrics', '/customers', '/roadmap', '/machines', '/acceptance', '/library', '/app', '/privacy', '/admin']);
+    expect(paths(navItems(me('partner', true)))).toEqual(['/', '/chat', '/costs', '/metrics', '/customers', '/library', '/app', '/privacy']);
     expect(paths(navItems(me('viewer', false)))).toEqual(['/', '/metrics', '/library', '/app', '/privacy']);
   });
 
-  it('puts at most four tabs on the phone bar, create in the middle, and the rest in the sheet', () => {
+  it('puts at most four tabs on the phone bar, the chat (the one way to create, RT-1690) in the middle, and the rest in the sheet', () => {
     const owner = splitForPhone(navItems(me('owner', true)));
-    expect(paths(owner.primary)).toEqual(['/', '/library', '/new', '/admin']);
-    expect(paths(owner.more)).toEqual(['/chat', '/costs', '/metrics', '/customers', '/roadmap', '/machines', '/acceptance', '/app', '/privacy']);
+    expect(paths(owner.primary)).toEqual(['/', '/library', '/chat', '/admin']);
+    expect(paths(owner.more)).toEqual(['/costs', '/metrics', '/customers', '/roadmap', '/machines', '/acceptance', '/app', '/privacy']);
 
     const partner = splitForPhone(navItems(me('partner', true)));
-    expect(paths(partner.primary)).toEqual(['/', '/library', '/new', '/costs']);
-    expect(paths(partner.more)).toEqual(['/chat', '/metrics', '/customers', '/app', '/privacy']);
+    expect(paths(partner.primary)).toEqual(['/', '/library', '/chat', '/costs']);
+    expect(paths(partner.more)).toEqual(['/metrics', '/customers', '/app', '/privacy']);
 
     const partnerUnbilled = splitForPhone(navItems(me('partner', false)));
-    expect(paths(partnerUnbilled.primary)).toEqual(['/', '/library', '/new', '/metrics']);
-    expect(paths(partnerUnbilled.more)).toEqual(['/chat', '/customers', '/app', '/privacy']);
+    expect(paths(partnerUnbilled.primary)).toEqual(['/', '/library', '/chat', '/metrics']);
+    expect(paths(partnerUnbilled.more)).toEqual(['/customers', '/app', '/privacy']);
 
     const viewer = splitForPhone(navItems(me('viewer', false)));
     expect(paths(viewer.primary)).toEqual(['/', '/library', '/metrics']);
@@ -32,7 +32,7 @@ describe('navigation items', () => {
   });
 
   it('matches nested routes but keeps the request list exact', () => {
-    const [list, , , costs] = navItems(me('owner', true));
+    const [list, , costs] = navItems(me('owner', true));
     expect(isAt(list, '/')).toBe(true);
     expect(isAt(list, '/r/3')).toBe(false);
     expect(isAt(costs, '/costs/2026-11')).toBe(true);

@@ -4,7 +4,7 @@ import { modeOf } from './accountModes';
 import { setAccountConfig, withAccountConfig } from './accountConfig';
 import { ACCOUNT_IDS, accountName, isAccountId, type AccountId } from './accountIds';
 import {
-  DEFAULT_PLANS, planOf, fireTargets, laneOf, laneOrgs, modelsOf, silentNow, limitHold, stopPctsOf, MEASURE_PROBE_GAP_MS, projectsOf, type LimitHold,
+  DEFAULT_PLANS, planOf, fireTargets, laneOf, laneOrgs, modelsOf, silentNow, limitHold, stopPctsOf, MEASURE_PROBE_GAP_MS, projectsOf, preferOf, type LimitHold,
 } from './accountLanes';
 import type { Ctx } from './context';
 import { getSetting, setSetting } from './settings';
@@ -103,6 +103,8 @@ export interface AccountView {
   lane_now: string[] | null;
   /** Projects the account is dedicated to (RT-0659); empty when it works any project of its lane. */
   projects: string[];
+  /** Projects the account works first; it still takes others when idle. */
+  prefer: string[];
   /** Models the account runs (RT-0793): sonnet/opus/fable as set by the owner, haiku always; stored overrides the ROUTINE_MODELS env. */
   models: string[];
   /** Paused by the hub after a usage-limit refusal until then; null when not paused. */
@@ -171,6 +173,7 @@ async function view(env: Env, account: ClaudeAccount, row: Row | null, now: numb
     lane: laneOf(env, name),
     lane_now: target ? await laneOrgs(env, name, now) : null,
     projects: projectsOf(env, name),
+    prefer: preferOf(env, name),
     models: modelsOf(env, name),
     cooldown_until: cooldown,
     limit_hold: row ? limitHold(row, now, await stopPctsOf(env)) : null,
@@ -295,7 +298,7 @@ export async function saveClaudeAccount(ctx: Ctx, account: string, body: Record<
     sets.push('billing_date'); values.push(date);
   }
   // Models, projects, organisations and plan (RT-0793) live in the account config settings, not in claude_accounts.
-  const config = Object.fromEntries(['models', 'projects', 'orgs', 'plan'].filter((k) => k in body).map((k) => [k, body[k]]));
+  const config = Object.fromEntries(['models', 'projects', 'prefer', 'orgs', 'plan'].filter((k) => k in body).map((k) => [k, body[k]]));
   if (sets.length === 0 && Object.keys(config).length === 0) throw invalid('Không có gì để lưu.');
   if (Object.keys(config).length > 0) await setAccountConfig(ctx, { account, ...config }, now);
   const at = nowIso();

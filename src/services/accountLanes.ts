@@ -366,6 +366,10 @@ export function laneOf(env: Env, name: AccountName): string[] {
 export function projectsOf(env: Env, name: AccountName): string[] {
   return list(accountEnv(env, 'ROUTINE_PROJECTS', accountIdOf(name)) ?? DEFAULT_PROJECTS[name]);
 }
+/** Projects an account works first among ordinary work (ROUTINE_PREFER_<n>); it still takes others when idle. */
+export function preferOf(env: Env, name: AccountName): string[] {
+  return list(accountEnv(env, 'ROUTINE_PREFER', accountIdOf(name)) ?? '');
+}
 export const isDedicated = (env: Env, name: AccountName): boolean => projectsOf(env, name).length > 0;
 
 /**
@@ -428,7 +432,7 @@ export async function laneFor(env: Env, name: AccountName, now: number): Promise
   const own = projectsOf(env, name);
   const orgs = await laneOrgs(env, name, now);
   const models = modelsOf(env, name);
-  const prefer = list(accountEnv(env, 'ROUTINE_PREFER', accountIdOf(name)) ?? '');
+  const prefer = preferOf(env, name);
   if (own.length > 0) return { orgs, projects: own, skip: [], models, prefer };
   const skip = new Set<string>();
   for (const target of await readyTargets(env, now)) {

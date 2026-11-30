@@ -2,7 +2,7 @@ import puppeteer from '@cloudflare/puppeteer';
 import type { Env } from '../env';
 import { createCaptureSession, revokeSession } from '../sessions';
 import { availableActions } from '../shared';
-import { formGrowScenario, undoApprovePatch, undoApproveScenario } from './faultFlows';
+import { editablePatch, formGrowScenario, undoApprovePatch, undoApproveScenario } from './faultFlows';
 import { testAccount, type ShotRole, type ShotViewport } from './roleShot';
 
 /**
@@ -12,8 +12,8 @@ import { testAccount, type ShotRole, type ShotViewport } from './roleShot';
  * machine. The capture session stays read only (a write that slipped past the interception would be refused 403) and is
  * revoked whatever happens.
  *
- * Scenarios: asleep_retry (the new-request form of a SaaS project, customer list answered "unreachable" twice, then let
- * through: the retry hint shows and the customers load after) and server_error_rollback (a request page whose priority
+ * Scenarios: asleep_retry (the edit form of a request of a SaaS project, customer list answered "unreachable" twice, then
+ * let through: the retry hint shows and the customers load after) and server_error_rollback (a request page whose priority
  * change and comment get a 500: error toast, UI rolled back).
  */
 
@@ -177,6 +177,7 @@ export const browserFaultCapture = (binding: Fetcher): FaultCapture => async (ur
       }).observe(document.documentElement, { childList: true, subtree: true, characterData: true }));
     })()`);
     if (scenario === 'undo_approve' && extra) await page.evaluateOnNewDocument(undoApprovePatch(extra.requestId, extra.submittedActions, extra.approvedActions));
+    if ((scenario === 'asleep_retry' || scenario === 'form_grow') && extra) await page.evaluateOnNewDocument(editablePatch(extra.requestId));
     await intercept(page, scenario, calls);
     let shot: Uint8Array | undefined;
     await page.goto(url, { waitUntil: scenario === 'asleep_retry' || scenario === 'form_grow' ? 'domcontentloaded' : 'networkidle0', timeout: LOAD_MS });
@@ -204,34 +205,30 @@ export const browserFaultCapture = (binding: Fetcher): FaultCapture => async (ur
 
 export type FaultOutcome = FaultShotResult | { missing: 'request' | 'project' };
 
-/** The path of the scenario's page. */
-export const faultPath = (scenario: FaultScenario, requestId: number, projectId: string | null): string =>
-  scenario === 'asleep_retry' || scenario === 'form_grow' ? `/new?project=${encodeURIComponent(projectId ?? '')}` : `/r/${requestId}`;
+/** The path of the scenario's page: the form scenarios open the request's edit form (the form no longer creates, RT-1690). */
+export const faultPath = (scenario: FaultScenario, requestId: number): string =>
+  scenario === 'asleep_retry' || scenario === 'form_grow' ? `/r/${requestId}/edit` : `/r/${requestId}`;
 
 /**
- * Takes the shot. asleep_retry needs a SaaS project (the asked one, or the first); its session is scoped to that project's
- * organisation and may read the form's lists. The capture session is revoked whatever happens.
+ * Takes the shot. The form scenarios need the request to belong to a SaaS project (`projectId`, when given, must be that
+ * project); their session may read the form's lists. The capture session is revoked whatever happens.
  */
 export async function faultShot(
   env: Env, capture: FaultCapture, requestId: number, role: ShotRole, viewport: ShotViewport, scenario: FaultScenario, projectId: string | null,
 ): Promise<FaultOutcome> {
-  const request = await env.DB.prepare('SELECT r.id, p.org FROM requests r JOIN projects p ON p.id = r.project_id WHERE r.id = ?')
-    .bind(requestId).first<{ id: number; org: string }>();
+  const request = await env.DB.prepare('SELECT r.id, r.project_id, p.org, p.kind FROM requests r JOIN projects p ON p.id = r.project_id WHERE r.id = ?')
+    .bind(requestId).first<{ id: number; project_id: string; org: string; kind: string }>();
   if (!request) return { missing: 'request' };
-  let org = request.org;
+  const org = request.org;
   let project: string | null = null;
   const onForm = scenario === 'asleep_retry' || scenario === 'form_grow';
   if (onForm) {
-    const row = projectId
-      ? await env.DB.prepare("SELECT id, org FROM projects WHERE id = ? AND kind = 'saas'").bind(projectId).first<{ id: string; org: string }>()
-      : await env.DB.prepare("SELECT id, org FROM projects WHERE kind = 'saas' AND active = 1 ORDER BY sort, name LIMIT 1").first<{ id: string; org: string }>();
-    if (!row) return { missing: 'project' };
-    org = row.org;
-    project = row.id;
+    if (request.kind !== 'saas' || (projectId && projectId !== request.project_id)) return { missing: 'project' };
+    project = request.project_id;
   }
   const account = testAccount(env, role);
   const session = await createCaptureSession(env, account, requestId, org, `Ảnh lỗi ${scenario} (AI) yêu cầu #${requestId}`, onForm);
-  const url = `${env.PUBLIC_URL}${faultPath(scenario, requestId, project)}`;
+  const url = `${env.PUBLIC_URL}${faultPath(scenario, requestId)}`;
   try {
     const actor = role === 'owner' ? 'owner' : 'partner';
     const extra: FaultExtra = { requestId, submittedActions: availableActions('submitted', actor), approvedActions: availableActions('approved', actor) };

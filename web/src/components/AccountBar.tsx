@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import './AccountBar.css';
 import { compactTokens, readingText, remainingPct, shortTime, type Level, type LimitView } from './accountBarText';
+import { MultiPick, type PickOption } from './MultiPick';
 import { Bi } from '../i18n/Bi';
 import { both, t, tip } from '../i18n';
 
@@ -21,6 +22,8 @@ interface ClaudeAccountView {
   lane_now: string[] | null;
   /** Projects the account is dedicated to (RT-0659); empty: any project of its lane. */
   projects?: string[];
+  /** Projects the account works first; it still takes others when idle. */
+  prefer?: string[];
   /** Models the account runs (RT-0793); haiku is always included. */
   models?: string[];
   cooldown_until: string | null;
@@ -42,8 +45,8 @@ interface ClaudeAccountView {
   level: Level;
 }
 interface AccountsResponse { accounts: ClaudeAccountView[] }
-interface AccountPatch { label?: string; billing_day?: number | null; billing_date?: string | null; models?: string[]; plan?: string; orgs?: string[]; projects?: string[] }
-const csv = (text: string): string[] => text.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+interface AccountPatch { label?: string; billing_day?: number | null; billing_date?: string | null; models?: string[]; plan?: string; orgs?: string[]; projects?: string[]; prefer?: string[] }
+interface ProjectOption { id: string; name: string; org: string; org_name: string }
 const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 const MODEL_CHOICES = ['sonnet', 'opus', 'fable'] as const;
 const PLAN_CHOICES = ['pro', 'max', 'ultra'] as const;
@@ -151,8 +154,12 @@ function Details({ a, onClose }: { a: ClaudeAccountView; onClose: () => void }) 
   const [date, setDate] = useState(a.billing?.date ?? '');
   const [models, setModels] = useState<string[]>((a.models ?? []).filter((m) => m !== 'haiku'));
   const [plan, setPlan] = useState(a.plan ?? 'max');
-  const [orgs, setOrgs] = useState(a.lane.join(', '));
-  const [projects, setProjects] = useState((a.projects ?? []).join(', '));
+  const [orgs, setOrgs] = useState<string[]>(a.lane);
+  const [projects, setProjects] = useState<string[]>(a.projects ?? []);
+  const [prefer, setPrefer] = useState<string[]>(a.prefer ?? []);
+  const known = useQuery({ queryKey: ['projects', 'all'], queryFn: () => call<ProjectOption[]>('GET', '/api/projects?all=1'), staleTime: 300_000 });
+  const projectOptions: PickOption[] = (known.data ?? []).map((p) => ({ id: p.id, name: p.name }));
+  const orgOptions: PickOption[] = [...new Map((known.data ?? []).map((p) => [p.org, { id: p.org, name: p.org_name || p.org }])).values()];
   const save = useMutation({
     mutationFn: (patch: AccountPatch) => call<ClaudeAccountView>('PATCH', `${PATH}/${a.account}`, patch),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
@@ -160,13 +167,14 @@ function Details({ a, onClose }: { a: ClaudeAccountView; onClose: () => void }) 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     save.mutate({ label: label.trim(), billing_day: day ? Number(day) : null, billing_date: date || null, ...(models.length ? { models } : {}), plan,
-      ...(same(csv(orgs), a.lane) ? {} : { orgs: csv(orgs) }), ...(same(csv(projects), a.projects ?? []) ? {} : { projects: csv(projects) }) });
+      ...(same(orgs, a.lane) ? {} : { orgs }), ...(same(projects, a.projects ?? []) ? {} : { projects }), ...(same(prefer, a.prefer ?? []) ? {} : { prefer }) });
   };
   const toggle = (model: string) => {
     setModels((now) => (now.includes(model) ? now.filter((m) => m !== model) : [...now, model]));
   };
   // A dedicated account (accounts 3 and 4, RT-0659) works only its projects; one without any lane takes what is left.
   const lane = a.projects?.length ? <Bi k="acct.onlyProjects" vars={{ p: a.projects.join(', ') }} />
+    : a.prefer?.length ? <Bi k="acct.prefersFirst" vars={{ p: a.prefer.join(', ') }} />
     : a.lane.length === 0 ? <Bi k="acct.anyOrgLeftover" /> : a.lane_now === null ? <Bi k="acct.anyOrg" /> : a.lane_now.join(', ');
   return (
     <form className="acct-details" onSubmit={submit} aria-label={both('acct.details', { name: nameOf(a) })}>
@@ -192,8 +200,9 @@ function Details({ a, onClose }: { a: ClaudeAccountView; onClose: () => void }) 
           </label>
         </div>
       </fieldset>
-      <label><Bi k="acct.orgs" /><input value={orgs} placeholder="acme, sr" onChange={(e) => setOrgs(e.target.value)} /></label>
-      <label><Bi k="acct.projects" /><input value={projects} placeholder="store-pos" onChange={(e) => setProjects(e.target.value)} /></label>
+      <MultiPick label={<Bi k="acct.prefer" />} options={projectOptions} value={prefer} onChange={setPrefer} empty={t('acct.pickNone')} />
+      <MultiPick label={<Bi k="acct.projects" />} options={projectOptions} value={projects} onChange={setProjects} empty={t('acct.pickNotDedicated')} />
+      <MultiPick label={<Bi k="acct.orgs" />} options={orgOptions} value={orgs} onChange={setOrgs} empty={t('acct.pickAllOrgs')} />
       <div className="acct-row">
         <label><Bi k="acct.billDay" /><input type="number" min={1} max={31} inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value)} /></label>
         <label><Bi k="acct.billDate" /><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>

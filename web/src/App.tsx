@@ -21,6 +21,7 @@ import { Bi } from './i18n/Bi';
 import { t } from './i18n';
 
 // Pages off the main path load on demand so the first paint stays inside the JS budget (scripts/budget.mjs).
+// The form only edits an existing request (/r/:id/edit); new requests go through the chat (RT-1690).
 const RequestForm = lazy(async () => ({ default: (await import('./pages/RequestForm')).RequestForm }));
 const Admin = lazy(async () => ({ default: (await import('./pages/Admin')).Admin }));
 const Machines = lazy(async () => ({ default: (await import('./pages/Machines')).Machines }));
@@ -39,6 +40,15 @@ const OwnerToasts = lazy(async () => ({ default: (await import('./components/ale
 const AccountBar = lazy(async () => ({ default: (await import('./components/AccountBar')).AccountBar }));
 const Device = lazy(async () => ({ default: (await import('./pages/Device')).Device }));
 const OnDemand = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
+
+/**
+ * RT-1690: new requests are collected by the AI chat only. Old /new links (bookmarks, e-mails, a handed draft) land on
+ * /chat with their query string (?project=) and state ({ draft }) kept.
+ */
+function ToChat() {
+  const { search, state } = useLocation();
+  return <Navigate to={{ pathname: '/chat', search }} state={state} replace />;
+}
 
 const MeContext = createContext<Me | null>(null);
 export const useMe = (): Me => useContext(MeContext)!;
@@ -102,7 +112,7 @@ export function App() {
           <ErrorBoundary key={pathname}>
             <Routes>
               <Route path="/" element={<RequestList />} />
-              <Route path="/new" element={canCreate ? <OnDemand><RequestForm /></OnDemand> : <Navigate to="/" replace />} />
+              <Route path="/new" element={canCreate ? <ToChat /> : <Navigate to="/" replace />} />
               <Route path="/chat" element={canCreate ? <Chat /> : <Navigate to="/" replace />} />
               <Route path="/chat/:id" element={<ChatTranscript />} />
               <Route path="/evidence/:id" element={<OnDemand><EvidencePage /></OnDemand>} />

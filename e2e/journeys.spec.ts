@@ -19,17 +19,16 @@ async function act(page: Page, label: string, note?: string): Promise<void> {
 /** The step shown in the request header's progress badge (src/progress.ts labels). */
 const status = (page: Page, label: string) => page.getByRole('img', { name: new RegExp(`· ${label}:`) });
 
-test('1. partner files a new request with the wizard', async ({ browser }) => {
+// New requests are collected by the chat (RT-1690, covered in chat.spec.ts); the wizard only edits one.
+test('1. partner files a request and corrects it with the wizard', async ({ browser }) => {
+  const { id } = await submitAsPartner(browser, 'Phiếu in bếp thiếu cột');
   const page = await pageAs(browser, 'partner');
-  await page.goto('/new');
-  await page.getByRole('combobox', { name: 'Dự án' }).selectOption({ label: 'Acme PDA Order' });
+  await page.goto(`/r/${id}/edit`);
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await page.getByLabel('Tiêu đề').fill('Phiếu in bếp thiếu cột Ghi chú');
-  await page.locator('[contenteditable="true"]').first().click();
-  await page.keyboard.type('Từ sáng nay phiếu in bếp ở chi nhánh 1 không còn cột Ghi chú của món.');
-  const send = page.getByRole('button', { name: 'Gửi yêu cầu' });
-  for (let step = 0; step < 4 && !(await send.isVisible()); step += 1) await page.getByRole('button', { name: 'Tiếp tục' }).click();
-  await send.click();
+  const save = page.getByRole('button', { name: 'Lưu thay đổi' });
+  for (let step = 0; step < 4 && !(await save.isVisible()); step += 1) await page.getByRole('button', { name: 'Tiếp tục' }).click();
+  await save.click();
   await expect(page).toHaveURL(/\/r\/\d+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Phiếu in bếp thiếu cột Ghi chú' })).toBeVisible();
   await expect(status(page, 'Chờ duyệt')).toBeVisible();
@@ -70,8 +69,9 @@ test('4. agent delivers and the partner accepts', async ({ browser, request }) =
   await expect(status(owner, 'Chờ bắt đầu')).toBeVisible();
 
   await agentCall(request, 'start_work', { id: code });
+  await agentCall(request, 'log_work', { id: code, kind: 'labor', hours: 0.5, description: 'Thêm cột Ghi chú vào mẫu phiếu bếp.' });
   await agentCall(request, 'deliver', {
-    id: code, solution: 'Thêm cột Ghi chú vào mẫu phiếu bếp.', result: 'Phiếu bếp in cột Ghi chú ở mọi chi nhánh.',
+    id: code, no_tasks_reason: 'Một thay đổi nhỏ trong một mẫu in, không cần chia nhiệm vụ.', solution: 'Thêm cột Ghi chú vào mẫu phiếu bếp.', result: 'Phiếu bếp in cột Ghi chú ở mọi chi nhánh.',
     verification: 'Nơi kiểm tra: máy in bếp thử nghiệm. In phiếu có ghi chú, cột Ghi chú hiện đúng nội dung.',
     partner_check: 'In một phiếu bếp có ghi chú tại chi nhánh 1 và xem cột Ghi chú.',
   });

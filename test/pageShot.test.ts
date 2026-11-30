@@ -18,7 +18,7 @@ type Block = { type: string; text?: string; data?: string; mimeType?: string };
 const blocks = (result: unknown): Block[] => (result as { content: Block[] }).content;
 const body = (result: unknown) => JSON.parse(blocks(result)[0]!.text!);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]);
-const SEEN: PageSeen = { path: '/new?project=pad-order', headings: ['Dự án', 'Khách hàng (tenant)'], choices: [], buttons: [], rows: [], notes: [], text: 'Dự án' };
+const SEEN: PageSeen = { path: '/r/1/edit', headings: ['Dự án', 'Khách hàng (tenant)'], choices: [], buttons: [], rows: [], notes: [], text: 'Dự án' };
 
 function probe(env: Env, other: number) {
   const seen: Record<string, unknown> = {};
@@ -43,8 +43,8 @@ function probe(env: Env, other: number) {
 
 describe('page screenshots (RT-0284)', () => {
   it('builds the page paths with their presets', () => {
-    expect(pagePath('form', 7, { project: 'pad-order', tenant: 'x' })).toBe('/new?project=pad-order');
-    expect(pagePath('form', 7, {})).toBe('/new');
+    expect(pagePath('form', 7, { project: 'pad-order', tenant: 'x' })).toBe('/r/7/edit');
+    expect(pagePath('form', 7, {})).toBe('/r/7/edit');
     expect(pagePath('list', 7, { project: 'pad-order', tenant: 'platform' })).toBe('/?project=pad-order&tenant=platform&kpi=all');
     expect(pagePath('list', 7, { kpi: 'open' })).toBe('/?kpi=open');
     expect(pagePath('request', 7, { project: 'pad-order' })).toBe('/r/7');
@@ -62,7 +62,7 @@ describe('page screenshots (RT-0284)', () => {
       expect(result[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
       expect(JSON.parse(result[0]!.text!)).toMatchObject({ role: 'partner', page, seen: SEEN, test_account: 'ai-shot-partner@test.rt.hubsite.example' });
       expect(seen).toMatchObject({ list: 200, paged: 200, counts: 200, today: 403, todayEdit: 403, views: 200, tenants: 200, other: 403, users: 403, write: 403 });
-      expect(String(seen.url)).toBe(page === 'form' ? 'https://rt.test/new?project=pad-order' : 'https://rt.test/?project=pad-order&kpi=all');
+      expect(String(seen.url)).toBe(page === 'form' ? `https://rt.test/r/${own.id}/edit` : 'https://rt.test/?project=pad-order&kpi=all');
       expect((await call(env, '/api/me', String(seen.cookie))).status).toBe(401);
     }
     expect(raw(env).prepare("SELECT tool, attachment_id FROM inspect_reads WHERE tool = 'page_screenshot' ORDER BY id").all())

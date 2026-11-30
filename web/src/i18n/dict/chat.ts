@@ -19,7 +19,7 @@ export const chat = {
   'chat.eyebrow': { en: 'Request assistant', vi: 'Trợ lý tạo yêu cầu' },
   'chat.title': { en: 'Create a request by chat', vi: 'Tạo yêu cầu bằng chat' },
   'chat.restart': { en: 'New chat', vi: 'Cuộc mới' },
-  'chat.useForm': { en: 'Use the form', vi: 'Dùng biểu mẫu' },
+  'chat.forProject': { en: 'Project: {name}. Describe what you need.', vi: 'Dự án: {name}. Hãy mô tả điều bạn cần.' },
   'chat.region': { en: 'Conversation', vi: 'Trò chuyện' },
   'chat.typing': { en: 'The assistant is writing a reply', vi: 'Trợ lý đang soạn câu trả lời' },
   'chat.sources': { en: 'Sources of the answer', vi: 'Nguồn của câu trả lời' },
@@ -110,7 +110,7 @@ export const chat = {
   'voice.draft': { en: 'Draft', vi: 'Bản nháp' },
   'voice.draftSoon': { en: 'The draft appears once you start talking.', vi: 'Bản nháp sẽ hiện ra khi bạn bắt đầu kể.' },
   'voice.notYet': { en: 'none yet', vi: 'chưa có' },
-  'voice.openForm': { en: 'Open in the form', vi: 'Mở trong biểu mẫu' },
+  'voice.toChat': { en: 'Continue in the chat', vi: 'Tiếp tục trong chat' },
   // documents
   'docs.keepMade': { en: 'The requests already created (above) are kept; press create again for the rest.', vi: 'Những yêu cầu đã tạo (ở trên) vẫn được giữ; bấm tạo lại cho phần còn lại.' },
   'docs.title': { en: 'Create requests from documents', vi: 'Tạo yêu cầu từ tài liệu' },
@@ -137,6 +137,6 @@ export const chat = {
   'docs.noTitle': { en: '(no title yet)', vi: '(chưa có tiêu đề)' },
   'docs.noProject': { en: 'Project unknown', vi: 'Chưa rõ dự án' },
   'docs.noType': { en: 'Type unknown', vi: 'Chưa rõ loại' },
-  'docs.fillForm': { en: 'Complete it in the form', vi: 'Bổ sung trên biểu mẫu' },
+  'docs.toChat': { en: 'Complete it in the chat', vi: 'Bổ sung trong chat' },
   'docs.create': { en: 'Create {n} requests', vi: 'Tạo {n} yêu cầu' },
 } satisfies Record<string, Entry>;

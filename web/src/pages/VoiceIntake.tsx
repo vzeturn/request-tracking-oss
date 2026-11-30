@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FIELD_LABELS, type Priority, type RequestType } from '@shared';
 import { api, type IntakeMessage, type IntakeResult } from '../api';
 import { errorText } from '../components/ui';
@@ -119,7 +119,6 @@ export function VoiceIntake() {
         </div>
         <div className="voice-tools">
           <button type="button" className={`btn sm${read ? ' brass' : ' ghost'}`} aria-pressed={read} onClick={toggleRead}><Bi k="voice.readAloud" /></button>
-          <Link className="btn sm ghost" to="/new"><Bi k="chat.useForm" /></Link>
         </div>
       </header>
 
@@ -134,7 +133,7 @@ export function VoiceIntake() {
             )}
             {showConfirm && (
               <ConfirmCard draft={draft} project={projectName} creating={create.isPending}
-                onCreate={() => create.mutate(draft)} onMore={listen} onForm={() => navigate('/new', { state: { draft } })} />
+                onCreate={() => create.mutate(draft)} onMore={listen} onChat={() => navigate('/chat', { state: { draft } })} />
             )}
             {failure && <p className="bubble err" role="alert">{failure} {messages.length > 0 && !create.isError && <button type="button" className="link" onClick={retry}><Bi k="btn.retry" /></button>}</p>}
             {voice.error && <p className="bubble err" role="alert">{voice.error}</p>}
@@ -162,7 +161,7 @@ export function VoiceIntake() {
                 {EXTRA.filter((k) => draft[k]).map((k) => <div key={k}><dt>{FIELD_LABELS[k]}</dt><dd>{draft[k]}</dd></div>)}
               </dl>
               {gaps.length > 0 && <p className="voice-gaps small"><Bi k="chat.missing" /> {gaps.join(' ')}</p>}
-              <button type="button" className="btn ghost" onClick={() => navigate('/new', { state: { draft } })}><Bi k="voice.openForm" /></button>
+              <button type="button" className="btn ghost" onClick={() => navigate('/chat', { state: { draft } })}><Bi k="voice.toChat" /></button>
             </>
           )}
         </aside>

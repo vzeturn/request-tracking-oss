@@ -4,8 +4,6 @@ import type { Entry } from '../entry';
 export const common = {
   // navigation
   'nav.requests': { en: 'Requests', vi: 'Yêu cầu' },
-  'nav.new': { en: 'New request', vi: 'Tạo yêu cầu' },
-  'nav.newShort': { en: 'New', vi: 'Tạo' },
   'nav.chat': { en: 'Create by chat', vi: 'Tạo bằng chat' },
   'nav.chatShort': { en: 'Chat', vi: 'Chat' },
   'nav.costs': { en: 'Costs', vi: 'Chi phí' },

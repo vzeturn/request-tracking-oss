@@ -2,10 +2,10 @@ import type { Priority, RequestType } from '@shared';
 import { Bi } from '../i18n/Bi';
 import { both } from '../i18n';
 
-/** Shown in the conversation once the assistant has enough: create right here, keep talking, or open the form. */
-export function ConfirmCard({ draft, project, creating, onCreate, onMore, onForm }: {
+/** Shown in the conversation once the assistant has enough: create right here, keep talking, or continue in the chat. */
+export function ConfirmCard({ draft, project, creating, onCreate, onMore, onChat }: {
   draft: Record<string, string | null>; project: string | undefined; creating: boolean;
-  onCreate: () => void; onMore: () => void; onForm: () => void;
+  onCreate: () => void; onMore: () => void; onChat: () => void;
 }) {
   return (
     <section className="voice-confirm" aria-label={both('vc.region')}>
@@ -20,7 +20,7 @@ export function ConfirmCard({ draft, project, creating, onCreate, onMore, onForm
       <div className="voice-actions">
         <button type="button" className="btn primary" onClick={onCreate} disabled={creating}><Bi k={creating ? 'chat.creating' : 'vc.create'} /></button>
         <button type="button" className="btn ghost" onClick={onMore} disabled={creating}><Bi k="vc.more" /></button>
-        <button type="button" className="btn ghost" onClick={onForm} disabled={creating}><Bi k="vc.form" /></button>
+        <button type="button" className="btn ghost" onClick={onChat} disabled={creating}><Bi k="vc.chat" /></button>
       </div>
     </section>
   );

@@ -120,7 +120,7 @@ test('every page reachable from the navigation fits 390px without cut text', asy
   const created = await submitAsPartner(browser, 'Kiểm tra chiều rộng điện thoại');
   const page = await pageAs(browser, 'owner');
   const pages: Array<[string, string]> = [
-    ['list', '/'], ['detail', `/r/${created.id}`], ['form', '/new'], ['metrics', '/metrics'], ['costs', '/costs'],
+    ['list', '/'], ['detail', `/r/${created.id}`], ['form', `/r/${created.id}/edit`], ['chat', '/chat'], ['metrics', '/metrics'], ['costs', '/costs'],
     ['app', '/app'], ['privacy', '/privacy'], ['library', '/library'], ['customers', '/customers'], ['machines', '/machines'], ['admin', '/admin'],
   ];
   const report: string[] = [];

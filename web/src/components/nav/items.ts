@@ -20,7 +20,6 @@ export function navItems(me: Me): NavItem[] {
   const { role } = me.user;
   const items: (NavItem | false)[] = [
     { to: '/', icon: 'list', label: 'nav.requests', short: 'nav.requests', end: true },
-    role !== 'viewer' && { to: '/new', icon: 'plus', label: 'nav.new', short: 'nav.newShort' },
     role !== 'viewer' && { to: '/chat', icon: 'chat', label: 'nav.chat', short: 'nav.chatShort' },
     me.billing && { to: '/costs', icon: 'coins', label: 'nav.costs', short: 'nav.costs' },
     { to: '/metrics', icon: 'chart', label: 'nav.metrics', short: 'nav.metrics' },
@@ -37,14 +36,14 @@ export function navItems(me: Me): NavItem[] {
 }
 
 /**
- * Phone tab bar: at most four destinations plus "Thêm". Requests, create (centre), library and the one page the
- * role uses most (admin for the owner, otherwise costs when billed, otherwise metrics); the rest go to the sheet.
+ * Phone tab bar: at most four destinations plus "Thêm". Requests, library, the chat (centre: every new request is
+ * collected there, RT-1690) and the one page the role uses most (admin for the owner, otherwise costs when billed, otherwise metrics); the rest go to the sheet.
  */
 export function splitForPhone(items: NavItem[]): { primary: NavItem[]; more: NavItem[] } {
   const find = (to: string): NavItem | undefined => items.find((item) => item.to === to);
   const slot = find('/admin') ?? find('/costs') ?? find('/metrics');
-  // With "Thêm" appended, create sits in the middle of five.
-  const primary = [find('/'), find('/library'), find('/new'), slot].filter((item): item is NavItem => !!item);
+  // With "Thêm" appended, the chat (the one way to create) sits in the middle of five.
+  const primary = [find('/'), find('/library'), find('/chat'), slot].filter((item): item is NavItem => !!item);
   const more = items.filter((item) => !primary.includes(item));
   return { primary, more };
 }

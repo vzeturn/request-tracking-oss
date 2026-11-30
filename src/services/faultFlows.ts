@@ -8,8 +8,11 @@ import type { FaultCall, FaultObservation } from './faultShot';
  *   patched in the test browser), "Duyệt" is pressed, then "Hoàn tác"; after the 5 second window nothing must have been
  *   sent. A second approval is left alone and the time until the page sends it is measured. Every approval the page
  *   sends is answered inside the browser: nothing reaches the server, the request's real status never changes.
- * - form_grow: the new-request form's "Chi tiết thêm" text box is measured before and after eight lines are typed in.
+ * - form_grow: the edit form's "Chi tiết thêm" text box is measured before and after eight lines are typed in.
  *   Nothing is submitted.
+ *
+ * The form only edits an existing request since RT-1690 (new requests go through the chat), so the form scenarios open
+ * /r/<id>/edit with the request shown as still editable in the test browser only (editablePatch).
  */
 
 type Page = Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>['newPage']>>;
@@ -41,6 +44,22 @@ export function undoApprovePatch(requestId: number, submittedActions: readonly s
         return reply(last);
       }
       return response;
+    };
+  })()`;
+}
+
+/** In-page fetch patch for the form scenarios: the request reads as editable, so the edit form opens whatever its real status. */
+export function editablePatch(requestId: number): string {
+  return `(() => {
+    const detail = new RegExp('/api/requests/${requestId}$');
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url, location.href);
+      const method = String((init && init.method) || (input && typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
+      const response = await original(input, init);
+      if (method !== 'GET' || !detail.test(url.pathname) || !response.ok) return response;
+      const data = await response.clone().json();
+      return new Response(JSON.stringify({ ...data, can_edit: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
   })()`;
 }

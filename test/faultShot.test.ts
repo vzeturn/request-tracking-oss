@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import worker from '../src/index';
 import type { Env } from '../src/env';
 import { createRequest } from '../src/services/requests';
-import { undoApprovePatch } from '../src/services/faultFlows';
+import { editablePatch, undoApprovePatch } from '../src/services/faultFlows';
 import { faultPath, faultShot, waitForCall, type FaultCall, type FaultCapture, type FaultObservation } from '../src/services/faultShot';
 import { FEATURE, PARTNER, ctxOf, testEnv } from './d1';
 
@@ -19,11 +19,13 @@ const SEEN: FaultObservation = { texts: [], facts: {}, calls: [], rolled_back: f
 const open = (env: Env) => raw(env).prepare('SELECT COUNT(*) AS n FROM sessions WHERE scope_request_id IS NOT NULL AND revoked_at IS NULL').all();
 
 describe('fault screenshots (RT-0399)', () => {
-  it('paths: the form carries the project, the request page the id', () => {
-    expect(faultPath('asleep_retry', 5, 'pad-order')).toBe('/new?project=pad-order');
-    expect(faultPath('server_error_rollback', 5, null)).toBe('/r/5');
-    expect(faultPath('undo_approve', 5, null)).toBe('/r/5');
-    expect(faultPath('form_grow', 5, 'pad-order')).toBe('/new?project=pad-order');
+  it('paths: the form scenarios open the edit form of the request (RT-1690), the others its page', () => {
+    expect(faultPath('asleep_retry', 5)).toBe('/r/5/edit');
+    expect(faultPath('server_error_rollback', 5)).toBe('/r/5');
+    expect(faultPath('undo_approve', 5)).toBe('/r/5');
+    expect(faultPath('form_grow', 5)).toBe('/r/5/edit');
+    expect(editablePatch(5)).toContain('/api/requests/5$');
+    expect(editablePatch(5)).toContain('can_edit: true');
   });
 
   it('undo_approve hands the capture the request and the actions before and after approval (RT-0439)', async () => {
@@ -41,15 +43,15 @@ describe('fault screenshots (RT-0399)', () => {
     expect(open(env)).toEqual([{ n: 0 }]);
   });
 
-  it('form_grow opens the new-request form of a SaaS project (RT-0439)', async () => {
+  it('form_grow opens the edit form of a request of a SaaS project (RT-0439, RT-1690)', async () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const capture: FaultCapture = async () => ({ png: PNG, seen: { ...SEEN, facts: { height_before_px: 60, height_after_px: 180 } } });
     const result = await faultShot(env, capture, own.id, 'partner', 'mobile', 'form_grow', null);
-    expect(result).toMatchObject({ scenario: 'form_grow', project: 'pad-order', url: 'https://rt.test/new?project=pad-order' });
+    expect(result).toMatchObject({ scenario: 'form_grow', project: 'pad-order', url: `https://rt.test/r/${own.id}/edit` });
   });
 
-  it('asleep_retry defaults to the first SaaS project and the session stays read only, then is revoked', async () => {
+  it('asleep_retry takes the SaaS project of the request and the session stays read only, then is revoked', async () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const seen: Record<string, unknown> = {};
@@ -62,7 +64,7 @@ describe('fault screenshots (RT-0399)', () => {
       return { png: PNG, seen: SEEN };
     };
     const result = await faultShot(env, capture, own.id, 'partner', 'desktop', 'asleep_retry', null);
-    expect(result).toMatchObject({ scenario: 'asleep_retry', project: 'pad-order', url: 'https://rt.test/new?project=pad-order' });
+    expect(result).toMatchObject({ scenario: 'asleep_retry', project: 'pad-order', url: `https://rt.test/r/${own.id}/edit` });
     expect(seen).toMatchObject({ project: 'pad-order', write: 403, comment: 403 });
     expect((await call(env, '/api/me', String(seen.jar))).status).toBe(401);
     expect(open(env)).toEqual([{ n: 0 }]);

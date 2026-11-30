@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, api, type ChatAction, type ChatTurnResult, type IntakeMessage } from '../api';
 import { useMe } from '../App';
 import { errorText, useToast } from '../components/ui';
@@ -9,6 +9,7 @@ import { CapabilityCard } from './chat/CapabilityCard';
 import { DraftCard } from './chat/DraftCard';
 import { DriveCard, type ChatDrive } from './chat/DriveCard';
 import { PendingCard } from './chat/PendingCard';
+import { draftMessage, projectNote, type HandedDraft } from './chat/seed';
 import '../voice.css';
 import '../chat.css';
 import { Bi } from '../i18n/Bi';
@@ -41,6 +42,12 @@ export function Chat() {
   const staged = useStagedFiles(me.upload.extensions, me.upload.max_bytes);
   const [told, setTold] = useState<File[]>([]);
   const projects = useQuery({ queryKey: ['projects'], queryFn: () => api.projects() });
+  const location = useLocation();
+  // RT-1690: /chat?project=<id> (an old /new?project= link) preselects the project; the first turn tells the assistant.
+  const presetId = useSearchParams()[0].get('project');
+  const preset = projects.data?.find((p) => p.id === presetId);
+  // A draft handed over by the voice or documents page seeds the conversation once (RT-1690).
+  const handed = useRef((location.state as { draft?: HandedDraft } | null)?.draft ?? null);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Line[]>([]);
   const [result, setResult] = useState<TurnResult | null>(null);
@@ -100,8 +107,8 @@ export function Chat() {
   });
 
   const fresh = staged.files.filter((file) => !told.includes(file));
-  const send = (said: string) => {
-    const clean = said.trim();
+  const send = (typed: string) => {
+    const clean = typed.trim();
     if ((!clean && fresh.length === 0) || turn.isPending) return;
     const names = fresh.map((file) => file.name);
     const shown = clean || (names.length === 1 ? 'Mình gửi kèm một tệp.' : `Mình gửi kèm ${names.length} tệp.`);
@@ -109,13 +116,26 @@ export function Chat() {
     setDone(null);
     setTold(staged.files);
     setMessages((list) => [...list, { role: 'user', text: shown, files: names.length ? names : undefined }]);
-    turn.mutate(withFileNote(shown, names));
+    const said = withFileNote(shown, names);
+    turn.mutate(sessionId === null && preset ? `${said}\n${projectNote(preset.id, preset.name)}`.slice(0, 4000) : said);
   };
 
   const restart = () => {
     setSessionId(null); setMessages([]); setResult(null); setFailure(null); setDone(null); setText(''); staged.clear(); setTold([]);
     input.current?.focus();
   };
+
+  useEffect(() => {
+    const draft = handed.current;
+    if (!draft || !projects.isFetched) return;
+    handed.current = null;
+    // A reload must not hand the same draft over again.
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    const nameOf = (id: string) => projects.data?.find((p) => p.id === id)?.name;
+    send(draftMessage(draft.project_id ? draft : { ...draft, project_id: presetId ?? '' }, nameOf));
+    // Runs once the project names are known; the ref keeps it to one hand-over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects.isFetched]);
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, turn.isPending, result, done]);
 
@@ -138,13 +158,13 @@ export function Chat() {
         </div>
         <div className="voice-tools">
           {sessionId !== null && <button type="button" className="btn sm ghost" onClick={restart}><Bi k="chat.restart" /></button>}
-          <Link className="btn sm ghost" to="/new"><Bi k="chat.useForm" /></Link>
         </div>
       </header>
 
       <section className={`voice-chat${staged.dragging ? ' chat-drop' : ''}`} aria-label={both('chat.region')} {...staged.dropZone}>
         <div className="voice-log" aria-live="polite" aria-relevant="additions">
           <p className="bubble bot"><Bi k="chat.greeting" /></p>
+          {preset && messages.length === 0 && <p className="muted small" role="status"><Bi k="chat.forProject" vars={{ name: preset.name }} /></p>}
           {messages.map((m, i) => (
             <Fragment key={i}>
               <p className={`bubble ${m.role === 'user' ? 'me' : 'bot'}`}>

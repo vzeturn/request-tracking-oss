@@ -57,5 +57,5 @@ export const evidence = {
   'vc.summary': { en: 'Summary', vi: 'Tóm tắt' },
   'vc.create': { en: 'Create the request now', vi: 'Tạo yêu cầu ngay' },
   'vc.more': { en: 'Keep editing', vi: 'Sửa thêm' },
-  'vc.form': { en: 'Open the form', vi: 'Mở biểu mẫu' },
+  'vc.chat': { en: 'Continue in the chat', vi: 'Tiếp tục trong chat' },
 } satisfies Record<string, Entry>;

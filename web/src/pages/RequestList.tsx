@@ -200,7 +200,7 @@ export function RequestList() {
           <div className="page-cta head-actions">
             <Link className="btn ghost" to="/documents"><Bi k="list.fromDocs" /></Link>
             <Link className="btn ghost" to="/voice"><Bi k="list.byVoice" /></Link>
-            <Link className="btn primary" to="/new"><Bi k="list.new" /></Link>
+            <Link className="btn primary" to="/chat"><Bi k="list.new" /></Link>
           </div>
         )}
       </div>

@@ -31,8 +31,8 @@ const Tile = ({ on, label, sub, onPick }: { on: boolean; label: ReactNode; sub?:
 
 export type TenantChoice = TenantState;
 
-export function StepWhere({ form, errors, set, projects, onTypePicked, editing, tenants }: StepProps & {
-  projects: ProjectDto[] | undefined; onTypePicked: (type: RequestType) => void; editing: boolean; tenants: TenantChoice;
+export function StepWhere({ form, errors, set, projects, onTypePicked, tenants }: StepProps & {
+  projects: ProjectDto[] | undefined; onTypePicked: (type: RequestType) => void; tenants: TenantChoice;
 }) {
   const type = form.type as RequestType | '';
   const project = projects?.find((p) => p.id === form.project_id);
@@ -78,8 +78,8 @@ export function StepWhere({ form, errors, set, projects, onTypePicked, editing, 
           </p>
         </div>
       )}
-      {/* Editing keeps the type (the requester may correct the AI); a new request is classified by the AI. */}
-      {editing && form.project_id && (
+      {/* The requester may correct the type the AI gave. */}
+      {form.project_id && (
         <div className="wiz-group wiz-reveal">
           <div className="wiz-label"><Bi k="wiz.type" /> {errors.type && <span className="err" role="alert">{errors.type}</span>}</div>
           <div className="wiz-tiles">
@@ -88,7 +88,6 @@ export function StepWhere({ form, errors, set, projects, onTypePicked, editing, 
           <p className="hint wiz-note">{type ? entry(`type.${type}`).hint : <Bi k="wiz.typeHint" />}</p>
         </div>
       )}
-      {!editing && form.project_id && <p className="hint wiz-note"><Bi k="wiz.noType" ai /></p>}
       {!form.project_id && projects && <p className="hint"><Bi k="wiz.pickFor" /></p>}
     </>
   );
@@ -143,8 +142,8 @@ export function StepWhat({ form, errors, set, extras, onImages, resolve }: StepP
   );
 }
 
-export function StepExtras({ form, errors, set, files, onFiles, maxBytes, extensions, editing }: StepProps & {
-  files: File[]; onFiles: (files: File[]) => void; maxBytes: number; extensions: string[]; editing: boolean;
+export function StepExtras({ form, errors, set, files, onFiles, maxBytes, extensions }: StepProps & {
+  files: File[]; onFiles: (files: File[]) => void; maxBytes: number; extensions: string[];
 }) {
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -180,15 +179,15 @@ export function StepExtras({ form, errors, set, files, onFiles, maxBytes, extens
         ) : <p className="hint wiz-note"><Bi k="wiz.filesHint" vars={{ max: fileSize(maxBytes) }} /></p>}
         {problem && <span className="err" role="alert">{problem}</span>}
       </div>
-      {editing && <div className="wiz-group">
+      <div className="wiz-group">
         <div className="wiz-label"><Bi k="wiz.priority" /></div>
         <div className="wiz-seg" role="group" aria-label={both('wiz.priority')}>
           {PRIORITIES.map((p) => (
             <button type="button" key={p} className={form.priority === p ? 'on' : ''} aria-pressed={form.priority === p} onClick={() => set('priority', p)}><Bi k={`prio.${p}`} /></button>
           ))}
         </div>
-      </div>}
-      {editing && form.type === 'bug' && (
+      </div>
+      {form.type === 'bug' && (
         <div className="wiz-group">
           <div className="wiz-label"><Bi k="wiz.severity" /> {errors.severity && <span className="err" role="alert">{errors.severity}</span>}</div>
           <div className="wiz-tiles">
@@ -207,16 +206,16 @@ export function StepExtras({ form, errors, set, files, onFiles, maxBytes, extens
   );
 }
 
-export function StepReview({ form, projectName, fileCount, email, editing, goTo, resolve }: {
-  form: Form; projectName: string; fileCount: number; email: string; editing: boolean; goTo: (step: number) => void;
+export function StepReview({ form, projectName, fileCount, email, goTo, resolve }: {
+  form: Form; projectName: string; fileCount: number; email: string; goTo: (step: number) => void;
   resolve: ResolveImage;
 }) {
   const type = form.type as RequestType;
   const priority = PRIORITIES.find((p) => p === form.priority);
   const severity = SEVERITIES.find((s) => s === form.severity);
   const level: ReactNode[] = [
-    editing && priority ? <Bi key="p" k="wiz.prioIs" vars={{ name: t(`prio.${priority}`).toLowerCase() }} viVars={{ name: tVi(`prio.${priority}`).toLowerCase() }} /> : <Bi key="p" k="wiz.prioAi" ai />,
-    editing && severity ? <Bi key="s" k={`sevName.${severity}`} /> : null,
+    priority ? <Bi key="p" k="wiz.prioIs" vars={{ name: t(`prio.${priority}`).toLowerCase() }} viVars={{ name: tVi(`prio.${priority}`).toLowerCase() }} /> : <Bi key="p" k="wiz.prioAi" ai />,
+    severity ? <Bi key="s" k={`sevName.${severity}`} /> : null,
     form.desired_date ? <Bi key="d" k="wiz.before" vars={{ d: form.desired_date.split('-').reverse().join('/') }} /> : null,
     fileCount > 0 ? <Bi key="f" k="wiz.newFiles" vars={{ n: fileCount }} /> : null,
   ].filter(Boolean).flatMap((node, i) => (i === 0 ? [node] : [' · ', node]));
@@ -224,18 +223,18 @@ export function StepReview({ form, projectName, fileCount, email, editing, goTo,
     <>
       <div className="wiz-review">
         <button type="button" onClick={() => goTo(0)}>
-          <small><Bi k={editing ? 'wiz.whereEdit' : 'wiz.whereNew'} /></small>
-          <b>{projectName} · {form.tenant_name || <Bi k="wiz.wholePlatform" />}{editing && REQUEST_TYPES.includes(type) && <> · <Bi k={`type.${type}`} /></>}</b>
+          <small><Bi k="wiz.whereEdit" /></small>
+          <b>{projectName} · {form.tenant_name || <Bi k="wiz.wholePlatform" />}{REQUEST_TYPES.includes(type) && <> · <Bi k={`type.${type}`} /></>}</b>
         </button>
         {/* Not one big button: the description shows its real pictures, and a picture is a link of its own. */}
         <div className="wiz-grow wiz-content">
           <button type="button" onClick={() => goTo(1)}><small><Bi k="wiz.content" /></small><b>{form.title}</b></button>
           <div className="wiz-content-body"><RichText markdown={form.description ?? ''} resolve={resolve} /></div>
         </div>
-        <button type="button" onClick={() => goTo(2)}><small><Bi k={editing ? 'wiz.levelEdit' : 'wiz.levelNew'} /></small><b>{level}</b></button>
+        <button type="button" onClick={() => goTo(2)}><small><Bi k="wiz.levelEdit" /></small><b>{level}</b></button>
       </div>
       <p className="hint wiz-note">
-        <Bi k={editing ? 'wiz.ownerSees' : 'wiz.ownerReviews'} /> <Bi k="wiz.updatesTo" /> <b>{email}</b><Bi k="wiz.emailOpens" />
+        <Bi k="wiz.ownerSees" /> <Bi k="wiz.updatesTo" /> <b>{email}</b><Bi k="wiz.emailOpens" />
       </p>
     </>
   );

@@ -6,8 +6,8 @@ import { readQuality, type PageQuality } from './pageQuality';
 import { testAccount, type ShotRole, type ShotViewport } from './roleShot';
 
 /**
- * Page screenshots of the running hub for the acceptance check (RT-0284, for RT-0272): the new-request form with a
- * chosen project (SaaS or not), the request list filtered by project and customer, or one request's page. Same test
+ * Page screenshots of the running hub for the acceptance check (RT-0284, for RT-0272): the edit form of a request
+ * (new requests go through the chat since RT-1690; chat_screenshot shows that page), the request list filtered by project and customer, or one request's page. Same test
  * accounts and capture sessions as the role shots (ADR 0037), read only and revoked right after; a page-shot session may
  * also read the request list and the chosen project's customers. The model reading the result may not see the picture
  * (an MCP tool result reaches it as text only), so each shot also returns what the page shows, read from the DOM:
@@ -83,9 +83,11 @@ export const browserPageCapture = (binding: Fetcher): PageCapture => async (url,
 export interface PageShotOptions { project?: string; tenant?: string; kpi?: string; tab?: string; org?: string; customer?: string; bundle?: string }
 export interface PageShotResult extends PageCaptureResult { role: ShotRole; account: string; url: string; viewport: ShotViewport; page: ShotPage }
 
-/** The path of the asked page; the form and list carry their presets in the query string (see RequestForm, RequestList). */
+/** The path of the asked page; the list carries its presets in the query string (see RequestList). */
 export function pagePath(page: ShotPage, requestId: number, options: PageShotOptions): string {
   if (page === 'request') return `/r/${requestId}`;
+  // The form only edits an existing request (RT-1690).
+  if (page === 'form') return `/r/${requestId}/edit`;
   // "Ứng dụng & thông báo" (RT-0366 L4, RT-0389): install card and device notifications.
   if (page === 'app') return '/app';
   // Cost page (RT-0425): `org` narrows it to one organisation as the owner's filter does.
@@ -100,12 +102,9 @@ export function pagePath(page: ShotPage, requestId: number, options: PageShotOpt
   }
   const query = new URLSearchParams();
   if (options.project) query.set('project', options.project);
-  if (page === 'list') {
-    if (options.tenant) query.set('tenant', options.tenant);
-    query.set('kpi', options.kpi || 'all');
-  }
-  const qs = query.toString();
-  return `${page === 'form' ? '/new' : '/'}${qs ? `?${qs}` : ''}`;
+  if (options.tenant) query.set('tenant', options.tenant);
+  query.set('kpi', options.kpi || 'all');
+  return `/?${query.toString()}`;
 }
 
 export type PageShotOutcome = PageShotResult | { missing: 'request' | 'project' | 'org' };

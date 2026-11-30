@@ -203,6 +203,9 @@ describe('models per account on the bar (RT-0793)', () => {
     expect((await fetchWorker(env, '/api/owner/claude-accounts/3', patch({ projects: ['store-pos'], orgs: ['sr'] }))).status).toBe(200);
     const dedicated = (await ownerClaudeAccounts(ctxOf(env, OWNER), NOW)).accounts.find((a) => a.account === '3')!;
     expect(dedicated).toMatchObject({ projects: ['store-pos'], lane: ['sr'] });
+    expect((await fetchWorker(env, '/api/owner/claude-accounts/3', patch({ projects: [], prefer: ['store-pos'] }))).status).toBe(200);
+    const preferring = (await ownerClaudeAccounts(ctxOf(env, OWNER), NOW)).accounts.find((a) => a.account === '3')!;
+    expect(preferring).toMatchObject({ projects: [], prefer: ['store-pos'] });
   });
 });
 

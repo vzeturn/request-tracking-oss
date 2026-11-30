@@ -8,6 +8,8 @@ import { Bi } from '../../i18n/Bi';
 import { both, t, type Key } from '../../i18n';
 
 type Props = { me: Me; items: NavItem[]; roleLabel: Key };
+/** The centre tab: new requests are collected by the AI chat (RT-1690). */
+const CREATE = '/chat';
 
 /** Phone navigation: four one-word tabs plus "More", which opens a bottom sheet with the rest and the account. */
 export function TabBar({ me, items, roleLabel }: Props) {
@@ -24,8 +26,8 @@ export function TabBar({ me, items, roleLabel }: Props) {
     <>
       <nav className="tabbar" aria-label={both('aria.mainNav')}>
         {primary.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={`tab${item.to === '/new' ? ' tab-create' : ''}`} aria-label={t(item.label)}>
-            <span className="tab-ic"><Icon name={item.icon} size={item.to === '/new' ? 22 : 20} /></span>
+          <NavLink key={item.to} to={item.to} end={item.end} className={`tab${item.to === CREATE ? ' tab-create' : ''}`} aria-label={t(item.label)}>
+            <span className="tab-ic"><Icon name={item.icon} size={item.to === CREATE ? 22 : 20} /></span>
             <span className="tab-label" aria-hidden="true"><Bi k={item.short} /></span>
           </NavLink>
         ))}
