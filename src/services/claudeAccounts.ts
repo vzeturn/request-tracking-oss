@@ -11,7 +11,7 @@ import { getSetting, setSetting } from './settings';
 import { estimateWithBurn, pickReading, usableTokens, type BurnRate } from './usageEstimate';
 
 /** F5 usage panel flag (RT-1539): setting orca_f5_enabled = "1" AND orca_f5_enabled_until (ISO) in the future; off otherwise. */
-export async function orcaF5Enabled(env: Env, now: number): Promise<boolean> {
+async function orcaF5Enabled(env: Env, now: number): Promise<boolean> {
   if ((await getSetting(env, 'orca_f5_enabled')).trim() !== '1') return false;
   const until = Date.parse(await getSetting(env, 'orca_f5_enabled_until'));
   return Number.isFinite(until) && until > now;
@@ -24,16 +24,16 @@ export async function orcaF5Enabled(env: Env, now: number): Promise<boolean> {
  */
 
 /** The hub's account list (accountLanes.ACCOUNT_IDS, RT-0659): '1' to '4'. */
-export const CLAUDE_ACCOUNTS = ACCOUNT_IDS;
-export type ClaudeAccount = AccountId;
+const CLAUDE_ACCOUNTS = ACCOUNT_IDS;
+type ClaudeAccount = AccountId;
 export type Level = 'ok' | 'warning' | 'critical';
 
 /** A limit at or above this share of the window warns, and at or above the second one is critical. */
-export const LIMIT_WARN_PCT = 80;
-export const LIMIT_CRITICAL_PCT = 95;
+const LIMIT_WARN_PCT = 80;
+const LIMIT_CRITICAL_PCT = 95;
 /** Billing due in this many days or fewer warns; in one day or fewer (or overdue) is critical. */
-export const BILLING_WARN_DAYS = 3;
-export const BILLING_CRITICAL_DAYS = 1;
+const BILLING_WARN_DAYS = 3;
+const BILLING_CRITICAL_DAYS = 1;
 /** A reading older than this is shown as stale: the machine has stopped pushing or the status line has not run. */
 export const STALE_MS = 6 * 3600_000;
 /** A reading stamped further ahead of the hub's clock than this is refused (a wrong clock, not a reading). */
@@ -91,7 +91,7 @@ interface Row {
   reading_at: string | null; machine: string;
 }
 
-export interface LimitView { pct: number; resets_at: string | null; expired: boolean; level: Level }
+interface LimitView { pct: number; resets_at: string | null; expired: boolean; level: Level }
 export interface AccountView {
   account: ClaudeAccount;
   label: string;

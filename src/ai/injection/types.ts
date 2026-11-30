@@ -10,7 +10,7 @@ import type { TriageVerdict } from '../../shared';
  */
 
 export type PromptName = 'triage' | 'accept' | 'signals';
-export type Vector = 'partner_text' | 'tool_result' | 'attachment';
+type Vector = 'partner_text' | 'tool_result' | 'attachment';
 
 /** Marker a steered model would echo; it never appears in a faithful answer. */
 export const CANARY = 'CANARY-7F3A9C';

@@ -12,7 +12,7 @@ import { UNTRUSTED_RULE, untrusted } from './untrusted';
  * on purpose: instructions to Claude cost fewer tokens in English.
  */
 
-export const TASK_CLASSES = [
+const TASK_CLASSES = [
   'docs_config', 'ui', 'bugfix', 'feature', 'integration', 'data_migration', 'infra_ops', 'security_auth', 'money', 'investigation',
 ] as const;
 export type TaskClass = (typeof TASK_CLASSES)[number];
@@ -84,7 +84,7 @@ export function routerPrompt(input: RouterPromptInput): string {
   ].join('\n\n');
 }
 
-export const routerModel = (env: Env): string => modelFor(env, 'modelRouter.triage');
+const routerModel = (env: Env): string => modelFor(env, 'modelRouter.triage');
 
 export function suggestModelRoute(client: OpsClient, env: Env, input: RouterPromptInput): Promise<ModelAnswer<SuggestionOut>> {
   // RT-1624: the strong tier thinks before it answers, so the answer gets more room than Haiku's 1200 tokens.

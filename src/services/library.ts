@@ -26,7 +26,7 @@ const NO_TOOLS: Record<LibraryTool, boolean> = {
 export const ACCOUNT_ACTIONS = ['create', 'reset_password', 'reset_mfa', 'reset_passkeys', 'unlock'] as const;
 export type AccountAction = (typeof ACCOUNT_ACTIONS)[number];
 
-export interface LibraryProject {
+interface LibraryProject {
   id: string; name: string; org: string; org_name: string; description: string; kind: ProjectKind;
   channel: boolean; tools: Record<LibraryTool, boolean>; can_act: boolean; unsupported: string[];
 }
@@ -100,7 +100,7 @@ export const str = (value: unknown): string => (typeof value === 'string' ? valu
 export const strOrNull = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
 export const badAnswer = () => new AppError(502, 'PROJECT_BAD_ANSWER', 'Bảng quản trị của dự án trả lời không đúng định dạng.');
 
-export interface Deployment { name: string; url: string; environment: string; version: string; status: string; updated_at: string }
+interface Deployment { name: string; url: string; environment: string; version: string; status: string; updated_at: string }
 export interface Overview {
   console_url: string; environment: string; version: string; status: string; tenants_count: number | null; notes: string;
   /** Optional, for dedicated apps (ADR 0042): the customer the app belongs to and where it runs. */
@@ -155,7 +155,7 @@ export async function libraryTenants(
   };
 }
 
-export const SCOPES = ['platform', 'tenant'] as const;
+const SCOPES = ['platform', 'tenant'] as const;
 
 export function scopeOf(scope: unknown, tenantId: unknown): { scope: 'platform' | 'tenant'; tenant_id: string } {
   if (scope !== 'platform' && scope !== 'tenant') throw invalid('Phạm vi phải là platform hoặc tenant.', { scope: 'Chọn phạm vi.' });

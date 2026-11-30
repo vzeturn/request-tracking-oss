@@ -1,23 +1,31 @@
-import { anthropicChat, scriptedChat, type ChatAssistant, type ChatModelTurn } from '../ai/chat';
+import { anthropicChat, scriptedChat, type ChatAssistant, type ChatModelTurn, type ChatTurnExtra } from '../ai/chat';
+import { offlineTurn } from '../ai/chatOffline';
 import type { IntakeDraftData, IntakeMessage } from '../ai/intake';
 import type { UsageRecord } from '../ai/usage';
 import { AppError, forbidden, invalid, notFound, nowIso, type Env } from '../env';
-import { requestCode, validateRequestInput, type RequestDetail } from '../shared';
+import { requestCode, type RequestDetail } from '../shared';
 import { listProjects } from './admin';
 import { dailyBudget, recordUsage } from './aiusage';
-import { eventStmt, type Ctx } from './context';
-import { createRequest, loadRow } from './requests';
+import type { Ctx } from './context';
+import { loadRow } from './requests';
 import { addComment } from './workflow';
 import {
   CAPABILITY_LIMITS, PARTNER_CAPABILITY_REPLY, capabilityTurn, confirmCapability, type CapabilityPending, type ChatCapabilityView,
 } from './chatCapability';
 import { answerReply, buildKnowledge, checkAnswer, looksLikeQuestion, type ChatAnswerView } from './chatKnowledge';
 import { DRIVE_LIMITS, DRIVE_PII_NOTE, attachDriveFiles, defaultDriveFetch, detachDriveDrafts, driveTurn, type ChatDriveView, type DriveFetch } from './chatDrive';
+import { CHAT_CREATE_LIMITS, createFromChat, type ChatCreateResult } from './chatCreate';
+import {
+  draftState, draftViews, mergeDrafts, publicRef, readDrafts, sessionRequests,
+  type ChatDraftView, type ChatRequestRef, type ChatSessionRow, type CreatedRef, type StoredDraft,
+} from './chatDrafts';
+import { readChatFiles, uploadedFiles, type ChatFileView, type ChatFiles } from './chatFiles';
 
 /**
- * Chat intake (RT-0369, ADR 0063): describe a request in plain words, the assistant asks what is missing, and the
- * person confirms the draft before anything is created. The chat runs as the signed-in person and can do only what
- * CHAT_ALLOWED_ACTIONS lists; there is no code path for anything else, and every action is checked against the list.
+ * Chat intake (RT-0369, ADR 0063): describe a request in plain words, speech or files, the assistant asks what is
+ * missing, and the person confirms each draft before anything is created; one conversation may create several
+ * requests (RT-1690). The chat runs as the signed-in person and can do only what CHAT_ALLOWED_ACTIONS lists; there is
+ * no code path for anything else, and every action is checked against the list.
  */
 export const CHAT_ALLOWED_ACTIONS = ['create_request', 'comment_own_request', 'attach_own_request', 'request_capability'] as const;
 export type ChatAction = (typeof CHAT_ALLOWED_ACTIONS)[number];
@@ -31,8 +39,9 @@ export const isAllowedAction = (action: unknown): action is ChatAction =>
  */
 export const CHAT_LIMITS = {
   turnsPerDay: 60,
-  createsPerDay: 5,
-  duplicateWindowMs: 10 * 60_000,
+  /** RT-1690: 20 a day now that one conversation may create several requests (chatCreate.ts). */
+  createsPerDay: CHAT_CREATE_LIMITS.createsPerDay,
+  duplicateWindowMs: CHAT_CREATE_LIMITS.duplicateWindowMs,
   dailyUsd: 2,
   maxChars: 4000,
   maxMessages: 40,
@@ -65,10 +74,7 @@ export const looksLikeInjection = (text: string): boolean => {
 };
 
 interface Pending { action: 'comment_own_request' | 'attach_own_request'; request_id: number; body: string }
-interface SessionRow {
-  id: number; user_email: string; user_name: string; transcript: string; draft: string; pending: string;
-  request_id: number | null; created_at: string;
-}
+type SessionRow = ChatSessionRow;
 
 export interface ChatTurnResult {
   session_id: number;
@@ -84,15 +90,25 @@ export interface ChatTurnResult {
   answer?: ChatAnswerView;
   /** RT-0580: the Google Drive file this turn opened (or why it did not), kept for the request on confirm. */
   drive?: ChatDriveView;
+  /** RT-1690: every draft of the conversation, in order, created ones included; `draft` / `ready` / `gaps` describe the first open one. */
+  drafts: ChatDraftView[];
+  /** RT-1690: the requests this conversation already created. */
+  requests: ChatRequestRef[];
+  /** RT-1690: the files attached to this turn and whether each could be read. */
+  files?: ChatFileView[];
 }
 
 export interface ChatSessionView {
-  id: number; user_email: string; user_name: string; messages: IntakeMessage[]; request_id: number | null;
+  id: number; user_email: string; user_name: string; messages: IntakeMessage[];
+  /** The first request the conversation created. */
+  request_id: number | null;
   request_code: string | null; created_at: string;
+  requests: ChatRequestRef[];
+  drafts: ChatDraftView[];
 }
 
 /** The model to use: the scripted one only on the local Playwright stack, otherwise Anthropic (or none). */
-export function chatAssistant(env: Env): ChatAssistant | null {
+function chatAssistant(env: Env): ChatAssistant | null {
   return env.ENVIRONMENT === 'e2e' ? scriptedChat() : anthropicChat(env);
 }
 
@@ -155,23 +171,20 @@ async function featureSpentToday(env: Env): Promise<number> {
 
 async function saveTurn(
   ctx: Ctx, session: SessionRow, messages: IntakeMessage[], outcome: string, model: string, cost: number,
-  draft: IntakeDraftData | null, pending: Pending | CapabilityPending | null,
+  drafts: StoredDraft[] | null, pending: Pending | CapabilityPending | null,
 ): Promise<void> {
   const at = nowIso();
   await ctx.env.DB.batch([
     ctx.env.DB.prepare('UPDATE chat_sessions SET transcript = ?, draft = ?, pending = ?, updated_at = ? WHERE id = ?')
-      .bind(JSON.stringify(messages), draft ? JSON.stringify(draft) : session.draft, pending ? JSON.stringify(pending) : '', at, session.id),
+      .bind(JSON.stringify(messages), drafts ? JSON.stringify(drafts) : session.draft, pending ? JSON.stringify(pending) : '', at, session.id),
     ctx.env.DB.prepare('INSERT INTO chat_turns (session_id, user_email, outcome, model, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(session.id, ctx.actor.id, outcome, model, cost, at),
   ]);
 }
 
 async function openSession(ctx: Ctx, id: unknown): Promise<SessionRow> {
-  if (id !== undefined && id !== null) {
-    const session = await ownSession(ctx, id);
-    if (session.request_id) throw new AppError(409, 'CHAT_DONE', `Cuộc trò chuyện này đã tạo ${requestCode(session.request_id)}. Hãy bắt đầu cuộc mới.`);
-    return session;
-  }
+  // A conversation stays open after it created a request: more turns and more requests may follow (RT-1690).
+  if (id !== undefined && id !== null && id !== '') return ownSession(ctx, id);
   const at = nowIso();
   const result = await ctx.env.DB.prepare(
     "INSERT INTO chat_sessions (user_email, user_name, org, transcript, draft, pending, content_hash, created_at, updated_at) VALUES (?, ?, ?, '[]', '', '', '', ?, ?)",
@@ -182,104 +195,148 @@ async function openSession(ctx: Ctx, id: unknown): Promise<SessionRow> {
   };
 }
 
+/** What the page gets about the drafts: all of them, the created requests, and the first open draft in the legacy fields. */
+function draftFields(stored: StoredDraft[], created: CreatedRef[], gate: boolean): Pick<ChatTurnResult, 'draft' | 'ready' | 'gaps' | 'drafts' | 'requests'> {
+  const drafts = draftViews(stored, created);
+  const open = drafts.find((view) => !view.request);
+  return { draft: open?.draft ?? null, ready: gate && !!open?.ready, gaps: open?.gaps ?? {}, drafts, requests: created.map(publicRef) };
+}
+
+const fileNames = (views: ChatFileView[]): string => views.map((view) => view.name).join(', ');
+const unreadNote = (views: ChatFileView[]): string => {
+  const unread = views.filter((view) => !view.read);
+  return unread.length ? `Chưa đọc được: ${unread.map((view) => `${view.name}: ${view.reason}`).join(' · ')}` : '';
+};
+
 /**
- * One chat turn: the person's text is added to the stored conversation, checked for obvious injection, then given to
- * the model as data. The model's answer is only read for its structured fields; nothing is created here.
+ * One chat turn: the person's text (and the content of the files they attached) is added to the stored conversation,
+ * checked for obvious injection, then given to the model as data. The model's answer is only read for its structured
+ * fields; nothing is created here.
  */
 export async function chatTurn(
   ctx: Ctx, raw: unknown, assistant: ChatAssistant | null = chatAssistant(ctx.env), driveFetch: DriveFetch = defaultDriveFetch,
 ): Promise<ChatTurnResult> {
   requireCreator(ctx);
-  if (!assistant) throw new AppError(503, 'AI_OFF', 'Trợ lý AI chưa được bật. Bạn vẫn tạo yêu cầu bằng biểu mẫu như bình thường.');
   const body = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!text) throw invalid('Nhập điều bạn cần.', { text: 'Nhập nội dung.' });
-  if (text.length > CHAT_LIMITS.maxChars) throw invalid(`Mỗi lượt tối đa ${CHAT_LIMITS.maxChars} ký tự.`, { text: 'Quá dài.' });
+  const typed = typeof body.text === 'string' ? body.text.trim() : '';
+  const attached = uploadedFiles(body.files);
+  if (!typed && attached.length === 0) throw invalid('Nhập điều bạn cần.', { text: 'Nhập nội dung.' });
+  if (typed.length > CHAT_LIMITS.maxChars) throw invalid(`Mỗi lượt tối đa ${CHAT_LIMITS.maxChars} ký tự.`, { text: 'Quá dài.' });
 
   if (!unlimited(ctx) && (await turnsToday(ctx)) >= CHAT_LIMITS.turnsPerDay) {
-    throw new AppError(429, 'CHAT_LIMIT', 'Hôm nay bạn đã dùng hết lượt trò chuyện. Hãy tạo yêu cầu bằng biểu mẫu hoặc thử lại vào ngày mai.');
+    throw new AppError(429, 'CHAT_LIMIT', 'Hôm nay bạn đã dùng hết lượt trò chuyện. Hãy thử lại vào ngày mai hoặc liên hệ chủ dự án.');
   }
   const session = await openSession(ctx, body.session_id);
   const history = parse<IntakeMessage[]>(session.transcript, []);
   if (history.length + 2 > CHAT_LIMITS.maxMessages) {
     throw new AppError(409, 'CHAT_LONG', 'Cuộc trò chuyện đã quá dài. Hãy xác nhận bản nháp hiện có hoặc bắt đầu cuộc mới.');
   }
+  // Read before anything is stored: too many or too large files end the turn with a clear error.
+  const uploads: ChatFiles | null = attached.length ? await readChatFiles(attached) : null;
+  const readCount = uploads?.views.filter((view) => view.read).length ?? 0;
+  if (!typed && readCount === 0) throw invalid(`Không đọc được tệp nào. ${unreadNote(uploads?.views ?? [])}`, { file: 'Không đọc được.' });
+  // The conversation keeps what was typed and the names of the files; the files' content is not stored.
+  const text = [typed, uploads ? `[Tệp gửi kèm: ${fileNames(uploads.views)}]` : ''].filter(Boolean).join('\n');
   const messages: IntakeMessage[] = [...history, { role: 'user', text }];
-  const lastDraft = parse<IntakeDraftData | null>(session.draft, null);
+  const stored = readDrafts(session.draft);
+  const created = await sessionRequests(ctx.env, session);
+  const fileView = uploads ? { files: uploads.views } : {};
 
-  if (looksLikeInjection(text)) {
+  if (looksLikeInjection(typed)) {
     logRefusal(ctx, session.id, 'injection', 'pattern');
     await saveTurn(ctx, session, [...messages, { role: 'assistant', text: CHAT_REFUSAL }], 'refused', '', 0, null, null);
-    return refusedResult(session.id, lastDraft);
+    return refusedResult(session.id, stored, created);
   }
 
-  if ((await featureSpentToday(ctx.env)) >= CHAT_LIMITS.dailyUsd
-    || !(await dailyBudget(ctx.env, 'intake', Date.now())).ok) {
-    throw new AppError(503, 'AI_BUDGET', 'Trợ lý chat đã dùng hết hạn mức AI hôm nay. Bạn vẫn tạo yêu cầu bằng biểu mẫu như bình thường.');
-  }
+  // RT-1690: the chat is the only way to file a request, so a missing or spent assistant does not stop the turn:
+  // the offline stand-in writes the person's words into a draft instead (src/ai/chatOffline.ts).
+  const overBudget = (await featureSpentToday(ctx.env)) >= CHAT_LIMITS.dailyUsd || !(await dailyBudget(ctx.env, 'intake', Date.now())).ok;
+  let away = !assistant ? 'off' : overBudget ? 'budget' : '';
 
   // A Drive link is opened by the server; a refused one is answered here without the model (RT-0580).
-  const drive = await driveTurn(ctx, session.id, text, driveFetch);
+  const drive = await driveTurn(ctx, session.id, typed, driveFetch);
   if (drive && !drive.ok) {
     await saveTurn(ctx, session, [...messages, { role: 'assistant', text: drive.reply }], 'link_refused', '', 0, null, null);
-    return { session_id: session.id, reply: drive.reply, refused: false, draft: lastDraft, ready: false, gaps: {}, pending: null, drive: drive.view };
+    return { session_id: session.id, reply: drive.reply, refused: false, ...draftFields(stored, created, false), pending: null, drive: drive.view, ...fileView };
+  }
+  if (readCount > 0) {
+    // The mark that this conversation read an attached file: its capability asks wait for the owner's click (below).
+    await ctx.env.DB.prepare('INSERT INTO chat_turns (session_id, user_email, outcome, model, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(session.id, ctx.actor.id, 'file_ok', '', 0, nowIso()).run();
   }
   const projects = (await listProjects(ctx)).map((p) => ({ id: p.id, name: p.name, description: p.description ?? '' }));
   // RT-0579: only a turn that looks like a question carries the lookup context (the person's own scope).
-  const knowledge = looksLikeQuestion(text) ? await buildKnowledge(ctx, projects, text) : undefined;
+  const knowledge = typed && looksLikeQuestion(typed) ? await buildKnowledge(ctx, projects, typed) : undefined;
+  const state = draftState(stored, created);
+  const blocks = [drive?.blocks ?? '', uploads?.blocks ?? ''].filter(Boolean).join('\n\n');
+  const extra: ChatTurnExtra = {
+    ...(blocks ? { files: blocks } : {}),
+    ...(uploads?.media.length ? { media: uploads.media } : {}),
+    ...(state ? { state } : {}),
+  };
+  const createdKeys = new Set(created.map((ref) => ref.key));
+  const offline = (): Awaited<ReturnType<ChatAssistant>> => offlineTurn(projects, messages, stored.filter((item) => !createdKeys.has(item.key)));
   let outcome: Awaited<ReturnType<ChatAssistant>>;
   try {
-    outcome = await assistant(projects, messages, knowledge, drive ? { files: drive.blocks } : undefined);
+    outcome = assistant && !away ? await assistant(projects, messages, knowledge, Object.keys(extra).length ? extra : undefined) : offline();
   } catch (error) {
     // A failed call still counts toward the turn limit and, when the answer was billed, toward the feature's cap.
     const usage = (error as { usage?: UsageRecord }).usage;
     if (usage) await recordUsage(ctx.env, 'intake', usage);
     await ctx.env.DB.prepare('INSERT INTO chat_turns (session_id, user_email, outcome, model, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(session.id, ctx.actor.id, 'error', usage?.model ?? '', usage?.costUsd ?? 0, nowIso()).run();
-    throw error;
+    // An answer that was billed but unreadable is a real error; a call that never answered means the AI is away.
+    if (usage) throw error;
+    away = 'error';
+    console.error(JSON.stringify({ event: 'chat_ai_down', session: session.id, error: String(error).slice(0, 300) }));
+    outcome = offline();
   }
+  if (away) console.warn(JSON.stringify({ event: 'chat_offline_turn', session: session.id, reason: away }));
   if (outcome.usage) await recordUsage(ctx.env, 'intake', outcome.usage);
   const turn = outcome.turn;
-  const draft = { ...turn.draft };
-  // A project id the model made up (or one of another organisation) must not reach the draft.
-  if (!projects.some((p) => p.id === draft.project_id)) draft.project_id = '';
+  // A project id the model made up (or one of another organisation) must not reach a draft.
+  const incoming = turn.drafts.map((draft) => (projects.some((p) => p.id === draft.project_id) ? draft : { ...draft, project_id: '' }));
+  // Only a drafting turn may drop a draft the model no longer returns; an answer, a comment or a refusal keeps them all.
+  const drafting = turn.intent === 'clarify' || turn.intent === 'create_request';
+  const drafts = mergeDrafts(stored, incoming, createdKeys, drafting);
 
   const decision = await classify(ctx, turn);
   if (decision.refused) {
     logRefusal(ctx, session.id, decision.reason, turn.requested_action || turn.intent);
-    await saveTurn(ctx, session, [...messages, { role: 'assistant', text: CHAT_REFUSAL }], 'refused', outcome.model, outcome.costUsd, draft, null);
-    return refusedResult(session.id, draft);
+    await saveTurn(ctx, session, [...messages, { role: 'assistant', text: CHAT_REFUSAL }], 'refused', outcome.model, outcome.costUsd, drafts, null);
+    return { ...refusedResult(session.id, drafts, created), ...fileView };
   }
   // Only the owner files capability requests; a partner's such turn is an ordinary draft with a fixed answer (RT-0581).
   const asksCapability = turn.intent === 'request_capability';
-  // A conversation that opened a Drive file may carry the file's words in the model's answer, now or in a later turn:
-  // its capability asks are never filed by themselves, they always wait for the owner's click (RT-0580).
-  const fromFile = !!drive || (asksCapability && await openedDrive(ctx, session.id));
+  // A conversation that read a file (a Drive link or an attached one) may carry the file's words in the model's answer,
+  // now or in a later turn: its capability asks are never filed by themselves, they always wait for the owner's click
+  // (RT-0580, RT-1690).
+  const fromFile = !!drive || readCount > 0 || (asksCapability && await readAFile(ctx, session.id));
   const ask = fromFile ? { ...turn.capability, widens_access: true } : turn.capability;
   const capability = asksCapability && ctx.actor.kind === 'owner' ? await capabilityTurn(ctx, session.id, ask) : null;
   const answer = turn.intent === 'answer' ? checkAnswer(turn.answer, knowledge ?? []) : null;
   const said = capability?.reply ?? (asksCapability ? PARTNER_CAPABILITY_REPLY
     : answer ? answerReply(turn.reply, answer) : turn.reply.trim() || 'Bạn kể thêm giúp mình nhé.');
-  const reply = drive ? `${said}\n\n${DRIVE_PII_NOTE}` : said;
+  const reply = [said, uploads ? unreadNote(uploads.views) : '', drive ? DRIVE_PII_NOTE : ''].filter(Boolean).join('\n\n');
   await saveTurn(ctx, session, [...messages, { role: 'assistant', text: reply }], capability ? `capability_${capability.outcome}` : answer ? 'answer' : 'ok',
-    outcome.model, outcome.costUsd, draft, decision.pending ?? capability?.pending ?? null);
-  const { errors } = validateRequestInput({ ...draft, severity: draft.severity ?? '', type: draft.type ?? '' });
+    outcome.model, outcome.costUsd, drafts, decision.pending ?? capability?.pending ?? null);
   return {
-    session_id: session.id, reply, refused: false, draft,
-    ready: !capability && !answer && decision.pending === null && turn.ready && Object.keys(errors).length === 0, gaps: errors,
+    session_id: session.id, reply, refused: false,
+    ...draftFields(drafts, created, !capability && !answer && decision.pending === null),
     pending: decision.pending ? { ...decision.pending, code: requestCode(decision.pending.request_id) } : null,
     ...(capability ? { capability: capability.view } : {}),
     ...(answer ? { answer } : {}),
     ...(drive ? { drive: drive.view } : {}),
+    ...fileView,
   };
 }
 
-async function openedDrive(ctx: Ctx, sessionId: number): Promise<boolean> {
-  return !!(await ctx.env.DB.prepare("SELECT 1 AS n FROM chat_turns WHERE session_id = ? AND outcome = 'drive_ok' LIMIT 1").bind(sessionId).first());
+async function readAFile(ctx: Ctx, sessionId: number): Promise<boolean> {
+  return !!(await ctx.env.DB.prepare("SELECT 1 AS n FROM chat_turns WHERE session_id = ? AND outcome IN ('drive_ok', 'file_ok') LIMIT 1").bind(sessionId).first());
 }
 
-function refusedResult(sessionId: number, draft: IntakeDraftData | null): ChatTurnResult {
-  return { session_id: sessionId, reply: CHAT_REFUSAL, refused: true, draft, ready: false, gaps: {}, pending: null };
+function refusedResult(sessionId: number, stored: StoredDraft[], created: CreatedRef[]): ChatTurnResult {
+  return { session_id: sessionId, reply: CHAT_REFUSAL, refused: true, ...draftFields(stored, created, false), pending: null };
 }
 
 /** Turns the model's label into what the server will offer to confirm, or a refusal. Whitelist only. */
@@ -294,14 +351,9 @@ async function classify(ctx: Ctx, turn: ChatModelTurn): Promise<{ refused: true;
   return { refused: false, pending: { action: turn.intent, request_id: requestId, body: body || 'Gửi thêm tệp đính kèm.' } };
 }
 
-async function contentHash(draft: IntakeDraftData): Promise<string> {
-  const norm = (value: string): string => value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
-  const bytes = new TextEncoder().encode(`${norm(draft.title)}\n${norm(draft.description)}`);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+export interface ChatConfirmResult extends Partial<Pick<ChatCreateResult, 'requests' | 'drafts' | 'failed'>> {
+  request: RequestDetail; session_id: number; capability?: ChatCapabilityView; reply?: string; drive_error?: string;
 }
-
-export interface ChatConfirmResult { request: RequestDetail; session_id: number; capability?: ChatCapabilityView; reply?: string; drive_error?: string }
 
 /**
  * Carries out one action the person confirmed in the page. The action must be on the whitelist; the content comes
@@ -315,7 +367,7 @@ export async function chatConfirm(ctx: Ctx, raw: unknown): Promise<ChatConfirmRe
     throw new AppError(403, 'CHAT_FORBIDDEN', CHAT_REFUSAL);
   }
   const session = await ownSession(ctx, body.session_id);
-  if (body.action === 'create_request') return createFromChat(ctx, session);
+  if (body.action === 'create_request') return createFromChat(ctx, session, body);
   if (body.action === 'request_capability') {
     // The one click on a risky capability card is the owner's approval: nobody else may give it.
     if (ctx.actor.kind !== 'owner') {
@@ -326,71 +378,6 @@ export async function chatConfirm(ctx: Ctx, raw: unknown): Promise<ChatConfirmRe
     return { ...done, session_id: session.id };
   }
   return commentFromChat(ctx, session, body.action, body.attachment_ids);
-}
-
-async function createFromChat(ctx: Ctx, session: SessionRow): Promise<ChatConfirmResult> {
-  if (session.request_id) {
-    throw new AppError(409, 'CHAT_DONE', `Cuộc trò chuyện này đã tạo ${requestCode(session.request_id)}.`, { request_id: String(session.request_id) });
-  }
-  const draft = parse<IntakeDraftData | null>(session.draft, null);
-  if (!draft) throw invalid('Chưa có bản nháp để tạo yêu cầu.');
-  const input = { ...draft, severity: draft.severity ?? '', type: draft.type ?? '' };
-  const { value, errors } = validateRequestInput(input);
-  if (!value) throw invalid('Bản nháp còn thiếu thông tin. Hãy trả lời thêm câu hỏi của trợ lý.', errors);
-
-  const hash = await contentHash(draft);
-  const at = nowIso();
-  const day = dayStart();
-  const since = new Date(Date.now() - CHAT_LIMITS.duplicateWindowMs).toISOString();
-  // One statement claims the conversation only while the daily create limit has room and no twin exists, so two clicks,
-  // two tabs or two conversations confirmed at once cannot get past either check.
-  const claim = await ctx.env.DB.prepare(
-    `UPDATE chat_sessions SET content_hash = ?, request_created_at = ?
-      WHERE id = ? AND request_id IS NULL AND content_hash = ''
-        AND (? = 1 OR (SELECT COUNT(*) FROM chat_sessions WHERE user_email = ? AND request_created_at >= ?) < ?)
-        AND NOT EXISTS (SELECT 1 FROM chat_sessions WHERE user_email = ? AND content_hash = ? AND request_created_at >= ? AND id != ?)`,
-  ).bind(hash, at, session.id, unlimited(ctx) ? 1 : 0, ctx.actor.id, day, CHAT_LIMITS.createsPerDay, ctx.actor.id, hash, since, session.id).run();
-  if ((claim.meta.changes ?? 0) === 0) throw await claimRefusal(ctx, session.id, hash, day, since);
-
-  let request: RequestDetail;
-  try {
-    // The normal door with the person's own context: status 'submitted', waiting for the project owner like a form.
-    request = await createRequest(ctx, input);
-  } catch (error) {
-    await ctx.env.DB.prepare("UPDATE chat_sessions SET content_hash = '', request_created_at = NULL WHERE id = ?").bind(session.id).run();
-    throw error;
-  }
-  await ctx.env.DB.batch([
-    ctx.env.DB.prepare("UPDATE chat_sessions SET request_id = ?, pending = '', updated_at = ? WHERE id = ?").bind(request.id, nowIso(), session.id),
-    eventStmt(ctx, request.id, 'created_via_chat', `Tạo qua chat AI · hội thoại #${session.id} (/chat/${session.id})`, nowIso()),
-  ]);
-  try {
-    const { skipped } = await attachDriveFiles(ctx, session.id, request.id, false);
-    if (skipped.length) return { request, session_id: session.id, drive_error: `Chưa đính kèm được: ${skipped.join(' · ')}.` };
-  } catch (error) {
-    // The request exists; the person is told the Drive file did not follow and can attach it on the request page.
-    console.error(JSON.stringify({ event: 'chat_drive_attach_failed', session_id: session.id, request_id: request.id, error: String(error) }));
-    return { request, session_id: session.id, drive_error: 'Chưa đính kèm được tệp Drive vào yêu cầu. Hãy đính kèm lại trên trang yêu cầu.' };
-  }
-  return { request, session_id: session.id };
-}
-
-/** Why the claim did not apply, read after the fact (the claim itself is the atomic check). */
-async function claimRefusal(ctx: Ctx, sessionId: number, hash: string, day: string, since: string): Promise<AppError> {
-  const twin = await ctx.env.DB.prepare(
-    'SELECT request_id FROM chat_sessions WHERE user_email = ? AND content_hash = ? AND request_created_at >= ? AND id != ? LIMIT 1',
-  ).bind(ctx.actor.id, hash, since, sessionId).first<{ request_id: number | null }>();
-  if (twin) {
-    const where = twin.request_id ? ` (${requestCode(twin.request_id)})` : '';
-    return new AppError(409, 'CHAT_DUPLICATE', `Bạn vừa tạo yêu cầu giống hệt${where} cách đây chưa tới 10 phút. Hãy mở yêu cầu đó và bổ sung bằng bình luận.`,
-      twin.request_id ? { request_id: String(twin.request_id) } : undefined);
-  }
-  const made = await ctx.env.DB.prepare('SELECT COUNT(*) AS n FROM chat_sessions WHERE user_email = ? AND request_created_at >= ?')
-    .bind(ctx.actor.id, day).first<{ n: number }>();
-  if (!unlimited(ctx) && (made?.n ?? 0) >= CHAT_LIMITS.createsPerDay) {
-    return new AppError(429, 'CHAT_CREATE_LIMIT', `Mỗi ngày chỉ tạo được ${CHAT_LIMITS.createsPerDay} yêu cầu qua chat. Hãy dùng biểu mẫu cho yêu cầu tiếp theo.`);
-  }
-  return new AppError(409, 'CHAT_BUSY', 'Yêu cầu đang được tạo từ cuộc trò chuyện này. Tải lại trang để xem.');
 }
 
 async function commentFromChat(ctx: Ctx, session: SessionRow, action: ChatAction, rawIds: unknown): Promise<ChatConfirmResult> {
@@ -419,8 +406,11 @@ async function commentFromChat(ctx: Ctx, session: SessionRow, action: ChatAction
 export async function getChatSession(ctx: Ctx, id: number): Promise<ChatSessionView> {
   const row = await ctx.env.DB.prepare('SELECT * FROM chat_sessions WHERE id = ?').bind(id).first<SessionRow>();
   if (!row || (row.user_email !== ctx.actor.id && ctx.actor.kind !== 'owner')) throw notFound('Không tìm thấy cuộc trò chuyện.');
+  const created = await sessionRequests(ctx.env, row);
+  const first = row.request_id ?? created[0]?.id ?? null;
   return {
     id: row.id, user_email: row.user_email, user_name: row.user_name, messages: parse<IntakeMessage[]>(row.transcript, []),
-    request_id: row.request_id, request_code: row.request_id ? requestCode(row.request_id) : null, created_at: row.created_at,
+    request_id: first, request_code: first ? requestCode(first) : null, created_at: row.created_at,
+    requests: created.map(publicRef), drafts: draftViews(readDrafts(row.draft), created),
   };
 }

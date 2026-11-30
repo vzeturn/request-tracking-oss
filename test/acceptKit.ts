@@ -37,8 +37,8 @@ export function reply(specs: CriterionSpec[]): OpsResponse {
   };
 }
 
-export const SOLUTION = 'Thêm phiếu món sau phiếu tổng.';
-export const RESULT = 'In ra 1 phiếu tổng và 3 phiếu món.';
+const SOLUTION = 'Thêm phiếu món sau phiếu tổng.';
+const RESULT = 'In ra 1 phiếu tổng và 3 phiếu món.';
 
 /** A partner request approved, started and delivered; returns its id. */
 export async function delivered(env: Env, priority?: string): Promise<number> {

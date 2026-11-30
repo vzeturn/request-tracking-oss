@@ -9,10 +9,10 @@ import { getSetting } from './settings';
  * Setting `deliver_test_gate`: "refuse" (reject the deliver), "flag" (default: deliver goes through and an event
  * `deliver_missing_evidence` is logged) or "off". Setting `deliver_dup_similarity` (default 0.8) is the threshold.
  */
-export const TEST_GATE_KEY = 'deliver_test_gate';
-export const DUP_SIMILARITY_KEY = 'deliver_dup_similarity';
-export const DEFAULT_SIMILARITY = 0.8;
-export const DUP_WINDOW_MS = 24 * 3_600_000;
+const TEST_GATE_KEY = 'deliver_test_gate';
+const DUP_SIMILARITY_KEY = 'deliver_dup_similarity';
+const DEFAULT_SIMILARITY = 0.8;
+const DUP_WINDOW_MS = 24 * 3_600_000;
 const CODE_TYPES = ['change', 'feature', 'bug'];
 const REASON_MIN = 10;
 const MIN_WORDS = 6; // shorter texts are too small to call a copy
@@ -37,13 +37,13 @@ export function similarity(a: string, b: string): number {
   return shared / (x.size + y.size - shared);
 }
 
-export function threshold(value: string): number {
+function threshold(value: string): number {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 && n <= 1 ? n : DEFAULT_SIMILARITY;
 }
 
 /** A report that ran no test (passed and failed both 0) proves nothing: it is treated as absent. */
-export const ranTests = (tests: unknown): boolean => {
+const ranTests = (tests: unknown): boolean => {
   const t = tests as { passed?: number; failed?: number } | null | undefined;
   return !!t && (Number(t.passed) || 0) + (Number(t.failed) || 0) > 0;
 };

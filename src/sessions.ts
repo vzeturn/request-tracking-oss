@@ -58,7 +58,7 @@ export async function sessionRef(env: Env, request: Request): Promise<SessionRef
 }
 
 /** Minutes a capture session lives; it is revoked as soon as the shot is taken. */
-export const CAPTURE_MINUTES = 3;
+const CAPTURE_MINUTES = 3;
 
 /**
  * A short read-only session of a test account, scoped to one request and its organisation (RT-0193). The token never
@@ -86,7 +86,7 @@ export async function revokeSession(env: Env, id: number): Promise<void> {
 }
 
 /** E-mail of the live session carried by the request, or null. */
-export async function sessionEmail(env: Env, request: Request): Promise<string | null> {
+async function sessionEmail(env: Env, request: Request): Promise<string | null> {
   return (await sessionRef(env, request))?.email ?? null;
 }
 

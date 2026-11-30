@@ -13,7 +13,7 @@ import type { Finding } from './healthCheck';
  *  - an account that ran a model it is not enabled for (ROUTINE_MODELS_<n>), e.g. Opus on a Sonnet-only account;
  *  - a lead session that ran on Opus (RT-0861, ADR 0112): the routine model must be Sonnet; Opus only as a routed subagent.
  */
-export const SESSION_CAP_USD = 8;
+const SESSION_CAP_USD = 8;
 export const DAY_CAP_USD = 250;
 /** Runtime override (RT-1000, owner 2026-11-24): settings value {"usd": n, "until": ISO}; past `until` the default applies again. */
 export const DAY_CAP_SETTING = 'cloud_day_cap_usd';

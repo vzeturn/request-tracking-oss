@@ -9,7 +9,7 @@ import { getSetting, setSetting } from './settings';
 
 const DAY_MS = 86_400_000;
 export const SCORE_PREFIX = 'self_improve_score:';
-export const SPEND_KINDS = ['triage', 'intake', 'brief', 'ops', 'accept', 'improve', 'customer', 'health'] as const;
+const SPEND_KINDS = ['triage', 'intake', 'brief', 'ops', 'accept', 'improve', 'customer', 'health'] as const;
 type SpendKind = (typeof SPEND_KINDS)[number];
 
 export interface Scorecard {
@@ -39,7 +39,7 @@ export interface Scorecard {
   accept_file_reads?: { reads: number; usd: number };
 }
 
-export interface TriageCacheStats { readings: number; hits: number; read_tokens: number; write_tokens: number; saved_usd: number }
+interface TriageCacheStats { readings: number; hits: number; read_tokens: number; write_tokens: number; saved_usd: number }
 
 const AI_ACTOR = "(instr(actor, 'AI') > 0 OR actor = 'Hệ thống (tự nghiệm thu)')";
 const round = (n: number, digits = 4): number => Math.round(n * 10 ** digits) / 10 ** digits;

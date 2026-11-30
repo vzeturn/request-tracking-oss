@@ -28,8 +28,8 @@ const CURSOR_KEY = 'acceptance_sweep_cursor';
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 20;
 const RUNNING_MS = 15 * 60_000;
-export const SWEEP_ACCEPT_EVENT = 'acceptance_sweep_accepted';
-export const SWEEP_BLOCKED_EVENT = 'acceptance_sweep_blocked';
+const SWEEP_ACCEPT_EVENT = 'acceptance_sweep_accepted';
+const SWEEP_BLOCKED_EVENT = 'acceptance_sweep_blocked';
 
 const RULE: Actor = { kind: 'owner', id: 'system:acceptance-sweep', name: 'Hệ thống (quét nghiệm thu)', source: 'web' };
 

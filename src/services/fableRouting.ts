@@ -9,9 +9,9 @@ import type { WorkRoute, WorkTier } from './workRouting';
  * or past its until = the default (critical). {"tiers":[]} with a live until turns it off until then. Replaces the
  * RT-1300 rule that also sent standard and hard work to Fable.
  */
-export const SETTING_FABLE_TIERS = 'route.fable_tiers';
+const SETTING_FABLE_TIERS = 'route.fable_tiers';
 const PROMOTABLE: readonly WorkTier[] = ['critical'];
-export const DEFAULT_FABLE_TIERS: readonly WorkTier[] = ['critical'];
+const DEFAULT_FABLE_TIERS: readonly WorkTier[] = ['critical'];
 const MAX_HOURS = 24 * 14;
 
 export interface FableTiers { tiers: WorkTier[]; until: string | null }

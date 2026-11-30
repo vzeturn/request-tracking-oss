@@ -40,7 +40,7 @@ function vnDay(iso: string): string {
 }
 
 /** The update as plain text, for the e-mail: what happened, what to do meanwhile, when it ends. */
-export function investigationText(update: Pick<InvestigationDto, 'stage' | 'findings' | 'impact' | 'workaround' | 'customer_message' | 'eta'>): string {
+function investigationText(update: Pick<InvestigationDto, 'stage' | 'findings' | 'impact' | 'workaround' | 'customer_message' | 'eta'>): string {
   const lines = [`Tình trạng: ${INVESTIGATION_STAGE_LABELS[update.stage]}`, `Dự kiến xử lý xong: ${resumeText(update.eta)}`, '', 'Kết quả điều tra:', update.findings];
   if (update.impact) lines.push('', 'Ảnh hưởng:', update.impact);
   if (update.workaround) lines.push('', 'Cách tạm thời trong lúc chờ:', update.workaround);

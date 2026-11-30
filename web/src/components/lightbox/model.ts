@@ -13,9 +13,9 @@ export type LightboxAction =
   | { type: 'zoom'; zoom: number };
 
 export const CLOSED: LightboxState = { items: [], index: 0, zoom: 1 };
-export const MAX_ZOOM = 4;
+const MAX_ZOOM = 4;
 /** Double-click / double-tap jumps between "fit" and this. */
-export const STEP_ZOOM = 2;
+const STEP_ZOOM = 2;
 
 export const isOpen = (state: LightboxState): boolean => state.items.length > 0;
 

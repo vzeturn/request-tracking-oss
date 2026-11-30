@@ -5,7 +5,7 @@ import type { Env } from '../env';
  * Server-Sent Events. An event says only that a request changed and who changed it: no title, no body. Pages refetch
  * through the normal API, which applies the usual authorisation, so nothing leaks through this channel.
  */
-export interface LiveEvent {
+interface LiveEvent {
   type: 'request.changed';
   request_id: number;
   code: string;
@@ -38,13 +38,13 @@ export interface LiveFilter { org: string | null; request: number | null }
 interface Subscriber extends LiveFilter { writer: WritableStreamDefaultWriter<Uint8Array>; expiry?: ReturnType<typeof setTimeout>; probe?: string }
 
 /** A probe id: hex, chosen by the hub's own probe service; the public /api/live never passes one. */
-export const PROBE_RE = /^[0-9a-f]{16,64}$/;
+const PROBE_RE = /^[0-9a-f]{16,64}$/;
 
 /** The single instance every Worker isolate talks to. */
-export const LIVE_NAME = 'live';
-export const HEARTBEAT_MS = 25_000;
+const LIVE_NAME = 'live';
+const HEARTBEAT_MS = 25_000;
 /** A stream ends after this long; the browser reconnects through the Worker, which checks the session again. */
-export const MAX_STREAM_MS = 3_600_000;
+const MAX_STREAM_MS = 3_600_000;
 /** Chunks a page may leave unread before it is dropped (a tab that stopped reading must not grow the queue forever). */
 export const MAX_BACKLOG = 100;
 

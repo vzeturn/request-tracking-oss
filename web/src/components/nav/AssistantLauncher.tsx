@@ -3,8 +3,8 @@ import { Icon } from '../Icon';
 import '../../assistant.css';
 import { tip } from '../../i18n';
 
-// Pages that already have their own bottom input area (or are the chat itself): the launcher would sit on top of it.
-const HIDDEN_ON = ['/chat', '/voice'];
+// The chat itself, and the old intake paths that redirect to it (RT-1690): the launcher would sit on top of the input.
+const HIDDEN_ON = ['/chat', '/new', '/voice', '/documents'];
 
 export function AssistantLauncher({ pathname }: { pathname: string }) {
   if (pathname.endsWith('/edit')) return null;

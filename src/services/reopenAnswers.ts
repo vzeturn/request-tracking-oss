@@ -10,7 +10,7 @@ import { getSetting } from './settings';
  * corrections counted) gets its own line in verification or partner_check, starting with its number in the check's
  * table: "AI 2: what changed and where the evidence is". Setting `reopen_answer_gate`: "refuse" (default), "flag", "off".
  */
-export const REOPEN_GATE_KEY = 'reopen_answer_gate';
+const REOPEN_GATE_KEY = 'reopen_answer_gate';
 const ANSWER_MIN = 10;
 /** "AI 2: …", "- AI#2 — …", "(AI-2) …", "ai 2) …". */
 const MARK = /^\s*(?:[-*•+]\s*)?\(?\s*ai\s*[#-]?\s*(\d{1,2})\s*\)?\s*[:.)\-–—]?\s*(.*)$/i;

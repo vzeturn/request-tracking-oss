@@ -31,11 +31,11 @@ export const QUIET_HOURS_KEY = 'alert_quiet_hours';
 export const QUIET_HOURS_DEFAULT = 72;
 /** Twice the signal sweep's re-judge interval (6 h), so a persisting problem always recurs inside the window. */
 export const QUIET_HOURS_MIN = 12;
-export const QUIET_HOURS_MAX = 30 * 24;
+const QUIET_HOURS_MAX = 30 * 24;
 /** A row whose request is still open closes only after quiet window × this factor (setting, hub-wide). */
 export const OPEN_FACTOR_KEY = 'alert_quiet_open_factor';
 export const OPEN_FACTOR_DEFAULT = 4;
-export const OPEN_FACTOR_MIN = 1;
+const OPEN_FACTOR_MIN = 1;
 export const OPEN_FACTOR_MAX = 10;
 /** The active-row predicate shared by every "active" reader (metric, alert_list, this pass); `alias` is the table alias. */
 export const activeAlertSql = (alias = ''): string => `${alias ? `${alias}.` : ''}closed_at = ''`;

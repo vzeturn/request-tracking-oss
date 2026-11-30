@@ -190,7 +190,7 @@ async function download(fetcher: DriveFetch, id: string): Promise<Download> {
   }
 }
 
-export interface ChatDriveFile { path: string; size: number; read: boolean; reason?: string }
+interface ChatDriveFile { path: string; size: number; read: boolean; reason?: string }
 export interface ChatDriveView {
   name: string; size: number; files: ChatDriveFile[]; skipped_reason?: DriveRefusal; attachment_id: string | null;
 }

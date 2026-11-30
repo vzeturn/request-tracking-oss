@@ -12,18 +12,23 @@ async function openEdit(page: Page, id: number): Promise<void> {
   await expect(page.getByRole('combobox', { name: 'Dự án' })).toHaveValue('pad-order');
 }
 
-test('an old /new link lands on the chat, and the list offers chat, voice and documents (RT-1690)', async ({ browser }) => {
+test('old /new, /voice and /documents links land on the chat, the only way to start a request (RT-1690)', async ({ browser }) => {
   const page = await pageAs(browser, 'partner');
   await page.goto('/new?project=pad-order');
   await expect(page).toHaveURL(/\/chat\?project=pad-order$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Tạo yêu cầu bằng chat' })).toBeVisible();
   await expect(page.getByText(/Dự án: Acme PDA Order/)).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /Nói để tạo$/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Từ tài liệu$/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Nói để tạo$/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Từ tài liệu$/ })).toHaveCount(0);
   await page.getByRole('main').getByRole('link', { name: /Tạo yêu cầu$/ }).click();
   await expect(page).toHaveURL(/\/chat$/);
   await expect(page.locator('a[href="/new"]')).toHaveCount(0);
+  for (const old of ['/voice', '/documents']) {
+    await page.goto(old);
+    await expect(page).toHaveURL(/\/chat$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Tạo yêu cầu bằng chat' })).toBeVisible();
+  }
 });
 
 test('a text box grows with what is typed into it', async ({ browser }) => {

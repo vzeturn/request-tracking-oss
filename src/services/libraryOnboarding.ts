@@ -12,19 +12,19 @@ import { requireStepUp } from './stepup';
  * values: drafts live in the project, and a temporary password from "finish" goes to the browser once.
  */
 
-export const ONBOARDING_PER_HOUR = 60;
-export const FIELD_TYPES = ['text', 'email', 'phone', 'url', 'number', 'date', 'select', 'textarea', 'checkbox', 'secret'] as const;
-export type FieldType = (typeof FIELD_TYPES)[number];
-export const ONBOARDING_OPS = ['save', 'finish', 'cancel'] as const;
-export type OnboardingOp = (typeof ONBOARDING_OPS)[number];
+const ONBOARDING_PER_HOUR = 60;
+const FIELD_TYPES = ['text', 'email', 'phone', 'url', 'number', 'date', 'select', 'textarea', 'checkbox', 'secret'] as const;
+type FieldType = (typeof FIELD_TYPES)[number];
+const ONBOARDING_OPS = ['save', 'finish', 'cancel'] as const;
+type OnboardingOp = (typeof ONBOARDING_OPS)[number];
 
-export interface OnboardingField {
+interface OnboardingField {
   id: string; label: string; type: FieldType; required: boolean; options: Array<{ value: string; label: string }>; hint: string; max: number | null;
 }
-export interface OnboardingStep { id: string; title: string; description: string; fields: OnboardingField[] }
+interface OnboardingStep { id: string; title: string; description: string; fields: OnboardingField[] }
 export interface OnboardingSchema { steps: OnboardingStep[] }
-export interface ReadinessCheck { id: string; label: string; ok: boolean; detail: string }
-export type FieldValue = string | number | boolean;
+interface ReadinessCheck { id: string; label: string; ok: boolean; detail: string }
+type FieldValue = string | number | boolean;
 export interface OnboardingState {
   onboarding_id: string; tenant_id: string | null; name: string; current_step: string; completed_steps: string[];
   values: Record<string, FieldValue>; readiness: ReadinessCheck[]; ready: boolean;

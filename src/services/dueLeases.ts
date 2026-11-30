@@ -36,7 +36,7 @@ export const holdFacts = (row: DueLeaseRow, holderSeen: string): Pick<DueLeaseDe
 const orUnknown = (at: string): string => at || 'không rõ';
 
 /** Vietnamese timeline text for a released hold; one builder for the cron step and the refused renewal. */
-export function dueLeaseRevokedText(row: DueLeaseRow, holderSeen: string, idleMinutes: number): string {
+function dueLeaseRevokedText(row: DueLeaseRow, holderSeen: string, idleMinutes: number): string {
   return `Gỡ quyền giữ của máy ${row.claimed_by}: lịch đến hạn lúc ${row.waiting_until}, máy đặt giữ lúc ${orUnknown(row.claimed_at)}, `
     + `gia hạn gần nhất ${orUnknown(row.claim_renewed_at)}, máy báo hoạt động lần cuối ${orUnknown(holderSeen)}, lần ghi cuối trên yêu cầu ${row.updated_at}; `
     + `im ${idleMinutes} phút (ngưỡng ${DUE_IDLE_MS / 60_000} phút). Yêu cầu trả về hàng chờ cho phiên khác nhận.`;
@@ -51,14 +51,14 @@ export async function recordDueLeaseRevoked(env: Env, row: DueLeaseRow, holderSe
 const isMachine = (holder: string): boolean => holder !== '' && holder !== 'cloud' && holder !== OPS_HOLDER;
 
 /** True when the request is a scheduled one already due that a machine holds under a live lease. */
-export function isDueMachineLease(row: DueLeaseRow, now: number): boolean {
+function isDueMachineLease(row: DueLeaseRow, now: number): boolean {
   const at = new Date(now).toISOString();
   return row.status === 'in_progress' && row.waiting_on === 'scheduled' && row.waiting_until !== '' && row.waiting_until <= at
     && isMachine(row.claimed_by) && row.claim_until > at;
 }
 
 /** Minutes since anything last touched the due request: its due time, a write, or a fresh claim, whichever is latest. */
-export const dueIdleMs = (row: DueLeaseRow, now: number): number =>
+const dueIdleMs = (row: DueLeaseRow, now: number): number =>
   now - Date.parse([row.waiting_until, row.updated_at, row.claimed_at].reduce((a, b) => (b > a ? b : a), ''));
 
 export const dueIdleMinutes = (row: DueLeaseRow, now: number): number => Math.max(0, Math.floor(dueIdleMs(row, now) / 60_000));
@@ -122,9 +122,9 @@ export async function orphanGraceMs(env: Env): Promise<number> {
   return Number.isFinite(minutes) && minutes >= 3 && minutes <= 30 ? minutes * 60_000 : ORPHAN_GRACE_MS;
 }
 
-export type CloudHoldReason = 'claim_expired' | 'no_call_since_due' | 'parked_by_session' | 'session_active' | 'in_grace';
+type CloudHoldReason = 'claim_expired' | 'no_call_since_due' | 'parked_by_session' | 'session_active' | 'in_grace';
 
-export interface CloudHoldRow {
+interface CloudHoldRow {
   id: number; project_id: string; waiting_until: string; waiting_note: string; claim_until: string; claimed_at: string;
   session: string | null; pass_seen: string | null; pass_revoked: number | null;
 }
@@ -135,7 +135,7 @@ export interface CloudHoldDecision {
 }
 
 /** Why the cloud's mark on this scheduled request stands for no session (released), or why it is kept. */
-export function cloudHoldReason(row: CloudHoldRow, now: number, graceMs = ORPHAN_GRACE_MS): CloudHoldReason {
+function cloudHoldReason(row: CloudHoldRow, now: number, graceMs = ORPHAN_GRACE_MS): CloudHoldReason {
   const at = new Date(now).toISOString();
   if (row.waiting_until === '' || row.waiting_until > at) {
     // Not due: only the dispatch's own "working" schedule is a session's lease; any other schedule is a parked request.

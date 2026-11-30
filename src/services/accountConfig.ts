@@ -10,7 +10,7 @@ import { startExperiment } from './tuningExperiments';
  * organisations it is dedicated to and its plan. Stored in settings (`account_config_account-<n>`), so the owner changes
  * the assignment without a redeploy; a stored field overrides the ROUTINE_* environment value, an unset one falls back to it.
  */
-export interface AccountConfig {
+interface AccountConfig {
   models?: string[]; projects?: string[]; prefer?: string[]; orgs?: string[]; plan?: string; lean?: string;
   /** RT-0898: sessions at once / wakes per round for this account, until `cap_until` (none = no end); then its plan's share. */
   sessions?: string; fires?: string; cap_until?: string;
@@ -26,7 +26,7 @@ const MODELS = ['sonnet', 'opus', 'fable'];
 const words = (v: unknown): string[] => (Array.isArray(v) ? v : String(v ?? '').split(','))
   .map((x) => String(x).trim().toLowerCase()).filter(Boolean);
 
-export async function readConfig(env: Env, id: AccountId): Promise<AccountConfig> {
+async function readConfig(env: Env, id: AccountId): Promise<AccountConfig> {
   try { return JSON.parse((await getSetting(env, keyOf(id))) || '{}') as AccountConfig; } catch { return {}; }
 }
 

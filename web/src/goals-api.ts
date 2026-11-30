@@ -11,7 +11,7 @@ export const GOAL_METRICS = [
 export type GoalMetric = (typeof GOAL_METRICS)[number];
 export type GoalStatus = 'open' | 'reached' | 'budget_exhausted' | 'expired' | 'closed';
 export type GoalDirection = 'up' | 'down';
-export type GoalApproval = 'owner' | 'policy';
+type GoalApproval = 'owner' | 'policy';
 
 /** Same labels and better directions as src/services/goalMetrics.ts. */
 export const METRIC_OPTIONS: Record<GoalMetric, { label: string; better: GoalDirection; rate?: boolean }> = {
@@ -30,7 +30,7 @@ export const STATUS_LABELS: Record<GoalStatus, string> = {
 };
 
 export interface GoalSample { day: string; value: number | null }
-export interface GoalChild { id: number; code: string; title: string; status: string; reason: string; created_at: string }
+interface GoalChild { id: number; code: string; title: string; status: string; reason: string; created_at: string }
 export interface GoalView {
   id: number; project_id: string; project_name: string; title: string; metric: GoalMetric; metric_label: string;
   direction: GoalDirection; baseline: number | null; target: number; deadline: string; budget_usd: number; spent_usd: number;

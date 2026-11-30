@@ -54,10 +54,10 @@ export interface AutoDecision { approve: boolean; reasons: string[] }
 
 /** A request only the owner may approve (`requests.owner_hold`, RT-0581). */
 export const ownerHeld = (request: Row): boolean => Number(request.owner_hold ?? 0) === 1;
-export const OWNER_HOLD_REASON = 'chỉ chủ dự án duyệt: yêu cầu cấp năng lực mở rộng quyền hoặc có thao tác phá huỷ';
+const OWNER_HOLD_REASON = 'chỉ chủ dự án duyệt: yêu cầu cấp năng lực mở rộng quyền hoặc có thao tác phá huỷ';
 
 /** The version of the rule a stored decision was made under; a hold from an older rule is decided again (RT-0419). */
-export const RULE = 2;
+const RULE = 2;
 
 /**
  * The cheap backstop under the model's owner_only (narrowed by RT-0419 to what is truly concerning): moving money,
@@ -159,18 +159,6 @@ export function decide(verdict: TriageVerdict, request: Row, policy: ApprovalPol
   // Last: a request that would otherwise qualify tells the owner the switch is what holds it.
   if (!policy.enabled) reasons.push('dự án chưa bật AI tự duyệt');
   return { approve: reasons.length === 0, reasons };
-}
-
-/** Reads a stored decision; null when there is none or it cannot be read (logged). */
-export function readDecision(text: unknown): AutoDecision | null {
-  if (typeof text !== 'string' || !text) return null;
-  try {
-    const value = JSON.parse(text) as Partial<AutoDecision>;
-    return typeof value.approve === 'boolean' && Array.isArray(value.reasons) ? { approve: value.approve, reasons: value.reasons.map(String) } : null;
-  } catch (error) {
-    console.warn(JSON.stringify({ event: 'auto_decision_unreadable', error: String(error) }));
-    return null;
-  }
 }
 
 async function approveFor(env: Env, request: Row, verdict: TriageVerdict, policy: ApprovalPolicy, pending: Promise<unknown>[]): Promise<boolean> {

@@ -76,7 +76,7 @@ interface PageRow {
 }
 
 /** A run finished when it recorded every registry route, or stopped at a failed sign-in (an unmeasured week is a result). */
-export function crawlFinished(recorded: readonly string[], loginFailed: boolean, routes: readonly string[]): boolean {
+function crawlFinished(recorded: readonly string[], loginFailed: boolean, routes: readonly string[]): boolean {
   return loginFailed || routes.every((route) => recorded.includes(route));
 }
 

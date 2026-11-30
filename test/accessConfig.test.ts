@@ -29,7 +29,7 @@ const reader = (organization: AccessReader['organization']): AccessReader => ({
 });
 const env = () => testEnv({ CF_ACCOUNT_ID: 'acc', ACCESS_READ_TOKEN: 'read' } as Partial<Env>);
 const run = (e: Env, args: Record<string, unknown>, ports: ConsolePorts) =>
-  callInspectTool(e, 'access_config', args, undefined, undefined, undefined, undefined, ports);
+  callInspectTool(e, 'access_config', args, undefined, undefined, ports);
 
 describe('access_config (RT-0455)', () => {
   it('returns organisation and apps, and logs the read', async () => {

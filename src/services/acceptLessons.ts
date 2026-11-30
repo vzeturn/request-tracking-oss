@@ -20,8 +20,8 @@ export const ACCEPT_LESSONS_TOOL = 'read_project_lessons';
 export const ACCEPT_LESSONS_READS_PER_CHECK = 2;
 /** Lesson reads per hour across all checks. */
 export const ACCEPT_LESSONS_READS_PER_HOUR = 120;
-export const ACCEPT_LESSONS_MAX = 20;
-export const ACCEPT_LESSON_TEXT_MAX = 600;
+const ACCEPT_LESSONS_MAX = 20;
+const ACCEPT_LESSON_TEXT_MAX = 600;
 const READ_TOOL_LOG = 'accept_read_project_lessons';
 const ACTOR = 'accept';
 

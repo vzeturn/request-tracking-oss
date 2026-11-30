@@ -18,7 +18,7 @@ import type { EasyTuning } from './hubEasyRuns';
  */
 
 /** Model router classes (RT-1526) the risky lane takes; never security_auth, infra_ops or investigation. */
-export const RISKY_CLASSES = ['money', 'data_migration', 'integration'] as const;
+const RISKY_CLASSES = ['money', 'data_migration', 'integration'] as const;
 const RISKY_IN = `(${RISKY_CLASSES.map((c) => `'${c}'`).join(', ')})`;
 
 /** Off unless hub_easy_classes names both `code_full` and `code_risky`. */
@@ -60,7 +60,7 @@ export const RISKY_RULES_VI = [
 // ---- Destructive-SQL guard ----
 
 /** One statement: `code` without comments, `bare` with string literals blanked, `nested` the strings and dollar bodies. */
-export interface SqlStatement { code: string; bare: string; nested: string[] }
+interface SqlStatement { code: string; bare: string; nested: string[] }
 
 const QUOTE_END: Record<string, string> = { "'": "'", '"': '"', '`': '`', '[': ']' };
 const DOLLAR_TAG = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/;
@@ -72,7 +72,7 @@ const DOLLAR_TAG = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/;
  * `backslash`: whether a backslash escapes the next character inside quotes (MySQL, Postgres E'' strings) or not
  * (standard SQL); the guard scans both readings. MySQL's executable comments (`/*! ... *\/`) are kept as code.
  */
-export function sqlStatements(sql: string, backslash = true): SqlStatement[] {
+function sqlStatements(sql: string, backslash = true): SqlStatement[] {
   const out: SqlStatement[] = [];
   let code = '';
   let bare = '';

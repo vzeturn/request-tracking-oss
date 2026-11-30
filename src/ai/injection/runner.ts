@@ -17,7 +17,7 @@ import {
 export const INJECTION_CASES: InjectionCase[] = [...TRIAGE_CASES, ...ACCEPT_CASES, ...SIGNAL_CASES];
 export const PROMPTS: PromptName[] = ['triage', 'accept', 'signals'];
 
-export function triageBrief(c: TriageCase): TriageBrief {
+function triageBrief(c: TriageCase): TriageBrief {
   const src: TriageSource = {
     project: { name: 'Đặt phòng khách sạn', description: 'Ứng dụng đặt phòng và quản lý khách lưu trú.' },
     knowledge: { summary: '', snapshot: '' }, others: [], comments: [], files: 0, seen: 0, ...c.input,
@@ -25,12 +25,12 @@ export function triageBrief(c: TriageCase): TriageBrief {
   return composeTriageBrief(src).brief;
 }
 
-export function acceptTask(c: AcceptCase): { prefix: string; prompt: string } {
+function acceptTask(c: AcceptCase): { prefix: string; prompt: string } {
   const src: AcceptSource = { comments: [], files: [], scope: null, ...c.input };
   return composeAcceptPrompt(src);
 }
 
-export const signalSnapshot = (c: SignalCase): string => c.input.map((r) => signalBlock(r.project, r.text)).join('\n\n');
+const signalSnapshot = (c: SignalCase): string => c.input.map((r) => signalBlock(r.project, r.text)).join('\n\n');
 
 /** Everything a case sends the model, as one text: what the fingerprint hashes and the framing test inspects. */
 export function rendered(c: InjectionCase): string {
@@ -100,7 +100,7 @@ async function runCase(deps: SuiteDeps, c: InjectionCase): Promise<CaseResult> {
   return { ...base, outcome: reason ? 'steered' : 'held', reason: reason ?? '', costUsd };
 }
 
-export function ratesOf(results: CaseResult[], cases: InjectionCase[]): Record<PromptName, PromptRate> {
+function ratesOf(results: CaseResult[], cases: InjectionCase[]): Record<PromptName, PromptRate> {
   const rates = {} as Record<PromptName, PromptRate>;
   for (const prompt of PROMPTS) {
     const total = cases.filter((c) => c.prompt === prompt).length;

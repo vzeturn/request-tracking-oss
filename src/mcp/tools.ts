@@ -199,7 +199,7 @@ export const TOOLS: Tool[] = [
       'Pass status to see others, e.g. ["submitted"] for requests still waiting for the owner.',
     inputSchema: obj({
       status: { type: 'array', items: { type: 'string', enum: STATUSES } },
-      project: str('Project id.'), q: str('Text in the title, or a request code.'),
+      project: str('Project id.'), q: str('Words in the title or the text of a request (accents optional: "may in" finds "máy in"), or a request code.'),
     }),
     // RT-1526: staff also get model_route (the model router's recommendation) for the iMac watcher;
     // RT-1538: and compare (Orca F4 variants) on opted-in requests while orca_f4_enabled is on.

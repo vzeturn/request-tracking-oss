@@ -28,14 +28,14 @@ const STATE_ATTEMPTS = 5;
 /** Owner refreshes per Vietnam day, each with at most one model call. */
 export const REFRESH_LIMIT = 3;
 /** Candidates handed to the model. */
-export const CANDIDATE_LIMIT = 12;
+const CANDIDATE_LIMIT = 12;
 /** Open requests read at most, the owner's turn and higher priority first (bounds a runaway table; the box needs a dozen). */
 const MAX_OPEN_ROWS = 500;
 const DAY_MS = 86_400_000;
 const VN_MS = 7 * 3_600_000;
 const STALE_CAP_DAYS = 14;
 
-export type TodayAction = 'up' | 'down' | 'dismiss';
+type TodayAction = 'up' | 'down' | 'dismiss';
 const ACTIONS: readonly TodayAction[] = ['up', 'down', 'dismiss'];
 
 export interface OpenRow {
@@ -47,12 +47,12 @@ export interface OpenRow {
 export interface Scored { row: OpenRow; score: number; facts: string[] }
 
 interface StoredItem { id: number; reason: string; facts: string[]; by: 'ai' | 'rule' }
-export interface TodayState {
+interface TodayState {
   day: string; generated_at: string; source: 'ai' | 'rule'; note: string;
   items: StoredItem[]; refreshes: number; order: number[] | null; dismissed: number[];
 }
 
-export interface TodayItem {
+interface TodayItem {
   id: number; code: string; title: string; project_id: string; status: Status; priority: string; waiting_on: string;
   reason: string; facts: string[]; by: 'ai' | 'rule';
 }
@@ -104,7 +104,7 @@ export function pickCandidates(rows: readonly OpenRow[], now: number, limit = CA
 }
 
 /** The reason the box shows when the order comes from the rules. */
-export function ruleReason(s: Scored): string {
+function ruleReason(s: Scored): string {
   return s.facts.length ? s.facts.slice(0, 2).join(' · ') : 'Yêu cầu đang mở cần theo dõi';
 }
 
@@ -117,7 +117,7 @@ const toCandidate = (s: Scored): TodayCandidate => ({
 const ruleItems = (list: readonly Scored[]): StoredItem[] => list.map((s) => ({ id: s.row.id, reason: ruleReason(s), facts: s.facts, by: 'rule' }));
 
 /** AI picks first (in the model's order), then the remaining candidates by rule, so a dismissal is backfilled. */
-export function mergePicks(list: readonly Scored[], picks: ReadonlyArray<{ code: string; reason: string }>): StoredItem[] {
+function mergePicks(list: readonly Scored[], picks: ReadonlyArray<{ code: string; reason: string }>): StoredItem[] {
   const byCode = new Map(list.map((s) => [requestCode(s.row.id), s]));
   const chosen: StoredItem[] = picks.map((p) => {
     const s = byCode.get(p.code)!; // parseTodayAnswer only returns codes from `list`
@@ -344,9 +344,9 @@ export async function refreshToday(ctx: Ctx, client: OpsClient | null, now = Dat
   }
 }
 
-export interface TodayEdit { id: number; action: TodayAction }
+interface TodayEdit { id: number; action: TodayAction }
 
-export function parseTodayEdit(body: Record<string, unknown>): TodayEdit {
+function parseTodayEdit(body: Record<string, unknown>): TodayEdit {
   const id = typeof body.code === 'string' ? parseRequestCode(body.code) : null;
   if (!id || id <= 0) throw invalid('Mã yêu cầu không hợp lệ.', { code: 'Mã yêu cầu không hợp lệ.' });
   if (typeof body.action !== 'string' || !(ACTIONS as readonly string[]).includes(body.action)) {

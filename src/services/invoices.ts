@@ -4,7 +4,6 @@ import { canSeeBilling, isStaff, type Ctx } from './context';
 import { getCostMonth } from './work';
 import { renderInvoice, type Snapshot } from './invoiceRender';
 
-export { renderInvoice, type Snapshot };
 import { withIdempotency } from './idempotency';
 
 export interface InvoiceRow { month: string; number: string; total_vnd: number; issued_at: string; issued_by: string; emailed_at: string | null; email_error: string | null }

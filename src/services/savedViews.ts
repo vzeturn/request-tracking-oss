@@ -3,7 +3,7 @@ import type { Ctx } from './context';
 
 export interface SavedView { id: number; name: string; query: string; created_at: string }
 
-export const MAX_VIEWS = 30;
+const MAX_VIEWS = 30;
 const MAX_NAME = 60;
 const MAX_QUERY = 1000;
 

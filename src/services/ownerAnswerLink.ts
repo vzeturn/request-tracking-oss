@@ -15,8 +15,8 @@ import { getSetting } from './settings';
  */
 
 export const F3_SETTING = 'orca_f3_enabled';
-export const DEFAULT_TTL_MINUTES = 24 * 60;
-export const MAX_TTL_MINUTES = 7 * 24 * 60;
+const DEFAULT_TTL_MINUTES = 24 * 60;
+const MAX_TTL_MINUTES = 7 * 24 * 60;
 const TOKEN = /^(\d{1,12})\.(\d{1,12})\.(\d{1,12})\.([A-Za-z0-9_-]{24})$/;
 
 /** The answer page's view of one open ask: what the owner is asked and the options to tap. */

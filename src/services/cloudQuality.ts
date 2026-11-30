@@ -83,7 +83,7 @@ export async function recordEffort(env: Env, requestId: number, startedAt: strin
   }
 }
 
-export interface EffortProject { project_id: string; delivered: number; median_minutes: number | null; avg_rounds: number | null }
+interface EffortProject { project_id: string; delivered: number; median_minutes: number | null; avg_rounds: number | null }
 export interface EffortStats extends Omit<EffortProject, 'project_id'> { by_project: EffortProject[] }
 
 const median = (values: number[]): number | null => {

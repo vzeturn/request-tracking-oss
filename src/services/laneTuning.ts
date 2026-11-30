@@ -12,8 +12,8 @@ import { getSetting } from './settings';
 
 export const LANE_FIT_KEY = 'lane_fit';
 /** A confidence floor outside this range is a typo, not a policy: the default is used. */
-export const MIN_CONFIDENCE_RANGE: readonly [number, number] = [0.4, 0.95];
-export const MAX_MISSES_CEILING = 5;
+const MIN_CONFIDENCE_RANGE: readonly [number, number] = [0.4, 0.95];
+const MAX_MISSES_CEILING = 5;
 
 export interface LaneTuning { min_confidence: Record<HubLane, number>; max_misses: number; until: string | null; note: string }
 

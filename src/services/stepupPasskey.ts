@@ -15,7 +15,7 @@ import { isLibraryAdmin, markStepUp, requireSession, requireStepUp, stepUpState,
 const CHALLENGE_MS = 5 * 60_000;
 const MAX_PASSKEYS = 10;
 
-export interface StoredCredential { id: string; publicKey: Uint8Array; counter: number; transports: string[] }
+interface StoredCredential { id: string; publicKey: Uint8Array; counter: number; transports: string[] }
 
 export interface WebAuthnPort {
   registrationOptions(input: { rpID: string; email: string; userID: Uint8Array; exclude: StoredCredential[] }): Promise<{ challenge: string } & Record<string, unknown>>;
@@ -28,7 +28,7 @@ export interface WebAuthnPort {
 
 const transportsOf = (list: string[]) => list as AuthenticatorTransportFuture[];
 
-export const simpleWebAuthn: WebAuthnPort = {
+const simpleWebAuthn: WebAuthnPort = {
   async registrationOptions({ rpID, email, userID, exclude }) {
     return await generateRegistrationOptions({
       rpName: 'Request Tracking', rpID, userName: email, userID: userID as Uint8Array<ArrayBuffer>, attestationType: 'none',

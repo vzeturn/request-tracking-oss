@@ -6,15 +6,12 @@ import {
   KNOWLEDGE_LIMITS, UNSURE_NOTE, buildKnowledge, checkAnswer, looksLikeQuestion, questionKeywords,
 } from '../src/services/chatKnowledge';
 import { createRequest } from '../src/services/requests';
+import { EMPTY_DRAFT, oneDraft } from './chatModel';
 import { FEATURE, OWNER, PARTNER, ctxOf, testEnv } from './d1';
 
 /** RT-0579 (ADR 0088): the chat answers lookup questions from context built for this person only. */
 
-const EMPTY: ChatModelTurn['draft'] = {
-  project_id: '', type: null, title: '', priority: 'normal', severity: null, desired_date: '', description: '',
-  business_reason: '', current_behavior: '', expected_behavior: '', steps_to_reproduce: '', acceptance_criteria: '',
-  location: '', environment: '', affected_scope: '',
-};
+const EMPTY = EMPTY_DRAFT;
 
 type Raw = { exec: (sql: string) => void };
 const raw = (env: Env): Raw => (env.DB as unknown as { raw: Raw }).raw;
@@ -49,10 +46,10 @@ function answering(answer: ChatModelTurn['answer'], reply = 'Đã có: mẫu h�
   const assistant: ChatAssistant = async (_projects, _messages, knowledge) => {
     seen.push(knowledge);
     return {
-      turn: {
+      turn: oneDraft({
         reply, intent: 'answer', requested_action: '', ready: true, comment: { request_id: null, body: '' }, capability: NO_CAPABILITY,
         answer, draft: { ...EMPTY, project_id: 'pad-order', type: 'feature', title: 'Mẫu hợp đồng', description: 'Hỏi xem đã có mẫu hợp đồng chưa, đủ dài để hợp lệ.' },
-      },
+      }),
       model: 'fake', costUsd: 0.001,
     };
   };

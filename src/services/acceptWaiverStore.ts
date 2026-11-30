@@ -6,14 +6,14 @@ import { KEPT } from './ownerWaits';
  * so the gates can ask "is this waived" without an import cycle. A waiver counts for the delivery it was made on only.
  */
 
-export interface WaiverRow { kind: 'ai_line' | 'partner_check'; line: number | null; criterion: string; reason: string; basis: string; actor: string; created_at: string }
+interface WaiverRow { kind: 'ai_line' | 'partner_check'; line: number | null; criterion: string; reason: string; basis: string; actor: string; created_at: string }
 
 /** Lines the owner's waiver may never cover: law, money, customer data, owner holds (owner mode keeps these too). */
 const SENSITIVE_EXTRA = /(luật|pháp luật|nghị định|thông tư|gdpr|pdpd|bảo vệ dữ liệu|dữ liệu (khách|cá nhân)|customer data|personal data|\bpii\b|\btiền\b|thanh toán|payment|refund|hoàn tiền|hoá đơn|hóa đơn|invoice|\blegal\b|\blaw\b|\bbilling\b)/i;
 
 export const sensitiveText = (text: string): boolean => KEPT.test(text) || SENSITIVE_EXTRA.test(text);
 
-export async function waiversOf(env: Env, requestId: number): Promise<WaiverRow[]> {
+async function waiversOf(env: Env, requestId: number): Promise<WaiverRow[]> {
   const { results } = await env.DB.prepare(
     `SELECT w.kind, w.line, w.criterion, w.reason, w.basis, w.actor, w.created_at FROM acceptance_waivers w
        JOIN requests r ON r.id = w.request_id AND w.delivered_at = r.delivered_at

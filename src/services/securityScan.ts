@@ -64,7 +64,7 @@ export function severityOf(raw: unknown): Severity {
   return (SEVERITIES as readonly string[]).includes(text) ? (text as Severity) : 'medium';
 }
 
-export function dependencyFinding(alert: Record<string, unknown>): Finding {
+function dependencyFinding(alert: Record<string, unknown>): Finding {
   const advisory = (alert.security_advisory ?? {}) as Record<string, unknown>;
   const dependency = (alert.dependency ?? {}) as Record<string, unknown>;
   const pkg = (dependency.package ?? {}) as Record<string, unknown>;
@@ -130,7 +130,7 @@ export function proposalOf(r: RepoReport, week: string) {
   } as const;
 }
 
-export function reportText(week: string, reports: RepoReport[]): string {
+function reportText(week: string, reports: RepoReport[]): string {
   const rows = reports.map((r) => `${r.repo || r.project}: ${r.status === 'ok' ? 'ok' : `unavailable (${r.reason})`}; critical ${r.counts.critical} (secrets ${r.secrets}), high ${r.counts.high}, medium ${r.counts.medium}, low ${r.counts.low}`);
   return [`Security scan ${week}: ${reports.length} repositories`, ...rows].join('\n');
 }

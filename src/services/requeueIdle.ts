@@ -1,7 +1,7 @@
 import type { Env } from '../env';
 
 /** Owner 2026-11-27: work nobody is doing is queued, never left "in progress". */
-export const IDLE_REQUEUE_MS = 90 * 60_000;
+const IDLE_REQUEUE_MS = 90 * 60_000;
 
 /**
  * Puts an in-progress request back to approved (shown as queued) when it waits on nobody, holds no live claim and has

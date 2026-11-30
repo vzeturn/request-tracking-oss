@@ -3,7 +3,7 @@ import { dailyCap, monthlyAiCap, weeklyCap } from '../services/aiusage';
 import { EVIDENCE_TOOLS, callEvidenceTool } from './inspectEvidence';
 import { PAGE_TOOLS, callPageTool } from './inspectPages';
 import { PROBE_TOOLS, callProbeTool } from './inspectProbes';
-import { DOCUMENT_TOOLS, callDocumentTool } from './inspectDocuments';
+import { TENANT_TOOLS, callTenantTool } from './inspectTenants';
 import { CHAT_TOOLS, callChatTool } from './inspectChat';
 import { FAULT_TOOLS, callFaultTool, type FaultPorts } from './inspectFaults';
 import { REPO_TOOLS, callRepoTool } from '../services/repoTools';
@@ -12,10 +12,8 @@ import { LOG_TOOLS, callLogTool } from './inspectLogs';
 import { CONSOLE_TOOLS, callConsoleTool, type ConsolePorts } from './inspectConsoles';
 import { PARTNER_INSPECT_TOOLS, callPartnerInspectTool } from './inspectPartner';
 import type { ChatCapture } from '../services/chatShot';
-import type { DocumentsCapture } from '../services/documentsShot';
 import type { PageCapture } from '../services/pageShot';
 import type { Capture } from '../services/roleShot';
-import type { VoiceCapture } from '../services/voiceShot';
 import { DEFAULT_MONTHLY_USD, MAX_ASK_ROUNDS, MAX_ATTEMPTS, MAX_READINGS } from '../services/triage';
 
 /**
@@ -58,7 +56,7 @@ export const INSPECT_TOOLS = [
   ...EVIDENCE_TOOLS,
   ...PAGE_TOOLS,
   ...PROBE_TOOLS,
-  ...DOCUMENT_TOOLS,
+  ...TENANT_TOOLS,
   ...CONSOLE_TOOLS,
   ...CHAT_TOOLS,
   ...FAULT_TOOLS,
@@ -161,9 +159,8 @@ async function recentTriage(env: Env, args: Record<string, unknown>): Promise<un
 const text = (value: unknown, isError = false) => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 1) }], ...(isError ? { isError } : {}) });
 
 export async function callInspectTool(
-  env: Env, name: string, args: Record<string, unknown>, capture?: Capture, voiceCapture?: VoiceCapture, pageCapture?: PageCapture,
-  documentsCapture?: DocumentsCapture, consolePorts?: ConsolePorts, chatCapture?: ChatCapture,
-  faultPorts?: FaultPorts,
+  env: Env, name: string, args: Record<string, unknown>, capture?: Capture, pageCapture?: PageCapture,
+  consolePorts?: ConsolePorts, chatCapture?: ChatCapture, faultPorts?: FaultPorts,
 ): Promise<unknown> {
   if (name === 'recent_triage') return text(await recentTriage(env, args));
   const id = requestId(args);
@@ -173,9 +170,9 @@ export async function callInspectTool(
   // Push status and the live-latency probe (RT-0389); push_status needs no request.
   const probes = await callProbeTool(env, name, id, args);
   if (probes) return probes;
-  // The documents dry run and the customer map (RT-0283); project_tenants needs no request either.
-  const documents = await callDocumentTool(env, name, id, args, documentsCapture);
-  if (documents) return documents;
+  // The customer map (RT-0283); project_tenants needs no request either.
+  const tenants = await callTenantTool(env, name, id, args);
+  if (tenants) return tenants;
   const logs = await callLogTool(env, name, args);
   if (logs) return logs;
   // Console hosts, untrusted screenshot and machine-path probe (RT-0297); console_hosts needs no request.
@@ -197,7 +194,7 @@ export async function callInspectTool(
   const partner = await callPartnerInspectTool(env, name, args);
   if (partner) return partner;
   if (id === null) return text({ code: 'INVALID', message: 'id is required, e.g. "RT-0159".' }, true);
-  const evidence = await callEvidenceTool(env, name, id, args, capture, voiceCapture);
+  const evidence = await callEvidenceTool(env, name, id, args, capture);
   if (evidence) return evidence;
   const result = name === 'request_timeline' ? await timeline(env, id) : name === 'ai_runs' ? await aiRuns(env, id) : undefined;
   if (result === undefined) return text({ code: 'UNKNOWN_TOOL', message: `No tool ${name}.` }, true);

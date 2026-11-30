@@ -13,11 +13,11 @@ import './diffNotes.css';
  * under their line and in one list, and "Send notes", which reopens the request with one rework brief.
  * Mirrors DiffNotesView of src/services/diffNotes.ts (web/ reads src/ only through @shared).
  */
-export type DiffLineKind = 'hunk' | 'ctx' | 'add' | 'del';
-export interface DiffLine { kind: DiffLineKind; old: number | null; new: number | null; text: string }
-export interface DiffFile { path: string; lines: DiffLine[] }
+type DiffLineKind = 'hunk' | 'ctx' | 'add' | 'del';
+interface DiffLine { kind: DiffLineKind; old: number | null; new: number | null; text: string }
+interface DiffFile { path: string; lines: DiffLine[] }
 export type NoteSide = 'old' | 'new';
-export type NoteState = 'open' | 'sent' | 'outdated' | 'resolved';
+type NoteState = 'open' | 'sent' | 'outdated' | 'resolved';
 export interface DiffNote {
   id: number; delivery_id: number; file: string; line: number; side: NoteSide; body: string; author: string;
   created_at: string; state: NoteState;
@@ -25,11 +25,11 @@ export interface DiffNote {
 export interface DiffNotesData {
   enabled: boolean; delivery_id: number | null; files: DiffFile[]; notes: DiffNote[]; can_note: boolean; can_send: boolean;
 }
-export interface NoteDraft { file: string; line: number; side: NoteSide; body: string }
+interface NoteDraft { file: string; line: number; side: NoteSide; body: string }
 
 const MAX_NOTE = 2000;
 
-export const diffNotesApi = {
+const diffNotesApi = {
   get: (id: number) => call<DiffNotesData>('GET', `/requests/${id}/diff-notes`),
   add: (id: number, deliveryId: number, draft: NoteDraft) =>
     call<DiffNote>('POST', `/requests/${id}/diff-notes`, { delivery_id: deliveryId, ...draft }),
@@ -162,7 +162,7 @@ export function DiffNotesBody({ data, busy = false, onAdd, onResolve, onSend }: 
 }
 
 /** Loads nothing itself: RequestDetail holds the query (to decide on the tab) and hands its data down. */
-export function DiffNotesPanel({ request, data, onChange }: { request: RequestDetail; data: DiffNotesData; onChange: (next: RequestDetail) => void }) {
+function DiffNotesPanel({ request, data, onChange }: { request: RequestDetail; data: DiffNotesData; onChange: (next: RequestDetail) => void }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [busy, setBusy] = useState(false);

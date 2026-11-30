@@ -11,7 +11,7 @@ import { DISPATCH_NOTE } from './cloudDispatch';
  *  RT-1072: only when the text also names physical work (needsPhysicalMachine); the loop rule is gone.
  * A mark the owner took off by hand (imac_pref = 2) is never put back.
  */
-export const IMAC_NEEDED_PREF = 3;
+const IMAC_NEEDED_PREF = 3;
 const ACTOR = 'AI hub';
 
 /** Phrases naming the iMac as the one who must act; checked after the negations below. */
@@ -69,7 +69,7 @@ export async function markImacNeeded(env: Env, at: string): Promise<number[]> {
 }
 
 /** The newest of the request's own statements about what is left. */
-export function latestWord(r: Candidate): string {
+function latestWord(r: Candidate): string {
   // The dispatcher's own parking note ("a cloud session is working") is not the session's word.
   const waiting = r.waiting_note.startsWith(DISPATCH_NOTE) ? '' : r.waiting_note;
   const said: Array<[string, string]> = [

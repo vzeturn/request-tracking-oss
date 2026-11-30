@@ -58,7 +58,7 @@ describe('page screenshots (RT-0284)', () => {
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     for (const page of ['form', 'list'] as const) {
       const { seen, capture } = probe(env, 999);
-      const result = blocks(await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page, project: 'pad-order' }, undefined, undefined, capture));
+      const result = blocks(await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page, project: 'pad-order' }, undefined, capture));
       expect(result[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
       expect(JSON.parse(result[0]!.text!)).toMatchObject({ role: 'partner', page, seen: SEEN, test_account: 'ai-shot-partner@test.rt.hubsite.example' });
       expect(seen).toMatchObject({ list: 200, paged: 200, counts: 200, today: 403, todayEdit: 403, views: 200, tenants: 200, other: 403, users: 403, write: 403 });
@@ -73,7 +73,7 @@ describe('page screenshots (RT-0284)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const { seen, capture } = probe(env, 999);
-    await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'owner', page: 'list' }, undefined, undefined, capture);
+    await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'owner', page: 'list' }, undefined, capture);
     expect(seen).toMatchObject({ today: 200, todayEdit: 403, write: 403 });
     expect(raw(env).prepare("SELECT key FROM settings WHERE key LIKE 'today_box%'").all()).toEqual([]);
   });
@@ -82,7 +82,7 @@ describe('page screenshots (RT-0284)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const { seen, capture } = probe(env, 999);
-    await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'form', project: 'site-backup' }, undefined, undefined, capture);
+    await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'form', project: 'site-backup' }, undefined, capture);
     expect(JSON.stringify(seen.me)).toContain('"sr"');
   });
 
@@ -109,13 +109,13 @@ describe('page screenshots (RT-0284)', () => {
       seen.revoke = (await post('/api/library/sessions/revoke')).status;
       return { png: PNG, seen: SEEN };
     };
-    const result = body(await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'library', org: 'acme' }, undefined, undefined, capture));
+    const result = body(await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'library', org: 'acme' }, undefined, capture));
     expect(result).toMatchObject({ page: 'library', test_account: 'ai-shot-orgadmin@test.rt.hubsite.example', url: 'https://rt.test/library' });
     expect(seen).toMatchObject({ index: 200, admin: true, orgs: ['acme'], audit: 200, stepup: 200, person: 403, list: 403, action: 403, code: 403, revoke: 403 });
     expect((await call(env, '/api/me', String(seen.cookie))).status).toBe(401);
     expect(pagePath('library', 7, { project: 'pad-order', tab: 'platform' })).toBe('/library/pad-order?tab=platform');
     expect(pagePath('library', 7, { project: 'pad-order', tab: 'overview' })).toBe('/library/pad-order');
-    const run = async (args: Record<string, unknown>) => body(await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'library', ...args }, undefined, undefined, capture));
+    const run = async (args: Record<string, unknown>) => body(await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'library', ...args }, undefined, capture));
     expect(await run({ org: 'nowhere' })).toMatchObject({ code: 'NOT_FOUND' });
     expect(await run({ project: 'pad-order', tab: 'secrets' })).toMatchObject({ code: 'INVALID' });
   });
@@ -124,7 +124,7 @@ describe('page screenshots (RT-0284)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     let library = 0;
-    await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'form' }, undefined, undefined, async (_url, cookie) => {
+    await callInspectTool(env, 'page_screenshot', { id: String(own.id), role: 'partner', page: 'form' }, undefined, async (_url, cookie) => {
       library = (await call(env, '/api/library', `${cookie.name}=${cookie.value}`)).status;
       return { png: PNG, seen: SEEN };
     });
@@ -145,7 +145,7 @@ describe('page screenshots (RT-0284)', () => {
   it('refuses bad arguments, unknown requests or projects and a hub without a browser', async () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
-    const run = async (args: Record<string, unknown>, capture?: PageCapture) => body(await callInspectTool(env, 'page_screenshot', args, undefined, undefined, capture));
+    const run = async (args: Record<string, unknown>, capture?: PageCapture) => body(await callInspectTool(env, 'page_screenshot', args, undefined, capture));
     const ok: PageCapture = async () => ({ png: PNG, seen: SEEN });
     expect(await run({ id: String(own.id), role: 'owner', page: 'admin' })).toMatchObject({ code: 'INVALID' });
     expect(await run({ id: String(own.id), role: 'owner', page: 'form', project: 'Bad Id!' })).toMatchObject({ code: 'INVALID' });
@@ -193,7 +193,7 @@ describe('app page shot (RT-0389)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const { seen, capture } = probe(env, 999);
-    const result = blocks(await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page: 'app' }, undefined, undefined, capture));
+    const result = blocks(await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page: 'app' }, undefined, capture));
     expect(JSON.parse(result[0]!.text!)).toMatchObject({ page: 'app', url: 'https://rt.test/app' });
     expect(seen.me).toMatchObject({ user: { email: 'ai-shot-partner@test.rt.hubsite.example' } });
     expect(seen.users).toBe(403);

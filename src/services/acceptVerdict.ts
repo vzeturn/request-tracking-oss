@@ -5,7 +5,7 @@ import type { AcceptVerdict, Criterion, CriterionStatus, Provider } from '../ai/
  * what is met and what is still missing, and who the missing items go to.
  */
 
-export const STATUS_TEXT: Record<CriterionStatus, string> = {
+const STATUS_TEXT: Record<CriterionStatus, string> = {
   met: 'Đạt',
   not_met: 'Chưa đạt',
   needs_evidence: 'Chưa đủ bằng chứng',
@@ -21,7 +21,7 @@ export const VERDICT_TEXT = { pass: 'Đạt', missing_evidence: 'Thiếu bằng 
 export type Route = 'pass' | 'team' | 'owner' | 'partner';
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text);
-export const cell = (text: string, max: number): string => clip(text.trim().replace(/\s+/g, ' ').replace(/\|/g, '/'), max);
+const cell = (text: string, max: number): string => clip(text.trim().replace(/\s+/g, ' ').replace(/\|/g, '/'), max);
 
 export const missingOf = (verdict: AcceptVerdict): Criterion[] => verdict.criteria.filter((c) => c.status !== 'met');
 
@@ -34,7 +34,7 @@ export function routeOf(verdict: AcceptVerdict): Route {
 }
 
 /** One plain line per missing item, for a note or a waiting reason. */
-export const missingLine = (c: Criterion): string =>
+const missingLine = (c: Criterion): string =>
   `- ${cell(c.criterion, 200)}: ${cell(c.needed || STATUS_TEXT[c.status], 300)} (${PROVIDER_TEXT[c.provider]})`;
 
 /** The missing items a route is about: the team gets what it can fix, the owner and the partner get their own. */

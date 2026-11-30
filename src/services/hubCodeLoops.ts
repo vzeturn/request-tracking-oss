@@ -17,7 +17,7 @@ export const OPEN_LOOP_SQL = "EXISTS (SELECT 1 FROM hub_code_loops lp WHERE lp.r
 /** A loop that no tick touched for this long is lost: active = its tick died (a tick lasts at most ~15 minutes);
  * paused = no tick took it before the runner may reap the workspace (KEEP_MINUTES = 30). */
 export const STALE_ACTIVE_MS = 20 * 60_000;
-export const STALE_PAUSED_MS = 25 * 60_000;
+const STALE_PAUSED_MS = 25 * 60_000;
 
 export async function openLoop(env: Env, runId: number, requestId: number, runnerJob: string, baseSha: string, at: string): Promise<void> {
   await env.DB.prepare(

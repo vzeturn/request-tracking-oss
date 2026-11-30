@@ -50,7 +50,7 @@ export function knowledgeText(found: Finding[]): string {
 }
 
 /** Setting holding the keys reported by the previous run, so each stale project is logged once, not every 30 minutes. */
-export const KNOWLEDGE_STALE_KEYS = 'knowledge_stale_keys';
+const KNOWLEDGE_STALE_KEYS = 'knowledge_stale_keys';
 
 /** Keys of `found` that were not reported last run; the stored set becomes this run's keys. */
 export async function newKnowledgeFindings(env: Env, found: Finding[], at: string): Promise<Finding[]> {

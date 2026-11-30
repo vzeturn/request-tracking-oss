@@ -19,8 +19,8 @@ export const ACCEPT_COMMENTS_TOOL = 'read_request_comments';
 export const ACCEPT_COMMENTS_READS_PER_CHECK = 3;
 /** Comment reads per hour across all checks. */
 export const ACCEPT_COMMENTS_READS_PER_HOUR = 120;
-export const ACCEPT_COMMENTS_MAX = 30;
-export const ACCEPT_COMMENT_BODY_MAX = 2000;
+const ACCEPT_COMMENTS_MAX = 30;
+const ACCEPT_COMMENT_BODY_MAX = 2000;
 const READ_TOOL_LOG = 'accept_read_request_comments';
 const ACTOR = 'accept';
 const CODE_RE = /^RT-(\d{1,9})$/i;

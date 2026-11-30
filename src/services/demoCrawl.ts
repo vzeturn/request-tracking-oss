@@ -14,19 +14,19 @@ export const isDemoViewport = (value: unknown): value is DemoViewport => value =
 
 /** mask_data: tables, grids, inputs and contact links are covered in the picture. redact_text: also every text outside the UI chrome. */
 export const PRIVACY_MODES = ['mask_data', 'redact_text'] as const;
-export type PrivacyMode = (typeof PRIVACY_MODES)[number];
+type PrivacyMode = (typeof PRIVACY_MODES)[number];
 /** Industry of the demo, the key of the industry checklist and leaders (designKnowledge area 'industry'). */
 export const DOMAINS = ['hotel_pms', 'fnb_spa_pos', 'online_checkin', 'other'] as const;
 export type Domain = (typeof DOMAINS)[number];
 
-export const KEY_RE = /^[A-Z][A-Z0-9_]{2,63}$/;
-export const ROUTE_NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const KEY_RE = /^[A-Z][A-Z0-9_]{2,63}$/;
+const ROUTE_NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 /** Route name of the row a runner records when the sign-in itself failed. */
 export const LOGIN_ROUTE = 'login';
 export const MAX_ROUTES = 16;
-export const MAX_STEPS = 12;
-export const MAX_LABELS = 80;
-export const MAX_SIGNATURES = 5;
+const MAX_STEPS = 12;
+const MAX_LABELS = 80;
+const MAX_SIGNATURES = 5;
 /** Covered in every picture: data cells, form values and contact links. A demo adds its own with `mask`. */
 export const DEFAULT_MASK = ['table tbody', '[role=grid] [role=row]', 'input', 'textarea', 'select', '[data-pii]', 'a[href^="tel:"]', 'a[href^="mailto:"]'];
 
@@ -39,7 +39,7 @@ export type LoginStep =
   | { wait_away: string }
   | { wait_for: string };
 
-export interface DemoRoute { name: string; path: string }
+interface DemoRoute { name: string; path: string }
 export interface DemoSpec {
   base_url: string;
   domain: Domain;

@@ -9,7 +9,7 @@ import { getSetting, setSetting } from './settings';
  * A pinned request is only offered to its account (any other account's session skips it) and is offered first.
  * The pin changes who is offered the request, nothing else: lanes, claims, risk and iMac-only rules still apply.
  */
-export const SETTING_ACCOUNT_PINS = 'cloud_account_pins';
+const SETTING_ACCOUNT_PINS = 'cloud_account_pins';
 const MAX_PINS = 50;
 
 export type Pins = Record<string, AccountName>;
@@ -68,7 +68,7 @@ export async function pinRequest(ctx: Ctx, input: { id?: unknown; account?: unkn
 }
 
 /** After a request is delivered or closed its pin is no longer needed. */
-export async function clearPin(env: Env, id: number, now = Date.now()): Promise<void> {
+async function clearPin(env: Env, id: number, now = Date.now()): Promise<void> {
   const pins = await loadPins(env);
   if (!pins[String(id)]) return;
   delete pins[String(id)];

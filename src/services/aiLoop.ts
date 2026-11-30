@@ -13,7 +13,7 @@ import { markUnblocker } from './unblocker';
 /** Accepts or sends back deliveries. An 'owner' kind because only the owner side may accept or reopen. */
 export const ACCEPTOR: Actor = { kind: 'owner', id: 'ai:acceptor', name: 'Trợ lý AI (nghiệm thu)', source: 'web' };
 /** Files upgrade proposals; they always wait for the owner's approval. */
-export const IMPROVER: Actor = { kind: 'agent', id: 'system:improver', name: 'Trợ lý AI (tự nâng cấp)', source: 'mcp' };
+const IMPROVER: Actor = { kind: 'agent', id: 'system:improver', name: 'Trợ lý AI (tự nâng cấp)', source: 'mcp' };
 
 export const systemCtx = (env: Env, actor: Actor, pending?: Promise<unknown>[]): Ctx => ({
   env, actor, defer: (work) => { pending?.push(work); },
@@ -52,7 +52,7 @@ export function titleSimilarity(a: string, b: string): number {
 const SIMILAR = 0.6;
 
 /** A request for access is worked before routine work: high at least, urgent when what it unblocks is urgent. */
-export const grantPriority = (asked: Priority): Priority => (asked === 'urgent' ? 'urgent' : 'high');
+const grantPriority = (asked: Priority): Priority => (asked === 'urgent' ? 'urgent' : 'high');
 
 export interface Proposal {
   project_id: string;
@@ -97,12 +97,12 @@ export interface Proposal {
 }
 
 /** Closing line of a permission request the iMac handles (RT-0427). */
-export const GRANT_FOOTER = '_Yêu cầu cấp quyền do trợ lý AI lập khi thiếu quyền: đã duyệt; iMac hoặc phiên cloud (cùng toàn quyền, RT-0451) cấp và triển khai, làm trọn theo best practice. Yêu cầu bị chặn tự chạy lại khi yêu cầu này xong._';
+const GRANT_FOOTER = '_Yêu cầu cấp quyền do trợ lý AI lập khi thiếu quyền: đã duyệt; iMac hoặc phiên cloud (cùng toàn quyền, RT-0451) cấp và triển khai, làm trọn theo best practice. Yêu cầu bị chặn tự chạy lại khi yêu cầu này xong._';
 /** Closing line of a roadmap item the hub defined and approved itself (RT-0556). */
 export const ROADMAP_FOOTER = '_Việc lộ trình do hub tự đề ra trong vòng tự nâng cấp hằng tuần (RT-0556): đã duyệt trong trần ngân sách AI; làm trọn theo best practice, cập nhật tiến độ trên trang Lộ trình._';
 /** Closing line of a roadmap item that needs the owner (new spending, legal, irreversible customer-data work). */
 export const ROADMAP_OWNER_FOOTER = '_Việc lộ trình do hub tự đề ra (RT-0556) nhưng cần chi tiền mới, pháp lý hoặc thao tác không đảo ngược trên dữ liệu khách: chờ chủ dự án duyệt._';
-export const IMAC_FOOTER = '_Yêu cầu cấp quyền do trợ lý AI lập khi thiếu quyền: bắt buộc iMac xử lý; iMac toàn quyền duyệt, cấp và triển khai, làm trọn theo best practice. Yêu cầu bị chặn tự chạy lại khi yêu cầu này xong._';
+const IMAC_FOOTER = '_Yêu cầu cấp quyền do trợ lý AI lập khi thiếu quyền: bắt buộc iMac xử lý; iMac toàn quyền duyệt, cấp và triển khai, làm trọn theo best practice. Yêu cầu bị chặn tự chạy lại khi yêu cầu này xong._';
 
 export interface Filed { id: number | null; duplicateOf: number | null; reason: '' | 'duplicate' | 'unknown_project' | 'invalid' }
 

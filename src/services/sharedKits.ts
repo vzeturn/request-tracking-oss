@@ -11,7 +11,7 @@ import type { Env } from '../env';
 export const SHARED_ALL = '_shared';
 const ORG_PREFIX = '_org-';
 
-export const orgKitId = (org: string): string => `${ORG_PREFIX}${org}`;
+const orgKitId = (org: string): string => `${ORG_PREFIX}${org}`;
 export const isSharedKit = (id: string): boolean => id === SHARED_ALL || id.startsWith(ORG_PREFIX);
 
 /** True when `id` names a shared scope that may hold a kit: _shared, or _org-<an existing organisation>. */

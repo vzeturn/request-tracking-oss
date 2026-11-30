@@ -9,7 +9,7 @@ import { requireOrg } from './orgs';
  * Each key has fixed-window limits (calls per hour, calls per day, creations per day) counted with one UPSERT each.
  */
 
-export const KEY_PATTERN = /^pak_([a-z0-9]{8})_([0-9a-f]{64})$/;
+const KEY_PATTERN = /^pak_([a-z0-9]{8})_([0-9a-f]{64})$/;
 const KEY_ID = /^[a-z0-9]{8}$/;
 export const DEFAULT_LIMITS = { per_hour: 120, per_day: 1000, creates_per_day: 30 } as const;
 export const MAX_LIMITS = { per_hour: 3600, per_day: 50_000, creates_per_day: 1000 } as const;

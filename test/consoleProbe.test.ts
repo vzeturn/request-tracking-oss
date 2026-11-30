@@ -25,7 +25,7 @@ const APPS = [
 ];
 const accessEnv = () => testEnv({ CF_ACCOUNT_ID: 'acc', ACCESS_READ_TOKEN: 'read', ACCESS_CONSOLE_DOMAIN: 'vendor.example' } as Partial<Env>);
 const run = (env: Env, name: string, args: Record<string, unknown>, ports: ConsolePorts) =>
-  callInspectTool(env, name, args, undefined, undefined, undefined, undefined, ports);
+  callInspectTool(env, name, args, undefined, undefined, ports);
 
 describe('console tools (RT-0297)', () => {
   it('lists the console hosts from Access, host only, without wildcards, and logs the read', async () => {

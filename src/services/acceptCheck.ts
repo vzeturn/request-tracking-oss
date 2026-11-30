@@ -30,7 +30,6 @@ const OWNER_ACCEPTS = `Chọn: ${SENDBACK_OPTIONS[0]}`;
 /** The acceptance check sees every picture of a delivery (RT-0439): the MCP connector drops images from tool results. */
 const ACCEPT_MAX_IMAGES = 12;
 
-export { PASS_EVENT, SENDBACK_EVENT } from './acceptApply';
 
 /**
  * AI acceptance check (ADR 0029): each new delivery is read against its acceptance criteria, with the project's

@@ -25,7 +25,7 @@ describe('fault tools of the inspection console (RT-0399)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const fault: FaultCapture = async () => ({ png: PNG, seen: { texts: ['Máy dự án đang ngủ, đang thử lại'], facts: { retry_hint_seen: true }, calls: [{ method: 'GET', path: '/api/projects/pad-order/tenants', status: 200, served: 'simulated' }], rolled_back: false } });
-    const result = await callInspectTool(env, 'fault_screenshot', { id: `RT-${own.id}`, role: 'partner', scenario: 'asleep_retry' }, undefined, undefined, undefined, undefined, undefined, undefined, { fault });
+    const result = await callInspectTool(env, 'fault_screenshot', { id: `RT-${own.id}`, role: 'partner', scenario: 'asleep_retry' }, undefined, undefined, undefined, undefined, { fault });
     expect(blocks(result)[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
     expect(body(result)).toMatchObject({ scenario: 'asleep_retry', project: 'pad-order', simulated_in_test_browser_only: true, seen: { facts: { retry_hint_seen: true } } });
     expect(reads(env, 'fault_screenshot')).toEqual([{ request_id: own.id, tool: 'fault_screenshot', attachment_id: 'asleep_retry:partner' }]);
@@ -35,7 +35,7 @@ describe('fault tools of the inspection console (RT-0399)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const view: ViewCapture = async () => ({ png: PNG, seen: { search_value: 'RT-0', group_checked: false, row_count: 3, url: '/?q=RT-0', saved_listed: true, restored: true, cleanup: 'deleted' } });
-    const result = await callInspectTool(env, 'saved_view_check', { id: String(own.id), role: 'owner' }, undefined, undefined, undefined, undefined, undefined, undefined, { view });
+    const result = await callInspectTool(env, 'saved_view_check', { id: String(own.id), role: 'owner' }, undefined, undefined, undefined, undefined, { view });
     expect(body(result)).toMatchObject({ cleanup: 'deleted', seen: { restored: true, row_count: 3 } });
     expect(reads(env, 'saved_view_check')).toEqual([{ request_id: own.id, tool: 'saved_view_check', attachment_id: 'owner' }]);
   });
@@ -45,7 +45,7 @@ describe('fault tools of the inspection console (RT-0399)', () => {
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const id = String(own.id);
     const run = async (name: string, args: Record<string, unknown>, ports?: { view?: ViewCapture; fault?: FaultCapture }) =>
-      body(await callInspectTool(env, name, args, undefined, undefined, undefined, undefined, undefined, undefined, ports));
+      body(await callInspectTool(env, name, args, undefined, undefined, undefined, undefined, ports));
     expect(await run('fault_screenshot', { id, role: 'owner', scenario: 'melt' })).toMatchObject({ code: 'INVALID' });
     expect(await run('fault_screenshot', { id, role: 'owner', scenario: 'asleep_retry', project: 'Bad Id!' })).toMatchObject({ code: 'INVALID' });
     expect(await run('fault_screenshot', { role: 'owner', scenario: 'asleep_retry' })).toMatchObject({ code: 'INVALID' });

@@ -109,7 +109,7 @@ interface DecisionRow { request_id: number; mode: string; risky: number; suggest
 interface LedgerRow {
   task_class: string; outcome: string; rework: number; failed_rounds: number; accept_state: string; cost_usd: number; tokens: number; reopens: number;
 }
-export interface ClassStat {
+interface ClassStat {
   task_class: string; handovers: number; delivered: number; first_accepted: number; success_pct: number | null; cost_usd: number;
   cost_per_completed_usd: number | null; tokens: number; reopens: number; accept_checked: number; accept_pass_pct: number | null;
 }
@@ -118,7 +118,7 @@ const pct = (n: number, d: number): number | null => (d > 0 ? Math.round((n / d)
 const usd = (n: number): number => Math.round(n * 10_000) / 10_000;
 
 /** Pure: cost per completed task by the router's task class (completed = first-time accepted, the bar). */
-export function byClass(rows: readonly LedgerRow[]): ClassStat[] {
+function byClass(rows: readonly LedgerRow[]): ClassStat[] {
   const classes = [...new Set(rows.map((r) => r.task_class || '(none)'))].sort();
   return classes.map((task_class) => {
     const mine = rows.filter((r) => (r.task_class || '(none)') === task_class);

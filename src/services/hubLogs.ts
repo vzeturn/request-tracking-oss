@@ -15,8 +15,8 @@ const versionOf = (env: Env): VersionMeta | undefined => (env as unknown as { CF
 
 const DEPLOY_KEY = 'deploy_log';
 const SWEEP_KEY = 'signal_sweep_log';
-export const MAX_DEPLOYS = 20;
-export const MAX_SWEEPS = 24;
+const MAX_DEPLOYS = 20;
+const MAX_SWEEPS = 24;
 
 export interface DeployEntry { version_id: string; tag: string; uploaded_at: string; first_seen_at: string }
 export interface SweepEntry {

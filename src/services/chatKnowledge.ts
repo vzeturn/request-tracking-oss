@@ -127,7 +127,7 @@ export async function buildKnowledge(ctx: Ctx, projects: ProjectRef[], question:
 }
 
 /** A source the page can link: a project's request list or a request the person can open. */
-export interface ChatSourceView { id: string; kind: 'project' | 'request'; label: string; project_id?: string; request_id?: number }
+interface ChatSourceView { id: string; kind: 'project' | 'request'; label: string; project_id?: string; request_id?: number }
 export interface ChatAnswerView { confidence: 'high' | 'low'; sources: ChatSourceView[] }
 
 /**

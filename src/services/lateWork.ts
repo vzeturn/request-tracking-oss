@@ -30,8 +30,8 @@ const SCAN_LIMIT = 50;
 const DETAIL_CHARS = 380;
 
 export interface LateWorkLimits { dueMinutes: number; incidentMinutes: number; machineIdleMinutes: number }
-export type LateKind = 'incident' | 'due' | 'machine';
-export interface LateItem { id: number; kind: LateKind; minutes: number; holder: string; released: boolean; mark: string }
+type LateKind = 'incident' | 'due' | 'machine';
+interface LateItem { id: number; kind: LateKind; minutes: number; holder: string; released: boolean; mark: string }
 export interface LateWorkResult { items: LateItem[]; fresh: number[]; released: number[] }
 
 /** The thresholds in force: the stored ones until late_alert_until (none = no end), the defaults after it. */
@@ -129,7 +129,7 @@ function itemText(item: LateItem): string {
 }
 
 /** The alert detail: the new findings first, by kind, cut to fit the toast, with the count of the rest. */
-export function lateWorkDetail(items: LateItem[], fresh: Set<number>): string {
+function lateWorkDetail(items: LateItem[], fresh: Set<number>): string {
   const ordered = [...items.filter((i) => fresh.has(i.id)), ...items.filter((i) => !fresh.has(i.id))];
   const parts: string[] = [];
   let shown = 0;

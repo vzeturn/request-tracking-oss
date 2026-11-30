@@ -8,16 +8,16 @@ import { resolveTarget, type PlaywrightSpec, type PlaywrightStep } from './accep
  * and nothing signs in (a sign-in wall answers not_run). Steps and text are capped; values never leave the run.
  */
 
-export const MAX_UI_STEPS = 20;
+const MAX_UI_STEPS = 20;
 const MAX_FIELD = 200;
 const STEP_MS = 10_000;
 const ACTIONS = new Set<PlaywrightStep['action']>(['goto', 'click', 'fill', 'expect_text', 'expect_visible']);
 const SENSITIVE = /pass|mat ?khau|mật ?khẩu|otp|totp|\bpin\b|cvv|card|thẻ|token|secret|cccd|cmnd|api[-_ ]?key/i;
 const SIGN_IN = /\/(?:login|signin|sign-in|dang-nhap|auth)(?:\/|$|\?)/i;
 
-export type UiStatus = 'pass' | 'fail' | 'error' | 'not_run';
+type UiStatus = 'pass' | 'fail' | 'error' | 'not_run';
 export interface UiOutcome { status: UiStatus; detail: string }
-export interface UiTarget { selector?: string; text?: string }
+interface UiTarget { selector?: string; text?: string }
 /** The slice of a browser page a check needs, so the run can be faked in tests. */
 export interface UiPage {
   goto(url: string): Promise<number | null>;

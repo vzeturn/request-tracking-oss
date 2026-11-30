@@ -7,7 +7,7 @@
 import { LIMITS, SWEEP, isShipJob, jobEnv, redact } from './lib.mjs';
 
 /** A ship runs longer than a test run: the repo gates canary and soak. */
-export const SHIP_LIMITS = Object.freeze({ timeoutS: 3600, defaultS: 1800, secrets: 8, secretBytes: 8 * 1024, resultTtlMs: 60 * 60_000 });
+const SHIP_LIMITS = Object.freeze({ timeoutS: 3600, defaultS: 1800, secrets: 8, secretBytes: 8 * 1024, resultTtlMs: 60 * 60_000 });
 
 const SECRET_NAME = /^[A-Z][A-Z0-9_]{1,60}$/;
 /** Names a secret may not take: they would change how the command runs rather than what it deploys. */

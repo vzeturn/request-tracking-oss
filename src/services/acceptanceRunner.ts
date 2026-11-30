@@ -16,14 +16,14 @@ import { browserUiRunner, demoOrigin, retarget, validateUiSpec, type UiRunner } 
  * target "demo", on its registered demo; at most MAX_UI_RUNS per run, never at deliver.
  */
 
-export const PROBE_TIMEOUT_MS = 8000;
+const PROBE_TIMEOUT_MS = 8000;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_HOPS = 3;
 const MIN_SKIP_REASON = 10;
 const MAX_DETAIL = 400;
 
-export type RunStatus = 'pass' | 'fail' | 'error' | 'stored_not_run';
-export const MAX_UI_RUNS = 3;
+type RunStatus = 'pass' | 'fail' | 'error' | 'stored_not_run';
+const MAX_UI_RUNS = 3;
 /** The acceptance sweep reruns a browser check at most this often; an explicit run_acceptance_checks call always runs. */
 export const UI_SWEEP_RERUN_MS = 6 * 60 * 60 * 1000;
 /** uiMinAgeMs: a playwright check whose browser result (pass/fail/error) is younger keeps it instead of opening the browser. */
@@ -34,7 +34,7 @@ interface CheckRow {
   id: number; request_id: number; project_id: string; criterion_index: number; criterion: string; kind: CheckKind; spec: string;
   script: string; host: string; state: string; regression: number; mutation_score: number | null; last_status: string; last_run_at: string | null;
 }
-export interface RunResult {
+interface RunResult {
   check_id: number; kind: CheckKind; criterion_index: number; summary: string; status: RunStatus; http_status: number | null;
   detail: string; mutants_total: number; mutants_caught: number; survivors: string[];
 }
@@ -91,7 +91,7 @@ async function readCapped(res: Response): Promise<string> {
  * One GET/HEAD with a timeout. Redirects are followed by hand and only to another page of the same host (never off the
  * project's host); a probe that expects a 3xx is not redirected. Throws on network failure or timeout.
  */
-export async function probe(spec: HttpProbeSpec, hosts: string[], deps: RunDeps = {}): Promise<HttpResponse> {
+async function probe(spec: HttpProbeSpec, hosts: string[], deps: RunDeps = {}): Promise<HttpResponse> {
   const doFetch = deps.fetchImpl ?? fetch;
   const wantsRedirect = spec.expect_status !== null && spec.expect_status >= 300 && spec.expect_status < 400 && !spec.negate_status;
   let url = spec.url;

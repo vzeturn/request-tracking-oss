@@ -15,8 +15,8 @@ import { answerLinkFor } from './ownerAnswerLink';
  * - owner: the owner must decide or answer. Toast + phone push.
  * - high: high risk or urgent. Toast + phone push + sound, kept on screen until dismissed.
  */
-export type AlertTier = 'silent' | 'info' | 'owner' | 'high';
-export type AlertPhase = 'handling' | 'action' | 'done';
+type AlertTier = 'silent' | 'info' | 'owner' | 'high';
+type AlertPhase = 'handling' | 'action' | 'done';
 
 export interface Playbook {
   tier: AlertTier;
@@ -29,7 +29,7 @@ export interface Playbook {
 
 const RUNBOOK = 'docs/OWNER_ALERTS.md';
 
-export const PLAYBOOKS = {
+const PLAYBOOKS = {
   // A partner or the team needs the owner's answer on a request.
   owner_action: { tier: 'owner', phase: 'action', runbook: `${RUNBOOK}#owner_action`, says: 'Mở yêu cầu và trả lời. AI tiếp tục ngay khi anh trả lời.' },
   // Same, on urgent work: costs time for a customer while it waits.

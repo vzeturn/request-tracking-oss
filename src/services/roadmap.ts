@@ -15,17 +15,17 @@ export const MIN_OPEN_LAST_STAGE = 3;
 export const MAX_AUTO_ROADMAP = 3;
 
 export type ItemStatus = 'done' | 'doing' | 'wait' | 'todo' | 'proposed' | 'new';
-export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
+const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   done: 'xong', doing: 'đang làm', wait: 'đang chờ', todo: 'chưa bắt đầu', proposed: 'chờ duyệt', new: 'chưa có yêu cầu',
 };
 const DONE = new Set(['accepted', 'delivered', 'cancelled', 'rejected', 'merged']);
 
 export interface LinkedRequest { id: number; title: string; status: string; waiting_on: string }
-export interface RoadmapItem {
+interface RoadmapItem {
   id: number; seq: number; text: string; tags: string[]; origin: string; evidence: string;
   requests: LinkedRequest[]; status: ItemStatus; waiting_on: string;
 }
-export interface RoadmapStage {
+interface RoadmapStage {
   id: number; seq: number; name: string; horizon: string; theme: string; gate: string; origin: string;
   items: RoadmapItem[]; done: number; total: number;
 }

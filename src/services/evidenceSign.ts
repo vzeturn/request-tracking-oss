@@ -7,7 +7,7 @@ import type { Env } from '../env';
  * /evidence/:id, which verifies in the browser.
  */
 
-export const IN_TOTO_PAYLOAD_TYPE = 'application/vnd.in-toto+json';
+const IN_TOTO_PAYLOAD_TYPE = 'application/vnd.in-toto+json';
 export const STATEMENT_TYPE = 'https://in-toto.io/Statement/v1';
 
 export interface DsseEnvelope {
@@ -36,7 +36,7 @@ export function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-export function fromBase64(value: string): Uint8Array {
+function fromBase64(value: string): Uint8Array {
   const normal = value.replace(/-/g, '+').replace(/_/g, '/');
   const binary = atob(normal + '='.repeat((4 - (normal.length % 4)) % 4));
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
@@ -58,7 +58,7 @@ export function pae(payloadType: string, payload: Uint8Array): Uint8Array {
 }
 
 /** The key id: the first 16 hex characters of sha256 over the public key bytes, prefixed so it reads as ours. */
-export async function keyIdOf(x: string): Promise<string> {
+async function keyIdOf(x: string): Promise<string> {
   return `rt-evidence-${(await sha256Hex(fromBase64(x))).slice(0, 16)}`;
 }
 

@@ -21,7 +21,7 @@ const SOURCE: Record<string, string> = { discord: 'qua Discord', mcp: 'qua AI' }
 const initials = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join('');
 
 /** "5 phút trước", with the exact time on hover and for screen readers. */
-export const When = ({ at, inert = false }: { at: string; inert?: boolean }) => (
+const When = ({ at, inert = false }: { at: string; inert?: boolean }) => (
   <time dateTime={at} data-tip={dayTime(at)} title={inert ? dayTime(at) : undefined} tabIndex={inert ? undefined : 0}>{ago(at)}</time>
 );
 
@@ -51,7 +51,7 @@ function Clamp({ long, children }: { long: boolean; children: ReactNode }) {
 }
 
 /** What a person wrote: avatar, tags, the text and its pictures inline. */
-export function Bubble({ comment, files, bare = false }: { comment: CommentDto; files: Files; bare?: boolean }) {
+function Bubble({ comment, files, bare = false }: { comment: CommentDto; files: Files; bare?: boolean }) {
   const tag = KIND_TAG[comment.kind];
   const own = files(comment.id);
   // files() builds a fresh array each render; key the resolver on the attachments themselves so markdown is parsed once.

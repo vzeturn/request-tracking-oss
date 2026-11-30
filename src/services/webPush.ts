@@ -48,9 +48,9 @@ async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: 
 }
 
 // ---------- RFC 8291 encryption ----------
-export const RECORD_SIZE = 4096;
+const RECORD_SIZE = 4096;
 /** Room left for the payload in the one record we send: 4096 - 16 (tag) - 1 (delimiter), kept well under. */
-export const MAX_PAYLOAD_BYTES = 3000;
+const MAX_PAYLOAD_BYTES = 3000;
 
 export interface EncryptOptions {
   /** Fixed salt and application-server key pair, for the RFC 8291 Appendix A test vector only. */
@@ -95,7 +95,7 @@ export async function encryptPayload(payload: Uint8Array, p256dh: string, auth: 
 // ---------- RFC 8292 VAPID ----------
 export interface VapidKeys { publicKey: string; privateKey: CryptoKey; subject: string }
 
-export class VapidConfigError extends Error {}
+class VapidConfigError extends Error {}
 
 /**
  * The VAPID keys from env, or null when Web Push is not configured. The private key (JWK or bare d, imported with x/y
@@ -151,7 +151,7 @@ export async function vapidJwt(audience: string, subject: string, privateKey: Cr
 }
 
 // ---------- subscriptions ----------
-export interface PushSubscriptionRow { id: number; user_email: string; endpoint: string; p256dh: string; auth: string; created_at: string; last_ok_at: string }
+interface PushSubscriptionRow { id: number; user_email: string; endpoint: string; p256dh: string; auth: string; created_at: string; last_ok_at: string }
 
 const ENDPOINT_MAX = 1024;
 const PER_USER_MAX = 20;
@@ -225,7 +225,7 @@ const globalFetch: FetchLike = (input, init) => fetch(input, init);
 type Outcome = 'sent' | 'gone' | 'failed';
 
 /** Sends one message to one subscription. 404/410 mean the browser dropped it: the row is deleted. */
-export async function sendPush(
+async function sendPush(
   env: Env, keys: VapidKeys, sub: PushSubscriptionRow, message: PushMessage, fetcher: FetchLike = globalFetch, urgency: 'normal' | 'high' = 'normal',
 ): Promise<Outcome> {
   const body = await encryptPayload(utf8(JSON.stringify(message)), sub.p256dh, sub.auth);
@@ -256,7 +256,7 @@ export async function sendPush(
   return 'sent';
 }
 
-export const TEST_MESSAGE: PushMessage = {
+const TEST_MESSAGE: PushMessage = {
   title: 'Thông báo thử từ Request Tracking',
   body: 'Thông báo đẩy đã hoạt động trên thiết bị này.',
   url: '/privacy',

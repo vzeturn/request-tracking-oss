@@ -27,7 +27,7 @@ const MAX_PATHS = 60;
  * A scheduled resume further out than this is a parked request (observation after merge, a day-long wait), not one a
  * session is about to work: the dispatcher's own "working on cloud" marker resumes within about two hours.
  */
-export const PARK_AFTER_MS = 3 * 3600_000;
+const PARK_AFTER_MS = 3 * 3600_000;
 
 /**
  * True when a request has stepped aside for long (RT-0503): it waits on a person or on the hub, or is scheduled to resume

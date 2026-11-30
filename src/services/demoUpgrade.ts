@@ -22,10 +22,10 @@ import { vietnamWeek } from './uiReview';
 
 export const TITLE_PREFIX = 'Nâng cấp demo';
 /** Pictures attached per request: enough for desktop + mobile of the worst two pages. */
-export const MAX_SHOTS = 4;
+const MAX_SHOTS = 4;
 const FILER = 'hub:demo-growth';
 
-export const DIMENSION_LABEL: Record<Dimension, string> = {
+const DIMENSION_LABEL: Record<Dimension, string> = {
   design_system: 'Hệ thống thiết kế', ux_flows: 'Luồng UX', function: 'Chức năng so với chuẩn ngành', a11y: 'Trợ năng', perf: 'Hiệu năng',
 };
 const FIX: Record<Dimension, string> = {
@@ -36,7 +36,7 @@ const FIX: Record<Dimension, string> = {
   function: 'Bổ sung chức năng còn thiếu so với chuẩn ngành, ưu tiên chức năng mà các sản phẩm dẫn đầu dưới đây đều có.',
 };
 
-export type Skip = 'score_ok' | 'no_weak_dimension' | 'week_cap' | 'open_upgrade' | 'max_open' | 'no_reference' | 'no_screenshot' | 'duplicate' | 'unknown_project' | 'unmeasured';
+type Skip = 'score_ok' | 'no_weak_dimension' | 'week_cap' | 'open_upgrade' | 'max_open' | 'no_reference' | 'no_screenshot' | 'duplicate' | 'unknown_project' | 'unmeasured';
 export interface FilingRun {
   week: string;
   paused?: string;
@@ -52,7 +52,7 @@ export function pickDimension(card: Pick<DemoScorecard, 'dimensions'>, weakShare
 }
 
 /** Pictures to attach: pages the notes name first, then one per viewport of the rest, at most `max`. Pure. */
-export function pickShots(pages: CrawlPage[], notes: string[], max = MAX_SHOTS): CrawlPage[] {
+function pickShots(pages: CrawlPage[], notes: string[], max = MAX_SHOTS): CrawlPage[] {
   const pictured = pages.filter((p) => p.r2_key !== null && (p.route !== 'login' || p.status !== 'ok'));
   const named = (p: CrawlPage) => notes.some((n) => n.includes(`${p.route} (${p.viewport})`));
   const picked = pictured.filter(named);
@@ -66,7 +66,7 @@ export function pickShots(pages: CrawlPage[], notes: string[], max = MAX_SHOTS):
 }
 
 /** Industry leaders to cite: those covering the missing features for function, the domain leaders otherwise. */
-export function referencesFor(card: Pick<DemoScorecard, 'domain' | 'features'>, dimension: Dimension): BenchmarkRef[] {
+function referencesFor(card: Pick<DemoScorecard, 'domain' | 'features'>, dimension: Dimension): BenchmarkRef[] {
   const refs = dimension === 'function' ? benchmarksFor(card.domain, card.features.missing, 3) : [];
   return refs.length > 0 ? refs : benchmarksFor(card.domain, [], 3);
 }

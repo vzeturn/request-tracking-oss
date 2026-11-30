@@ -6,7 +6,7 @@ import { act } from '../src/services/workflow';
 import { FEATURE, OWNER, PARTNER, ctxOf, testEnv } from './d1';
 
 const raw = (env: Env) => (env.DB as unknown as { raw: { exec: (sql: string) => void } }).raw;
-const TOOLS = ['request_timeline', 'ai_runs', 'recent_triage', 'delivery_files', 'read_file', 'test_results', 'delivery_checks', 'role_screenshot', 'voice_screenshot', 'page_screenshot', 'list_requests', 'list_projects', 'push_status', 'live_latency', 'documents_screenshot', 'project_tenants', 'console_hosts', 'console_screenshot', 'console_probe', 'access_config', 'chat_screenshot', 'test_cases', 'chat_limits', 'chat_source', 'saved_view_check', 'fault_screenshot', 'repo_file', 'repo_changes', 'repo_tree', 'repo_search', 'alert_list', 'deploy_log', 'signal_sweep_log', 'get_project_map', 'tool_policy', 'partner_agent_audit', 'partner_gateway_probe'];
+const TOOLS = ['request_timeline', 'ai_runs', 'recent_triage', 'delivery_files', 'read_file', 'test_results', 'delivery_checks', 'role_screenshot', 'page_screenshot', 'list_requests', 'list_projects', 'push_status', 'live_latency', 'project_tenants', 'console_hosts', 'console_screenshot', 'console_probe', 'access_config', 'chat_screenshot', 'test_cases', 'chat_limits', 'chat_source', 'saved_view_check', 'fault_screenshot', 'repo_file', 'repo_changes', 'repo_tree', 'repo_search', 'alert_list', 'deploy_log', 'signal_sweep_log', 'get_project_map', 'tool_policy', 'partner_agent_audit', 'partner_gateway_probe'];
 const body = (result: unknown) => JSON.parse((result as { content: { text: string }[] }).content[0].text);
 
 describe('read-only inspection console (RT-0180)', () => {

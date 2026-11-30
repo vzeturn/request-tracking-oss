@@ -43,13 +43,13 @@ import { type AccountDecision, recordDecision } from './wakeDecisionLog';
  * deletes it so the retry runs again, and a reservation left by an evicted instance expires after RUNNING_LEASE_MS.
  */
 
-export const COORDINATOR_NAME = 'dispatch';
+const COORDINATOR_NAME = 'dispatch';
 /** After a single event wake the cron's next full fire waits at least this long (the woken session takes its pass). */
 export const SINGLE_WAKE_HOLD_MS = 120_000;
 /** A reservation older than this (the instance died mid-step) no longer blocks the event. */
 export const RUNNING_LEASE_MS = 120_000;
 /** Event keys are kept this long, then pruned. */
-export const KEY_TTL_MS = 7 * 86_400_000;
+const KEY_TTL_MS = 7 * 86_400_000;
 const PRUNE_EVERY_MS = 3600_000;
 /** How long one /mcp/dispatch ask is held open for a wake; lead.sh gives curl 60 s. */
 export const HOLD_MS = 40_000;
@@ -78,18 +78,18 @@ export interface Woken { id: number; project: string; org: string; at: number }
 export interface LastFire { woken: Woken[]; fullAt: number }
 
 /** Wakes still inside the cron's gap; anything that is not a well-formed entry is dropped. */
-export function recentWakes(log: LastFire | undefined, now: number): Woken[] {
+function recentWakes(log: LastFire | undefined, now: number): Woken[] {
   const entries = Array.isArray(log?.woken) ? log.woken : [];
   return entries.filter((w): w is Woken => !!w && typeof w === 'object' && typeof w.project === 'string' && typeof w.at === 'number' && now - w.at < FIRE_GAP_MS);
 }
 
 /** Sessions woken but not yet holding a pass, estimated as one per project a recent wake was for (of `orgs` when set). */
-export function startingSessions(recent: Woken[], lane: LaneFilter): number {
+function startingSessions(recent: Woken[], lane: LaneFilter): number {
   return new Set(recent.filter((w) => inLane(lane, w.org, w.project)).map((w) => w.project)).size;
 }
 
 /** The requests a round woke sessions for, with their project and organisation, as LAST_FIRE_KEY entries. */
-export async function wokenRequests(env: Env, ids: number[], now: number): Promise<Woken[]> {
+async function wokenRequests(env: Env, ids: number[], now: number): Promise<Woken[]> {
   if (ids.length === 0) return [];
   const { results } = await env.DB.prepare(
     'SELECT r.id, r.project_id, p.org FROM requests r JOIN projects p ON p.id = r.project_id WHERE r.id IN (SELECT value FROM json_each(?))',
@@ -97,10 +97,10 @@ export async function wokenRequests(env: Env, ids: number[], now: number): Promi
   return results.map((row) => ({ id: row.id, project: row.project_id, org: row.org, at: now }));
 }
 
-export const coordinatorStub = (namespace: DurableObjectNamespace): DurableObjectStub =>
+const coordinatorStub = (namespace: DurableObjectNamespace): DurableObjectStub =>
   namespace.get(namespace.idFromName(COORDINATOR_NAME));
 
-export const eventKey = (event: DispatchEvent): string => `${event.request_id}:${event.kind}:${event.at}`;
+const eventKey = (event: DispatchEvent): string => `${event.request_id}:${event.kind}:${event.at}`;
 const tagOf = (project: string): string => `p:${project}`;
 
 /** What an event still needs after the checks: a session for this request of this project. */
@@ -110,7 +110,7 @@ export interface NeedsSession { requestId: number; projectId: string; org: strin
  * The checks of the dispatch step for one event. The request must still be one the cloud may take now (the cron's own
  * candidate query); a project with a waiting session gets that session woken. Otherwise the event needs a session.
  */
-export async function dispatchStep(env: Env, requestId: number, now: number, wake: (project: string) => Promise<number>): Promise<StepOutcome | NeedsSession> {
+async function dispatchStep(env: Env, requestId: number, now: number, wake: (project: string) => Promise<number>): Promise<StepOutcome | NeedsSession> {
   const row = await env.DB.prepare('SELECT r.project_id, p.org FROM requests r JOIN projects p ON p.id = r.project_id WHERE r.id = ?')
     .bind(requestId).first<{ project_id: string; org: string }>();
   if (!row) return 'gone';
@@ -129,7 +129,7 @@ export async function dispatchStep(env: Env, requestId: number, now: number, wak
  * are held (firesFor 0, a silent account); nothing is woken when every account's sessions together are full. The
  * account's routine for the project's toolchain is woken, its general routine when it has none (RT-0667).
  */
-export const SINGLE_WAKE_GAP_MS = 15 * 60_000;
+const SINGLE_WAKE_GAP_MS = 15 * 60_000;
 
 async function tooSoonForSingle(env: Env, project: string, now: number): Promise<boolean> {
   const last = Number(await getSetting(env, `wake_last_${project}`) ?? 0);

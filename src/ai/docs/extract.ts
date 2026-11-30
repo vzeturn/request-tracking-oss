@@ -1,12 +1,12 @@
 import { listZip, readZipEntry, type ZipEntry } from './zip';
 
 /** Text pulled from one office file or web page, capped so one source cannot crowd out the others. */
-export const MAX_SOURCE_CHARS = 60_000;
+const MAX_SOURCE_CHARS = 60_000;
 const MAX_ROWS = 400;
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
-export function decodeXml(text: string): string {
+function decodeXml(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
     if (code.startsWith('#x')) return String.fromCodePoint(parseInt(code.slice(2), 16));
     if (code.startsWith('#')) return String.fromCodePoint(parseInt(code.slice(1), 10));

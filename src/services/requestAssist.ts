@@ -31,9 +31,9 @@ const FIELD_CHARS = 2_500;
 type AssistOff = Extract<RequestAssistResult, { ok: false }>;
 type AssistResult = RequestAssistResult;
 
-export interface AssistInput { kind: AssistKind; question: string | null }
+interface AssistInput { kind: AssistKind; question: string | null }
 
-export function parseAssistInput(body: Record<string, unknown>): AssistInput {
+function parseAssistInput(body: Record<string, unknown>): AssistInput {
   const kind = body.kind;
   if (typeof kind !== 'string' || !(ASSIST_KINDS as readonly string[]).includes(kind)) {
     throw invalid('Loại yêu cầu phải là summary, ask hoặc draft.', { kind: 'Loại không hợp lệ.' });

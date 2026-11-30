@@ -6,7 +6,7 @@
  * Object streams, encryption and scans give no text: the caller then falls back to the PDF block.
  */
 
-export const PDF_TEXT_MAX_CHARS = 60_000;
+const PDF_TEXT_MAX_CHARS = 60_000;
 const MAX_STREAM_BYTES = 4_000_000;
 const MAX_STREAMS = 400;
 

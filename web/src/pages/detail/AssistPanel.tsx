@@ -19,7 +19,7 @@ type Failure = { reason: string } | null;
  * Puts a draft into the request's own comment box (it is never posted from here): opens the timeline tab, writes the text
  * the way typing would (so the composer's state follows) and focuses it. False when the composer is not on the page.
  */
-export function prefillComposer(text: string): boolean {
+function prefillComposer(text: string): boolean {
   if (location.hash !== '#reply') location.hash = '#reply'; // opens the timeline tab; its handler focuses the box
   const box = document.querySelector<HTMLTextAreaElement>('.tl-card .composer textarea');
   if (!box) return false;

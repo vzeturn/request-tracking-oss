@@ -29,7 +29,7 @@ export const LANE_MAX_MISSES = 2;
  */
 export const LANE_CAPABILITY: Readonly<Record<Lane, number>> = Object.freeze({ hub_code: 2, hub_code_risky: 2, hub_plan: 2, session: 1 });
 /** One hub code job (or one slice of a hub plan) finishes at most this many hours of work. */
-export const LANE_MAX_HOURS = 2;
+const LANE_MAX_HOURS = 2;
 
 export interface LaneContract {
   classes: readonly TaskClass[];

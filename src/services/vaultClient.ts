@@ -26,7 +26,7 @@ export interface NewSecretId { secretId: string; accessor: string; ttlSeconds: n
 export interface SecretIdInfo { accessor: string; expiresMs: number | null; createdMs: number | null }
 
 /** Per-call deadline. A session's cloud_secrets waits at most two of these (four on the 403 re-login path) before D1. */
-export const VAULT_TIMEOUT_MS = 3_000;
+const VAULT_TIMEOUT_MS = 3_000;
 
 /** The answer's JSON; a garbled body is reported by path and status only (it may hold kit values). */
 async function jsonOf<T>(res: Response, what: string): Promise<T> {

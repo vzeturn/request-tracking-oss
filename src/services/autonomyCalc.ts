@@ -13,8 +13,8 @@ export function movesToAccepted(kind: string, detail: string): boolean {
   return tail === STATUS_LABELS.accepted;
 }
 
-export const WAIT_SIDES = ['owner', 'partner', 'hub', 'scheduled'] as const;
-export type WaitSideId = (typeof WAIT_SIDES)[number];
+const WAIT_SIDES = ['owner', 'partner', 'hub', 'scheduled'] as const;
+type WaitSideId = (typeof WAIT_SIDES)[number];
 
 /** What the calculation needs of one request: its history plus who did what. */
 export interface AutonomyItem {
@@ -28,7 +28,7 @@ export interface AutonomyItem {
   directDelivers: number[];
 }
 
-export interface WaitFigure { hours: number; count: number; mean_hours: number | null }
+interface WaitFigure { hours: number; count: number; mean_hours: number | null }
 export interface AutonomyMetrics {
   mttr: { n: number; mean_hours: number | null; median_hours: number | null };
   rework: { closed: number; reopened: number; sent_back: number; rate: number | null };

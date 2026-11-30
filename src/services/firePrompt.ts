@@ -14,7 +14,7 @@ import type { FireTarget } from './accountLanes';
  * Only hub-controlled identifiers go in (request code, project id, repo, toolchain): never a request's title or text,
  * which partners write and which would otherwise become instructions to the session.
  */
-export interface WakeFor { id: number; project_id: string; github: string; toolchain: string; needs?: string }
+interface WakeFor { id: number; project_id: string; github: string; toolchain: string; needs?: string }
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SAFE_REPO = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;

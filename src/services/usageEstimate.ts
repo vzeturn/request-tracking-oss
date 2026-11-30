@@ -25,7 +25,7 @@ export const DEFAULT_CAPS: Record<ClaudePlan, { five: number; week: number }> = 
 };
 
 export interface UsageSlot { start: number; usd: number }
-export type Confidence = 'low' | 'medium';
+type Confidence = 'low' | 'medium';
 
 export interface UsageEstimate {
   source: 'estimate';
@@ -72,7 +72,7 @@ export function estimateFrom(slots: UsageSlot[], caps: { five: number; week: num
 const FALLBACK_TOKENS_PER_USD = 1_500_000;
 
 /** Tokens per list-price USD, measured from the last 30 days of ai_session_usage (every token kind), else the setting/fallback. */
-export async function tokensPerUsd(env: Env, now: number): Promise<number> {
+async function tokensPerUsd(env: Env, now: number): Promise<number> {
   const since = new Date(now - 30 * 24 * HOUR).toISOString().slice(0, 10);
   const row = await env.DB.prepare(
     `SELECT SUM(input_tokens + cache_read + cache_write_5m + cache_write_1h + output_tokens) AS tokens, SUM(list_cost_usd) AS usd
@@ -108,7 +108,7 @@ async function capsFor(env: Env, plan: ClaudePlan): Promise<{ five: number; week
 }
 
 /** Slots of one account in the last week from ai_session_usage (day + 8-hour slot index 0/8/16 = start hour, UTC). */
-export async function usageSlots(env: Env, accountId: string, now: number): Promise<UsageSlot[]> {
+async function usageSlots(env: Env, accountId: string, now: number): Promise<UsageSlot[]> {
   const since = new Date(now - WEEK_MS - SLOT_MS).toISOString().slice(0, 10);
   const { results } = await env.DB.prepare(
     `SELECT day, slot, SUM(list_cost_usd) AS usd FROM ai_session_usage
@@ -118,7 +118,7 @@ export async function usageSlots(env: Env, accountId: string, now: number): Prom
     .filter((s) => Number.isFinite(s.start));
 }
 
-export async function estimateAccount(env: Env, accountId: string, plan: ClaudePlan, now: number): Promise<UsageEstimate | null> {
+async function estimateAccount(env: Env, accountId: string, plan: ClaudePlan, now: number): Promise<UsageEstimate | null> {
   return estimateFrom(await usageSlots(env, accountId, now), await capsFor(env, plan), now);
 }
 
@@ -149,7 +149,7 @@ export async function estimateWithBurn(
 }
 
 /** A real reading younger than this beats an estimate. */
-export const REAL_READING_FRESH_MS = 6 * HOUR;
+const REAL_READING_FRESH_MS = 6 * HOUR;
 
 /** The reading to use for an account: the real one while fresh, else the estimate shaped as a reading. */
 export function pickReading(real: LimitReading | null, estimate: UsageEstimate | null, now: number): { reading: LimitReading | null; source: 'real' | 'estimate' | 'none' } {

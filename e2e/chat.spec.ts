@@ -1,6 +1,6 @@
 import { expect, pageAs, submitAsPartner, test, vi } from './fixtures';
 
-// Chat intake (RT-0369): describe in words, answer the question, confirm the draft, and the request waits for the owner.
+// Chat intake (RT-0369): describe in words, answer the question, create the draft, and the request waits for the owner.
 // On this stack the assistant is the scripted one (ENVIRONMENT = 'e2e'), so the journey needs no API key.
 
 test('partner describes a request in the chat, confirms the draft and it is filed as submitted', async ({ browser }) => {
@@ -13,7 +13,7 @@ test('partner describes a request in the chat, confirms the draft and it is file
   await box.fill('Máy in ở quầy spa không ra bill');
   await page.getByRole('button', { name: vi('Gửi') }).click();
   await expect(page.getByText('Việc này cần xong trước ngày nào và ảnh hưởng những ai?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Xác nhận tạo yêu cầu' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tạo yêu cầu này' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/chat-1-question.png', animations: 'disabled' });
 
   await box.fill('Gấp, cả ba quầy thu ngân đều bị từ sáng nay');
@@ -25,7 +25,11 @@ test('partner describes a request in the chat, confirms the draft and it is file
   expect(overflow).toBeLessThanOrEqual(0);
   await page.screenshot({ path: 'test-results/chat-2-draft.png', animations: 'disabled', fullPage: true });
 
-  await card.getByRole('button', { name: 'Xác nhận tạo yêu cầu' }).click();
+  await card.getByRole('button', { name: 'Tạo yêu cầu này' }).click();
+  // RT-1690: the conversation stays open; the created request is announced and reviewed in the panel.
+  await expect(page.getByText(/Đã tạo RT-\d+/).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/chat$/);
+  await page.getByRole('link', { name: 'Mở yêu cầu' }).click();
   await expect(page).toHaveURL(/\/r\/\d+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Máy in ở quầy spa không ra bill' })).toBeVisible();
   await expect(page.getByRole('img', { name: /· Chờ duyệt:/ })).toBeVisible();
@@ -126,10 +130,39 @@ test('files pasted and picked in the chat are attached to the request it creates
   await expect(card.getByText('2 tệp, gắn vào yêu cầu ngay khi tạo')).toBeVisible();
   await page.screenshot({ path: 'test-results/chat-files-2-draft.png', animations: 'disabled', fullPage: true });
 
-  await card.getByRole('button', { name: 'Xác nhận tạo yêu cầu' }).click();
+  await card.getByRole('button', { name: 'Tạo yêu cầu này' }).click();
+  // RT-1690: the conversation stays open; the created request is announced and reviewed in the panel.
+  await expect(page.getByText(/Đã tạo RT-\d+/).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/chat$/);
+  await page.getByRole('link', { name: 'Mở yêu cầu' }).click();
   await expect(page).toHaveURL(/\/r\/\d+$/);
   const id = Number(new URL(page.url()).pathname.split('/').pop());
   const detail = await (await page.request.get(`/api/requests/${id}`)).json() as { attachments: { filename: string }[] };
   expect(detail.attachments.map((a) => a.filename).sort()).toEqual([expect.stringMatching(/^anh-chup-.*\.png$/), 'bien-ban.pdf']);
+  await page.context().close();
+});
+
+// RT-1690: one conversation proposes several requests; each is reviewed in the panel and all are created at once.
+test('a conversation proposes several requests, they are reviewed one by one and created together', async ({ browser }) => {
+  const page = await pageAs(browser, 'partner');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/chat');
+  await page.getByRole('textbox', { name: 'Điều bạn cần' }).fill('Mình cần nhiều yêu cầu: in phiếu bếp riêng từng món và báo cáo doanh thu theo ca');
+  await page.getByRole('button', { name: vi('Gửi') }).click();
+  const panel = page.getByRole('complementary', { name: /Yêu cầu trong cuộc trò chuyện/ });
+  await expect(panel.getByRole('button', { name: /In phiếu bếp riêng cho từng món/ })).toBeVisible();
+  await panel.getByRole('button', { name: /Thêm báo cáo doanh thu theo ca/ }).click();
+  await expect(page.getByRole('region', { name: /Bản nháp yêu cầu/ }).getByText('Thêm báo cáo doanh thu theo ca', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/chat-multi-1-drafts.png', animations: 'disabled' });
+  await page.getByRole('button', { name: /Tạo tất cả \(2\)/ }).click();
+  await expect(panel.getByText(/Đã tạo RT-\d+/)).toHaveCount(2);
+  await expect(page).toHaveURL(/\/chat$/);
+  await panel.getByRole('button', { name: /In phiếu bếp riêng cho từng món/ }).click();
+  await expect(page.getByRole('link', { name: /Mở yêu cầu/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/chat-multi-2-created.png', animations: 'disabled' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'test-results/chat-multi-3-phone.png', animations: 'disabled' });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
   await page.context().close();
 });

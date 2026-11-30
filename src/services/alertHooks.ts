@@ -19,16 +19,16 @@ import { fingerprintOf, mergeKeyOf, normalizeSignal } from './alertKeys';
  * condition stayed quiet for the window is closed by alertLifecycle.ts; a recurrence reopens it here.
  */
 
-export const MAX_BODY = 64 * 1024;
+const MAX_BODY = 64 * 1024;
 /** New incidents a project may open per day; beyond it alerts are only logged, so a storm cannot bury the queue. */
 export const DAILY_INCIDENTS = 20;
 /** Repeats of an open incident add a comment at most this often; the count is kept on every repeat. */
-export const COMMENT_GAP_MS = 60 * 60_000;
+const COMMENT_GAP_MS = 60 * 60_000;
 /** An incident claimed by a request still being created; repeats meanwhile only count. */
 const CLAIM_MS = 2 * 60_000;
 const ALERTS: Ctx['actor'] = { kind: 'agent', id: 'system:alerts', name: 'Cảnh báo vận hành', source: 'mcp' } as Ctx['actor'];
 
-export type AlertSeverity = 'critical' | 'warning' | 'info';
+type AlertSeverity = 'critical' | 'warning' | 'info';
 export interface ParsedAlert {
   severity: AlertSeverity; title: string; text: string; tenant: string;
   /** Signal sweep only (RT-0574): stable "<tool>/<problem>" key; one incident per project + signal, whatever the title. */

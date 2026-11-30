@@ -8,7 +8,7 @@ import { getSetting } from './settings';
  * rate × this multiplier. Runtime setting so the owner can tune it; "1" turns the surcharge off.
  */
 export const URGENT_MULTIPLIER_KEY = 'billing_urgent_multiplier';
-export const URGENT_MULTIPLIER_DEFAULT = 1.2;
+const URGENT_MULTIPLIER_DEFAULT = 1.2;
 /** Upper bound against a typo (e.g. "12") silently multiplying a bill. */
 const MAX_MULTIPLIER = 3;
 

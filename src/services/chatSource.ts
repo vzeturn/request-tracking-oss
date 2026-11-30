@@ -92,7 +92,10 @@ export async function chatSource(env: Env, args: { id: number | null; sessionId:
     if (!request) return { found: false };
     const event = await env.DB.prepare("SELECT actor_kind, created_at FROM events WHERE request_id = ? AND kind = 'created_via_chat' ORDER BY id LIMIT 1")
       .bind(args.id).first<Row>();
-    const rows = await env.DB.prepare(`${SESSION_SQL} WHERE s.request_id = ? ORDER BY s.id LIMIT ${SOURCE_LIMIT_MAX}`).bind(args.id).all<Row>();
+    // A conversation may create several requests (RT-1690): chat_sessions marks the first, chat_session_requests every one.
+    const rows = await env.DB.prepare(
+      `${SESSION_SQL} WHERE s.request_id = ? OR s.id IN (SELECT session_id FROM chat_session_requests WHERE request_id = ?) ORDER BY s.id LIMIT ${SOURCE_LIMIT_MAX}`,
+    ).bind(args.id, args.id).all<Row>();
     const sessions = await shape(env, rows.results ?? []);
     const via = event !== null || sessions.length > 0;
     return { found: true, body: {

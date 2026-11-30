@@ -18,7 +18,7 @@ import { usageOf } from './usage';
  */
 
 /** One tool result handed back to the model at most this long; the rest is cut (a fuse against a runaway answer). */
-export const HUB_TOOL_TEXT_MAX = 60_000;
+const HUB_TOOL_TEXT_MAX = 60_000;
 
 /**
  * Wall-clock budget of one hub-side ops run. Its tool calls now run inside the hub's cron invocation (15 minutes at most,
@@ -135,7 +135,7 @@ export class HubConsole {
 export const PTC_TOOL = 'code_execution_20260120';
 
 /** Tools offered for programmatic calling: each ops tool may be called from code, and the code-execution tool is added. */
-export function ptcTools(tools: Tools): Tools {
+function ptcTools(tools: Tools): Tools {
   return [
     { type: PTC_TOOL, name: 'code_execution' } as never,
     ...tools.map((t) => ({ ...t, allowed_callers: [PTC_TOOL] }) as never),

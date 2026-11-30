@@ -31,7 +31,7 @@ export async function accessKeys(env: Env, forceRefresh: boolean): Promise<Map<s
  * Verifies the Cloudflare Access token and returns the signed-in e-mail. Access proves who the person is;
  * whether they may use the app is decided by the `users` table, not by the Access policy.
  */
-export async function verifyAccessJwt(env: Env, token: string): Promise<string> {
+async function verifyAccessJwt(env: Env, token: string): Promise<string> {
   const unauthenticated = new AppError(401, 'UNAUTHENTICATED', 'Phiên đăng nhập không hợp lệ. Hãy tải lại trang để đăng nhập.');
   const parts = token.split('.');
   if (parts.length !== 3) throw unauthenticated;

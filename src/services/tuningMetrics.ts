@@ -19,9 +19,9 @@ export interface Metrics {
   lead_samples: number;
 }
 
-export const MIN_SAMPLES = 5;
+const MIN_SAMPLES = 5;
 /** A trial is worse when a metric moves against the baseline by more than this (percentage points, or relative for cost and lead time). */
-export const GUARD = { empty_pts: 5, rework_pts: 5, cost_rel: 0.25, lead_rel: 0.25 } as const;
+const GUARD = { empty_pts: 5, rework_pts: 5, cost_rel: 0.25, lead_rel: 0.25 } as const;
 const HOUR_MS = 3_600_000;
 
 type Row = { outcome: Outcome; rework: number; failed_rounds: number; cost_usd: number };
@@ -68,7 +68,7 @@ export async function windowMetrics(env: Env, fromMs: number, toMs: number): Pro
   return metricsOf(rows, hours);
 }
 
-export type Verdict = 'worse' | 'ok' | 'insufficient';
+type Verdict = 'worse' | 'ok' | 'insufficient';
 export interface Judgement { verdict: Verdict; reasons: string[] }
 
 /**

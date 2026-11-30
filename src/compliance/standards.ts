@@ -6,11 +6,11 @@
  */
 
 export const AREAS = ['privacy', 'security', 'ai', 'invoice_tax', 'commerce', 'payment', 'accessibility', 'design', 'engineering', 'hospitality'] as const;
-export type Area = (typeof AREAS)[number];
+type Area = (typeof AREAS)[number];
 export const TOPICS = ['personal_data', 'security', 'payment', 'invoice', 'ui', 'image', 'ai', 'ecommerce', 'accommodation', 'mobile_app', 'engineering'] as const;
 export type Topic = (typeof TOPICS)[number];
-export type Jurisdiction = 'VN' | 'EU' | 'US' | 'INTL';
-export type StandardStatus = 'in_force' | 'upcoming' | 'proposal' | 'superseded';
+type Jurisdiction = 'VN' | 'EU' | 'US' | 'INTL';
+type StandardStatus = 'in_force' | 'upcoming' | 'proposal' | 'superseded';
 
 export interface Standard {
   id: string;

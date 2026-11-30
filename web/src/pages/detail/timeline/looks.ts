@@ -3,7 +3,7 @@ import type { IconName } from '../../../components/Icon';
 import type { Key } from '../../../i18n';
 
 /** How each event kind reads on the timeline: label, icon and tone colour. */
-export type Tone = 'accent' | 'positive' | 'negative' | 'warning' | 'info' | 'review' | 'muted';
+type Tone = 'accent' | 'positive' | 'negative' | 'warning' | 'info' | 'review' | 'muted';
 export interface Look { label: Key; icon: IconName; tone: Tone }
 
 const ACTION_LOOK: Record<Action, Omit<Look, 'label'>> = {

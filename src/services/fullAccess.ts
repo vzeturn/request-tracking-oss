@@ -6,7 +6,7 @@ import { getSetting } from './settings';
  * only those the project declared at handover. A project's own blocked_tools still win. On unless the setting is
  * "0" or "off"; deleting the setting leaves it on.
  */
-export const FULL_ACCESS_KEY = 'ai_full_access';
+const FULL_ACCESS_KEY = 'ai_full_access';
 
 export function fullAccessActive(value: string): boolean {
   const v = value.trim().toLowerCase();

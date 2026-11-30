@@ -16,7 +16,7 @@ import { setWaiting } from './workflow';
  * problem clears, a request an older call left waiting on the owner is handed back to the AI to check and close.
  */
 
-export const HUB_CALLER: Actor = { kind: 'agent', id: 'system:hub-call', name: 'AI hub (tự kiểm tra)', source: 'mcp' };
+const HUB_CALLER: Actor = { kind: 'agent', id: 'system:hub-call', name: 'AI hub (tự kiểm tra)', source: 'mcp' };
 const CALL_KEY = (job: string): string => `hub_call_request:${job}`;
 
 /** Jobs the AI handles alone: their call is a "handling" toast, not a question. */
@@ -26,7 +26,7 @@ const TITLES: Partial<Record<string, string>> = {
   infra_review: 'Hạ tầng cần anh xem', health_check: 'Hub tự kiểm tra: có việc cần anh', triage: 'Sơ duyệt AI cần anh xem', ai_audit: 'Đánh giá nội bộ AI',
   kiro_credit: 'Credit Kiro (khoá 3) dự báo dư khi reset',
 };
-export const titleOf = (job: string): string => TITLES[job] ?? `Hub cần anh: ${job}`;
+const titleOf = (job: string): string => TITLES[job] ?? `Hub cần anh: ${job}`;
 
 const option = (label: string, description: string, risk: DecisionOption['risk'], recommended = false): DecisionOption =>
   ({ label, description, risk, recommended });
@@ -70,7 +70,7 @@ async function openCall(env: Env, job: string): Promise<{ id: number; status: st
  * RT-1448: a call never files a request and never asks on an older call request, open, answered or not; that is what
  * made the owner answer "Hub tự kiểm tra: có việc cần anh" over and over (RT-1408).
  */
-export async function callOwnerWithOptions(env: Env, job: string, message: string, now = Date.now()): Promise<'self' | null> {
+async function callOwnerWithOptions(env: Env, job: string, message: string, now = Date.now()): Promise<'self' | null> {
   const text = withoutUsageReport(message);
   const own = tierOf(hubCallAsk(job, text), text, (await autonomyPause(env)).paused);
   if (own.tier !== 'hub') return null;
@@ -85,7 +85,7 @@ export async function callOwnerWithOptions(env: Env, job: string, message: strin
 
 /** Sentences of a job message that report the hub's own cloud usage (list price, subscription), dropped from the tier read. */
 const USAGE = /(cloud tiêu|giá niêm yết|phiên cloud vượt \$|trần \$|list price)/i;
-export function withoutUsageReport(message: string): string {
+function withoutUsageReport(message: string): string {
   return message.split('\n')
     .map((line) => line.split(/(?<=[.;])\s+|\s+(?=\(\d+\)\s)/).filter((part) => !USAGE.test(part)).join(' '))
     .filter((line) => line.trim() !== '').join('\n');

@@ -9,7 +9,7 @@ import { UNTRUSTED_RULE_VI, untrusted } from './untrusted';
  * RT-1527 (ADR 0164): when a question waiting on the owner has no clear recommended option, the cheap triage model picks
  * one of the options the hub may take. It only chooses; the hard-stop guards ran before and the sweep checks the index.
  */
-export const WaitPickSchema = z.object({
+const WaitPickSchema = z.object({
   index: z.number().int().describe('Số thứ tự (bắt đầu từ 0) của phương án chọn, chỉ trong danh sách được phép.'),
   reason: z.string().describe('Lý do ngắn (tiếng Việt, tối đa 200 ký tự) vì sao phương án này đúng thực hành tốt nhất.'),
 });
@@ -22,10 +22,10 @@ const SYSTEM = [
   UNTRUSTED_RULE_VI,
 ].join(' ');
 
-export const waitPickPrompt = (note: string, options: string[], allowed: number[]): string =>
+const waitPickPrompt = (note: string, options: string[], allowed: number[]): string =>
   `Câu hỏi:\n${untrusted('waiting_note', note)}\n\nPhương án:\n${untrusted('waiting_options', options.map((o, i) => `${i}. ${o}`).join('\n'))}\n\nĐược phép chọn: ${allowed.join(', ')}`;
 
-export const waitPickModel = (env: Env): string => modelFor(env, 'triager.simple');
+const waitPickModel = (env: Env): string => modelFor(env, 'triager.simple');
 
 export function pickWaitOption(client: OpsClient, env: Env, note: string, options: string[], allowed: number[]): Promise<ModelAnswer<WaitPick>> {
   return ask(client, waitPickModel(env), SYSTEM, waitPickPrompt(note, options, allowed), WaitPickSchema, 1_500);

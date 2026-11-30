@@ -28,7 +28,6 @@ import { overrideAcceptRow } from '../services/acceptReview';
 import { acceptQueue, bulkAccept } from '../services/bulkAccept';
 import { ALLOWED_EXTENSIONS, MAX_FILE_BYTES, deleteAttachment, openAttachment, uploadAttachment } from '../services/files';
 import { ELEMENT_BODY_MAX_BYTES, elementHosts, storeElementEvidence, type ElementCapture } from '../services/elementEvidence';
-import { intakeTurn } from '../services/intake';
 import { chatConfirm, chatTurn, getChatSession } from '../services/chatIntake';
 import { transcribe } from '../services/transcribe';
 import { tenantOptions } from '../services/projectTenants';
@@ -37,8 +36,9 @@ import { reportInvestigation } from '../services/investigation';
 import { loadForecast } from '../services/forecast';
 import { editToday, refreshToday, todayView } from '../services/todayBox';
 import { parseSearch } from '../services/searchWords';
+import { searchRequests } from '../services/requestSearch';
 import { requestAssist } from '../services/requestAssist';
-import { ANALYZE_EXTENSIONS, analyzeSources } from '../services/split';
+import { ANALYZE_EXTENSIONS } from '../services/chatFiles';
 import { listProjects, listUsers, saveProject, saveUser } from '../services/admin';
 import { getApprovalPolicy, saveApprovalPolicy } from '../services/approvalPolicy';
 import { recheckAcceptance } from '../services/acceptCheck';
@@ -77,9 +77,9 @@ api.use('*', async (c, next) => {
 
 /**
  * A capture session (RT-0193) only reads what the page of its one request needs: who am I, the project names of that
- * organisation, the request itself and its own files, plus the voice intake turn (RT-0282). A page-shot session (RT-0284)
- * also reads the request list and a project's customer list, for the form and list pages, and may run the documents
- * analysis, which stores nothing (RT-0283). Every other door, and every write, is refused.
+ * organisation, the request itself and its own files, plus one chat turn and its transcription (RT-0401, RT-0282).
+ * A page-shot session (RT-0284) also reads the request list and a project's customer list, for the form and list
+ * pages. Every other door, and every write, is refused.
  */
 /** Library reads a library shot may make: index, audit, people and sessions lists, step-up state, a project's tabs. */
 const LIBRARY_READS = [
@@ -90,13 +90,10 @@ const LIBRARY_READS = [
 async function guardCapture(env: Env, scope: number, method: string, path: string, pages: boolean, library = false, views = false): Promise<void> {
   const refused = new AppError(403, 'CAPTURE_SCOPE', 'Phiên chụp ảnh chỉ được xem đúng yêu cầu của nó.');
   const rest = path.replace(/^\/api/, '');
-  // The voice page's two intake doors store no request (RT-0282): the acceptance check runs one real turn through them.
-  if (method === 'POST' && (rest === '/intake' || rest === '/intake/transcribe')) return;
-  // The chat page's one turn stores only the test account's own conversation (RT-0401): the acceptance check runs it.
-  // /chat/confirm (creates requests) and GET /chat/sessions/:id (could read other people's conversations) stay refused.
-  if (method === 'POST' && rest === '/chat/turn') return;
-  // The documents page's analysis stores nothing either (RT-0283): drafts stay in the page; creating them stays refused.
-  if (pages && method === 'POST' && rest === '/intake/analyze') return;
+  // The chat page's one turn stores only the test account's own conversation (RT-0401): the acceptance check runs it,
+  // and its microphone's transcription stores nothing (RT-0282). /chat/confirm (creates requests) and
+  // GET /chat/sessions/:id (could read other people's conversations) stay refused.
+  if (method === 'POST' && (rest === '/chat/turn' || rest === '/intake/transcribe')) return;
   // The saved-view check (RT-0399) saves and deletes views of the test account itself; the service scopes both by user.
   if (views && ((method === 'POST' && rest === '/me/views') || (method === 'DELETE' && /^\/me\/views\/\d+$/.test(rest)))) return;
   if (method !== 'GET' && method !== 'HEAD') throw refused;
@@ -238,11 +235,21 @@ api.get('/me/views', async (c) => c.json(await listViews(ctxOf(c)), 200, { 'Cach
 api.post('/me/views', async (c) => c.json(await saveView(ctxOf(c), await json(c)), 201));
 api.delete('/me/views/:id', async (c) => { await deleteView(ctxOf(c), idOf(c.req.param('id'))); return c.body(null, 204); });
 api.post('/requests', async (c) => c.json(await createRequest(ctxOf(c), await json(c)), 201));
-api.post('/intake/analyze', async (c) => c.json(await analyzeSources(ctxOf(c), await c.req.formData())));
 api.post('/intake/transcribe', async (c) => c.json(await transcribe(ctxOf(c), await c.req.arrayBuffer())));
-api.post('/intake', async (c) => c.json(await intakeTurn(ctxOf(c), await json(c))));
 // Chat intake (RT-0369, ADR 0063): a turn never acts; confirm runs one whitelisted action as the signed-in person.
-api.post('/chat/turn', async (c) => c.json(await chatTurn(ctxOf(c), await json(c))));
+// A turn is JSON { session_id, text } or multipart/form-data with the same fields plus repeated "file" (RT-1690).
+api.post('/chat/turn', async (c) => {
+  if (!/^multipart\/form-data/i.test(c.req.header('content-type') ?? '')) return c.json(await chatTurn(ctxOf(c), await json(c)));
+  let form: FormData;
+  try {
+    form = await c.req.formData();
+  } catch (error) {
+    console.warn(JSON.stringify({ event: 'chat_turn_form_unreadable', error: String(error) }));
+    throw invalid('Không đọc được tệp gửi kèm. Hãy thử gửi lại.');
+  }
+  const field = (name: string): string | undefined => { const value = form.get(name); return typeof value === 'string' ? value : undefined; };
+  return c.json(await chatTurn(ctxOf(c), { session_id: field('session_id') || undefined, text: field('text') ?? '', files: form.getAll('file') }));
+});
 api.post('/chat/confirm', async (c) => c.json(await chatConfirm(ctxOf(c), await json(c)), 201));
 api.get('/chat/sessions/:id', async (c) =>
   c.json(await getChatSession(ctxOf(c), idOf(c.req.param('id'))), 200, { 'Cache-Control': 'private, no-store' }));
@@ -449,6 +456,18 @@ api.post('/today/edit', async (c) => c.json(await editToday(ctxOf(c), await json
 
 // Search by words (RT-0518 A4): a sentence to filter fields and synonyms; staff only get the AI, others the plain text back.
 api.post('/search/parse', async (c) => c.json(await parseSearch(ctxOf(c), anthropicOpsClient(c.env, TODAY_CLIENT), await json(c)), 200, NO_STORE));
+
+// Keyword search (RT-1688, ADR 0174): ranked hits from the FTS5 index, inside the caller's organisation like the list.
+api.get('/search', async (c) => {
+  const limit = c.req.query('limit');
+  if (limit !== undefined && !/^\d{1,3}$/.test(limit)) throw invalid('Giới hạn kết quả không hợp lệ.');
+  const status = c.req.query('status');
+  const hits = await searchRequests(ctxOf(c), c.req.query('q') ?? '', {
+    project: c.req.query('project') || undefined, status: status ? status.split(',').filter(Boolean) : undefined,
+    limit: limit === undefined ? undefined : Number(limit),
+  });
+  return c.json({ hits }, 200, NO_STORE);
+});
 
 // Living roadmap (RT-0556), owner only.
 api.get('/roadmap', async (c) => c.json(await roadmapView(ctxOf(c))));

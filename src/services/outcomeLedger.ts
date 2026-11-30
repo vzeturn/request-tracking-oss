@@ -12,7 +12,7 @@ import type { WorkRoute } from './workRouting';
  */
 export type Outcome = 'open' | 'delivered' | 'waiting_owner' | 'parked' | 'empty' | 'returned';
 /** Longer than the longest session (dispatch_tuning.session_max_minutes allows 240), so a live session is never closed under it. */
-export const STALE_OPEN_MS = 5 * 3600_000;
+const STALE_OPEN_MS = 5 * 3600_000;
 /** A delivery counts as accepted only after this long without a reopen (the sweep flags rework later), so a fresh delivery is not yet a result. */
 export const REWORK_GRACE_MS = 6 * 3600_000;
 const COST_WINDOW_MS = 14 * 86_400_000;

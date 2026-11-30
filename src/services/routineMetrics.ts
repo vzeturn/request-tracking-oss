@@ -11,7 +11,7 @@ import { getSetting } from './settings';
  * switch (same length window) and with the other accounts over the same days.
  */
 
-export interface PeriodMetrics {
+interface PeriodMetrics {
   from: string; to: string;
   /** Lead sessions: sessions that used a non-Haiku model. Haiku-only transcripts are side runs (RT-0861), not sessions. */
   sessions: number;
@@ -35,7 +35,7 @@ const family = (model: string): string =>
 interface SessionRow { session_id: string; lead: number; linked: number }
 
 /** Sessions, requests and cost of one cloud machine over the calendar days [from, to). */
-export async function periodMetrics(env: Env, machine: string, from: string, to: string): Promise<PeriodMetrics> {
+async function periodMetrics(env: Env, machine: string, from: string, to: string): Promise<PeriodMetrics> {
   const { results: models } = await env.DB.prepare(
     `SELECT model, COALESCE(SUM(list_cost_usd), 0) AS cost,
        COALESCE(SUM(input_tokens + cache_read + cache_write_5m + cache_write_1h + output_tokens), 0) AS tokens

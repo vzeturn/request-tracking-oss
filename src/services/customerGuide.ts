@@ -14,9 +14,9 @@ import { vietnamWeek } from './uiReview';
  * an earlier guide request still open is skipped (duplicate title check). Pause: `customer_guide_paused` = '1' or the autonomy pause.
  */
 
-export const WEEK_KEY = 'customer_guide_week';
+const WEEK_KEY = 'customer_guide_week';
 export const PAUSED_KEY = 'customer_guide_paused';
-export const PROJECTS_KEY = 'customer_guide_projects';
+const PROJECTS_KEY = 'customer_guide_projects';
 export const TITLE_PREFIX = 'Cập nhật hướng dẫn sử dụng và nhật ký thay đổi cho khách';
 
 export type CustomerGuideRun = { skipped: 'paused' | 'not_monday' | 'done' } | { week: string; filed: Array<{ project: string; id: number }>; existing: string[]; failed: string[] };

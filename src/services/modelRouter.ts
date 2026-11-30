@@ -12,15 +12,15 @@ import type { RouteInput, WorkEffort, WorkModel, WorkRoute, WorkTier } from './w
  * until the owner switches it on, which needs 50 compared requests first.
  */
 
-export const SETTING_MODEL_ROUTER = 'model_router';
+const SETTING_MODEL_ROUTER = 'model_router';
 const READY_KEY = 'model_router.ready_at';
 export const COMPARE_TARGET = 50;
-export const LOW_CONFIDENCE = 0.6;
+const LOW_CONFIDENCE = 0.6;
 const ON_DAYS_DEFAULT = 30;
 const DAYS_MAX = 90;
 const DAY_MS = 86_400_000;
 
-export type RouterMode = 'off' | 'shadow' | 'on';
+type RouterMode = 'off' | 'shadow' | 'on';
 export interface RouterSetting { mode: RouterMode; until: string | null; note: string }
 
 const MODELS: readonly WorkModel[] = ['haiku', 'sonnet', 'opus', 'fable'];
@@ -45,12 +45,12 @@ export function parseRouterSetting(raw: string, now: number): RouterSetting {
   return { mode, until, note: '' };
 }
 
-export async function routerSetting(env: Env, now: number): Promise<RouterSetting> {
+async function routerSetting(env: Env, now: number): Promise<RouterSetting> {
   return parseRouterSetting(await getSetting(env, SETTING_MODEL_ROUTER), now);
 }
 
 /** Requests compared so far: a Haiku reading and a routing that recorded the recommendation next to the route used. */
-export async function comparedCount(env: Env): Promise<number> {
+async function comparedCount(env: Env): Promise<number> {
   const row = await env.DB.prepare("SELECT COUNT(DISTINCT request_id) AS n FROM model_router_decisions WHERE suggested_model <> ''").first<{ n: number }>();
   return Number(row?.n ?? 0);
 }
@@ -112,7 +112,7 @@ const RISK_TERMS: ReadonlyArray<[string, RegExp]> = [
 const RISKY_PATH = /(^|\/)migrations?\/|auth|payment|billing|secret|wallet|refund|credential/i;
 
 /** Pure: each risk label whose terms the text names, with the words matched. */
-export function riskTerms(text: string | null | undefined): Array<[label: string, match: string]> {
+function riskTerms(text: string | null | undefined): Array<[label: string, match: string]> {
   const folded = fold(text ?? '');
   const out: Array<[string, string]> = [];
   for (const [label, re] of RISK_TERMS) {
@@ -147,7 +147,7 @@ export interface ModelEffort { model: WorkModel; effort: WorkEffort }
 const rankOf = <T>(order: readonly T[], v: T): number => order.indexOf(v);
 const higher = <T>(order: readonly T[], a: T, b: T): T => (rankOf(order, a) >= rankOf(order, b) ? a : b);
 /** Component by component, the higher of the two. */
-export const atLeast = (a: ModelEffort, b: ModelEffort): ModelEffort => ({ model: higher(MODELS, a.model, b.model), effort: higher(EFFORTS, a.effort, b.effort) });
+const atLeast = (a: ModelEffort, b: ModelEffort): ModelEffort => ({ model: higher(MODELS, a.model, b.model), effort: higher(EFFORTS, a.effort, b.effort) });
 
 const OPEN_FLOOR: ModelEffort = { model: 'haiku', effort: 'low' };
 const RISKY_FLOOR: ModelEffort = { model: 'opus', effort: 'xhigh' };
@@ -252,7 +252,7 @@ export function suggestionOf(row: {
 
 export interface RouterPlan { mode: 'shadow' | 'on'; suggestion: Suggestion | null; rec: Recommendation; route: WorkRoute }
 
-export async function scopePaths(env: Env, requestId: number): Promise<string[]> {
+async function scopePaths(env: Env, requestId: number): Promise<string[]> {
   const scope = await env.DB.prepare('SELECT paths FROM work_scopes WHERE request_id = ?').bind(requestId).first<{ paths: string }>();
   return parsePaths(scope?.paths ?? '', requestId);
 }

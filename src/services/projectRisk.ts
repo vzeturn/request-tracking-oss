@@ -9,7 +9,7 @@ import { loadTuning, type DispatchTuning } from './dispatchTuning';
  * level stays (hysteresis). Every change of level is a row in project_risk_events with the score and the reason.
  * The thresholds are runtime settings (dispatch_tuning); the scores are read over MCP with project_quality_risk.
  */
-export const RISK_WINDOW_DAYS = 14;
+const RISK_WINDOW_DAYS = 14;
 export type RiskLevel = 'normal' | 'elevated';
 export interface RiskRow {
   project_id: string; project_name: string; level: RiskLevel; score_pct: number | null; delivered: number; troubled: number; since: string;

@@ -13,16 +13,16 @@ import { untrusted } from '../ai/untrusted';
  * work it decided had been done. A note that a session worked past (an agent's task, log, review, handoff or delivery
  * after it was written) is therefore left out, and a note that goes in says when it was written.
  */
-export const RESUME_NOTE_MAX = 1200;
+const RESUME_NOTE_MAX = 1200;
 
 /** Events that write a request's scheduled note: their latest is when the note in place was written. */
-export const NOTE_KINDS = ['waiting', 'answered', 'decision', 'owner_wait_auto_answered', 'health_fix', 'claim_released'];
+const NOTE_KINDS = ['waiting', 'answered', 'decision', 'owner_wait_auto_answered', 'health_fix', 'claim_released'];
 /** An agent's event of one of these after the note shows a session worked the request past it. */
-export const WORKED_KINDS = [
+const WORKED_KINDS = [
   'task_added', 'task_updated', 'work_logged', 'review', 'handoff', 'action:deliver', 'evidence_signed', 'file_added', 'investigation',
 ];
 /** Calls this soon after the note still belong to the session that wrote it (its closing calls, as in wakeHygiene). */
-export const NOTE_SLACK_MS = 5 * 60_000;
+const NOTE_SLACK_MS = 5 * 60_000;
 
 export interface ResumeNote { note: string; at: string }
 

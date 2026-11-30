@@ -16,7 +16,7 @@ export const ZIP_LIMITS = {
 } as const;
 
 /** Extensions read as text; anything else is listed by name only. */
-export const TEXT_EXTENSIONS = new Set([
+const TEXT_EXTENSIONS = new Set([
   'txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'jsonl', 'xml', 'html', 'htm', 'yaml', 'yml', 'toml', 'ini', 'cfg', 'conf',
   'log', 'sql', 'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'py', 'cs', 'go', 'java', 'kt', 'swift', 'rb', 'php', 'rs', 'c', 'h',
   'cpp', 'hpp', 'sh', 'ps1', 'bat', 'css', 'scss', 'vue', 'svelte', 'dart', 'env', 'properties', 'gradle', 'tf', 'csproj',
@@ -40,9 +40,9 @@ export function unsafeZipPath(name: string): boolean {
 export const isZip = (bytes: Uint8Array): boolean =>
   bytes.byteLength >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 
-export type ZipSkip = 'binary' | 'nested_archive' | 'encrypted' | 'unsupported_method' | 'size_mismatch' | 'corrupt' | 'over_total';
+type ZipSkip = 'binary' | 'nested_archive' | 'encrypted' | 'unsupported_method' | 'size_mismatch' | 'corrupt' | 'over_total';
 export interface ZipEntry { path: string; size: number; read: boolean; text?: string; truncated?: boolean; reason?: ZipSkip }
-export type ZipRefusal = 'zip_corrupt' | 'zip64' | 'zip_too_many_entries' | 'zip_unsafe_path' | 'zip_too_large' | 'zip_bomb';
+type ZipRefusal = 'zip_corrupt' | 'zip64' | 'zip_too_many_entries' | 'zip_unsafe_path' | 'zip_too_large' | 'zip_bomb';
 export type ZipOutcome =
   | { ok: true; entries: ZipEntry[]; inflatedBytes: number }
   | { ok: false; code: ZipRefusal; inflatedBytes: number };

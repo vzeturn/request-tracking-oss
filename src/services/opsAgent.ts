@@ -39,7 +39,7 @@ const STUCK_MS = 15 * 60_000;
  * An eligible request is kept from the watchers this long after approval, so the agent's next run can take it (two
  * 5-minute cron rounds; was 20 minutes until 2026-11-21, which left coding sessions idle behind the hold).
  */
-export const HOLD_MS = 10 * 60_000;
+const HOLD_MS = 10 * 60_000;
 const DEFAULT_MONTHLY_USD = 20;
 const TOOL_COMMENTS = 20;
 
@@ -70,7 +70,7 @@ const monthlyCap = (env: Env): number => (budgetOff(env)
   ? Number.POSITIVE_INFINITY
   : Number(env.OPS_MONTHLY_USD) > 0 ? Number(env.OPS_MONTHLY_USD) : DEFAULT_MONTHLY_USD);
 
-export async function opsSpentThisMonth(env: Env, now: number): Promise<number> {
+async function opsSpentThisMonth(env: Env, now: number): Promise<number> {
   const row = await env.DB.prepare('SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ops_runs WHERE created_at >= ?')
     .bind(monthStart(now)).first<{ usd: number }>();
   return row?.usd ?? 0;

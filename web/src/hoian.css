@@ -32,8 +32,8 @@ a [data-tip], button[data-tip], button [data-tip], .kpi[data-tip] { cursor: inhe
 .pill.icon-only { padding: 5px; }
 .meta { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-muted); vertical-align: middle; }
 .meta.prio.urgent { color: var(--color-negative); } .meta.prio.high { color: var(--color-warning); }
-.meta-line { display: flex; align-items: center; gap: 6px; }
-.meta-line > .proj { overflow: hidden; text-overflow: ellipsis; }
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.meta-line > .proj { flex: none; }
 .chip.prio { font-size: var(--text-caption); }
 .chip.prio.normal, .chip.prio.low { color: var(--color-text-muted); }
 .chip.prio.urgent, .chip.sev.critical, .chip.sev.blocker { border-color: color-mix(in srgb, var(--color-negative) 45%, transparent); color: var(--color-negative); background: var(--color-negative-surface); }

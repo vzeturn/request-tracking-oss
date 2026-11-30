@@ -17,8 +17,8 @@ import { DEFAULT_REASONS, extractSignals, maskPii, part, type LogLine, type LogS
  * at most hourly) and only a new key opens one. Capped per sweep, per day and per project; nothing here calls a model.
  */
 
-export const LOG_MAX_APPS = 8;
-export const LOG_MAX_LINES = 300;
+const LOG_MAX_APPS = 8;
+const LOG_MAX_LINES = 300;
 /** Distinct signals handled per sweep. */
 export const LOG_MAX_SIGNALS = 10;
 /** New requests this leg may open per sweep, and per project per day. */
@@ -80,7 +80,7 @@ function tokensOf(env: Env): Record<string, string> | null {
 }
 
 /** Recent lines of one app from Fly's logs API, oldest first. Throws on a refused token or a failed call. */
-export async function fetchLogs(app: string, token: string, fetcher: typeof fetch): Promise<LogLine[]> {
+async function fetchLogs(app: string, token: string, fetcher: typeof fetch): Promise<LogLine[]> {
   const response = await fetcher(`https://api.fly.io/api/v1/apps/${encodeURIComponent(app)}/logs`, {
     headers: { Authorization: token.includes(' ') ? token : `FlyV1 ${token}`, Accept: 'application/json' },
     signal: AbortSignal.timeout(FETCH_MS),
@@ -98,7 +98,7 @@ export async function fetchLogs(app: string, token: string, fetcher: typeof fetc
  * refused token. The Machines API answers 404 for it with the same read-only token; only that exact answer counts as
  * "gone". Any other answer or a failed call keeps the normal unreadable path.
  */
-export async function appGone(app: string, token: string, fetcher: typeof fetch): Promise<boolean> {
+async function appGone(app: string, token: string, fetcher: typeof fetch): Promise<boolean> {
   try {
     const response = await fetcher(`https://api.machines.dev/v1/apps/${encodeURIComponent(app)}`, {
       headers: { Authorization: token.includes(' ') ? token : `FlyV1 ${token}`, Accept: 'application/json' },

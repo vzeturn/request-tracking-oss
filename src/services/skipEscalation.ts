@@ -9,11 +9,11 @@ import type { Send } from './fleet';
  * Setting `dispatch_skip_alert_rounds` = consecutive rounds before the alert (default 30). The ids already alerted are
  * kept in `dispatch_skip_alerted` and forgotten when the request leaves the skip table or falls under the threshold.
  */
-export const SETTING_SKIP_ROUNDS = 'dispatch_skip_alert_rounds';
-export const SKIP_ROUNDS_DEFAULT = 30;
+const SETTING_SKIP_ROUNDS = 'dispatch_skip_alert_rounds';
+const SKIP_ROUNDS_DEFAULT = 30;
 const ALERTED = 'dispatch_skip_alerted';
 
-export async function skipAlertRounds(env: Env): Promise<number> {
+async function skipAlertRounds(env: Env): Promise<number> {
   const n = Number((await getSetting(env, SETTING_SKIP_ROUNDS)).trim());
   return Number.isInteger(n) && n > 0 && n <= 10_000 ? n : SKIP_ROUNDS_DEFAULT;
 }

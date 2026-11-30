@@ -14,10 +14,10 @@ import { DEFAULT_TARGETS } from './projectSlo';
 
 export type RunbookKind = 'http_5xx' | 'timeout' | 'key_expired' | 'sync_lag' | 'db_slow' | 'queue_backlog' | 'cert_expiry' | 'backup_stale';
 export type StepName = 'reprobe' | 'latency' | 'kit_keys' | 'quiet' | 'escalate';
-export type StepResult = 'ok' | 'fail' | 'wait';
+type StepResult = 'ok' | 'fail' | 'wait';
 
 export const RECHECK_MS = 5 * 60_000;
-export const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 2;
 const LATENCY_WINDOW_MS = 30 * 60_000;
 const PROBE_TIMEOUT_MS = 8_000;
 const RUNBOOKS: Record<RunbookKind, { match: RegExp; steps: StepName[] }> = {
@@ -196,7 +196,7 @@ export async function runRunbookSweep(env: Env, defer: Ctx['defer'], now: number
   return out;
 }
 
-export interface RunbookKindReport { kind: RunbookKind; runs: number; healed: number; failed: number; checking: number; heal_rate: number | null }
+interface RunbookKindReport { kind: RunbookKind; runs: number; healed: number; failed: number; checking: number; heal_rate: number | null }
 export interface RunbookReport { generated_at: string; days: number; kinds: RunbookKindReport[]; total: { runs: number; healed: number; failed: number; heal_rate: number | null } }
 
 /** Self-heal rate = healed / (healed + failed) over the window; runs still checking are not counted yet. */

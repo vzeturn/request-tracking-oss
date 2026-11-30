@@ -21,8 +21,8 @@ import { vietnamWeek } from './uiReview';
  * Pause: setting `backup_drill_paused` = '1' or the autonomy pause.
  */
 
-export const WEEK_KEY = 'backup_drill_week';
-export const OVERDUE_KEY = 'backup_drill_overdue';
+const WEEK_KEY = 'backup_drill_week';
+const OVERDUE_KEY = 'backup_drill_overdue';
 export const PAUSED_KEY = 'backup_drill_paused';
 export const DRILL_PROJECT = 'request-tracking';
 export const TITLE_PREFIX = 'Diễn tập sao lưu và phục hồi hằng tuần';
@@ -31,7 +31,7 @@ export const OVERDUE_PREFIX = 'Quá hạn kiểm khôi phục dữ liệu';
 /** Leaves room for a drill filed outside the window to wait for the next 02:00 D1 slot and still finish. */
 export const DEADLINE_MS = 48 * 3_600_000;
 /** 02:00-05:00 GMT+7 (19:00-22:00 UTC): a D1 export blocks the live hub database, so the drill starts only then. */
-export const WINDOW_VN: readonly [number, number] = [2, 5];
+const WINDOW_VN: readonly [number, number] = [2, 5];
 const DONE = new Set(['delivered', 'accepted']);
 
 export interface BackupDrillRun { filed: number | null; overdue: number | null; skipped?: 'paused' }

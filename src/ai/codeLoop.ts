@@ -13,7 +13,7 @@ import { UNTRUSTED_RULE_VI, untrusted } from './untrusted';
  * (src/services/hubCodeFull.ts). RT-1621: list/search with rg, line ranges, a slice plan for requests too big for one job.
  */
 
-export const SliceSchema = z.object({
+const SliceSchema = z.object({
   goal: z.string().describe('What this slice changes, in one or two sentences; it must stand alone (tests pass, mergeable).'),
   files: z.array(z.string()).describe('Repo paths this slice will most likely touch (at most 20).'),
   test: z.string().describe('The test command that proves this slice, e.g. "pnpm vitest run test/x.test.ts".'),

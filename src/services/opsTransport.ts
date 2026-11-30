@@ -19,7 +19,7 @@ import { openKit } from './cloudPass';
  */
 
 export type Transport = typeof fetch;
-export type OpsTransportKind = 'internet' | 'service' | 'vpc' | 'access' | 'self';
+type OpsTransportKind = 'internet' | 'service' | 'vpc' | 'access' | 'self';
 
 export interface OpsTransport {
   kind: OpsTransportKind;
@@ -47,7 +47,7 @@ export const MAX_ARGS_BYTES = 64 * 1024;
 export const vpcOpsBindings = (env: Env): string[] =>
   (env.OPS_VPC_BINDINGS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
 
-export const bindingName = (projectId: string): string => `OPS_${projectId.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+const bindingName = (projectId: string): string => `OPS_${projectId.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
 
 const hasFetch = (value: unknown): value is { fetch: Transport } =>
   typeof value === 'object' && value !== null && typeof (value as { fetch?: unknown }).fetch === 'function';
@@ -59,7 +59,7 @@ interface Shape {
 }
 
 /** A VPC http service listens on http only: same host, path and query over `http:`. */
-export function toHttp(url: URL): URL {
+function toHttp(url: URL): URL {
   const next = new URL(url.toString());
   next.protocol = 'http:';
   return next;
@@ -155,7 +155,7 @@ export function transportFor(env: Env, projectId: string): Transport {
 }
 
 /** Hub paths that are an ops console and may be served in-process (the inspection console). */
-export const SELF_CONSOLES: readonly string[] = ['/mcp/inspect'];
+const SELF_CONSOLES: readonly string[] = ['/mcp/inspect'];
 
 /**
  * A channel that points back at the hub itself (request-tracking's own console, /mcp/inspect) cannot go over the network:

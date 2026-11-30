@@ -13,7 +13,7 @@ const TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 's', 'del', 'code', 'pre', 'b
  * Markdown -> safe HTML: only formatting tags survive, links open in a new tab without access to this page, and a
  * picture shows only when it is one of the request's own attachments (no hot-linking outside images).
  */
-export function renderMarkdown(markdown: string, resolve: ResolveImage): string {
+function renderMarkdown(markdown: string, resolve: ResolveImage): string {
   const html = marked.parse(markdown) as string;
   const fragment = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: TAGS, ALLOWED_ATTR: ['href', 'src', 'alt', 'title'],

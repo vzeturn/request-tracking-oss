@@ -43,7 +43,7 @@ export type ShipState = 'queued' | 'deploying' | 'verifying' | 'delivered' | 'ha
 /** What the merge hook got: a ship state, 'later' (a slice before the last; the hub ships after the last), or null (not shipped by the hub). */
 export type ShipQueued = ShipState | 'later' | null;
 
-export interface ShipRelay { archive: typeof relayArchive }
+interface ShipRelay { archive: typeof relayArchive }
 export interface HubShipDeps {
   client: OpsClient | null; runner: CodeRunner | null; ship: ShipRunner | null;
   relay?: ShipRelay; kit?: (env: Env, projectId: string) => Promise<Record<string, string> | null>;
@@ -86,7 +86,7 @@ interface ShipRow {
  * stamps the version from HUB_SHIP_SHA (git rev-parse there names the base commit); GIT_COMMIT and SOURCE_VERSION carry
  * the same SHA for gates that read those names (RT-1621 review).
  */
-export const shipVars = (sha: string, code: string): Record<string, string> =>
+const shipVars = (sha: string, code: string): Record<string, string> =>
   ({ HUB_SHIP_SHA: sha, HUB_SHIP_REQUEST: code, GIT_COMMIT: sha, SOURCE_VERSION: sha });
 
 /** A runner answer that means "busy, try a later tick": 409 (a ship needs the runner to itself) or 429 (no free slot). */

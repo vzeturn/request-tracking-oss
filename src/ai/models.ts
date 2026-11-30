@@ -10,7 +10,7 @@ import type { Env } from '../env';
  * `routeModel` in services/aiusage.ts falls back to the cheap tier otherwise).
  */
 
-export const TIERS = ['cheap', 'strong', 'top'] as const;
+const TIERS = ['cheap', 'strong', 'top'] as const;
 export type Tier = (typeof TIERS)[number];
 
 export const TIER_MODELS: Record<Tier, string> = {

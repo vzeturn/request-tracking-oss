@@ -8,11 +8,11 @@ import { getSetting, setSetting } from './settings';
  * unconfirmed after PENDING_EXPIRES_MS comes back as an open finding instead of a claimed success.
  */
 const PENDING_KEY = 'health_fix_pending';
-export const PENDING_EXPIRES_MS = 90 * 60_000;
+const PENDING_EXPIRES_MS = 90 * 60_000;
 
 export interface PendingFix { key: string; title: string; ids: number[]; at: string }
 
-export interface ConfirmedFinding { key: string; severity: 'high' | 'medium' | 'low'; title: string; detail: string; fixed: boolean }
+interface ConfirmedFinding { key: string; severity: 'high' | 'medium' | 'low'; title: string; detail: string; fixed: boolean }
 
 const toMs = (value: string | null): number => {
   if (!value) return 0;

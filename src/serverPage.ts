@@ -19,7 +19,7 @@ const STYLE =
   '.bi:focus-visible{outline:2px solid #FFC46B;outline-offset:2px;border-radius:4px}' +
   '@media (prefers-reduced-motion:reduce){.bi>span{transition:none}}';
 
-export const OTHER_EMAIL: Bilingual = { en: 'Sign in with another e-mail', vi: 'Đăng nhập bằng e-mail khác' };
+const OTHER_EMAIL: Bilingual = { en: 'Sign in with another e-mail', vi: 'Đăng nhập bằng e-mail khác' };
 
 /** A small standalone page; `text` is trusted HTML built with bi() and escapeHtml(). */
 export const serverPage = (title: Bilingual, text: string, status: number): Response => new Response(

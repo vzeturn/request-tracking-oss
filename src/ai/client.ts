@@ -40,7 +40,7 @@ export const resetKeyRest = (): void => resting.clear();
 export interface ApiKey { slot: number; key: string; baseUrl?: string; via?: Fetcher }
 
 /** Base URL used with the private Kiro proxy binding; the host is only a label, the binding decides where it goes. */
-export const KIRO_PROXY_BASE = 'http://kiro-proxy.internal';
+const KIRO_PROXY_BASE = 'http://kiro-proxy.internal';
 
 export function apiKeys(env: Env): ApiKey[] {
   const slots: Array<[number, string | undefined, string | undefined]> = [
@@ -67,7 +67,7 @@ export function keyOrder(count: number, lane: KeyLane, now: number): number[] {
 }
 
 /** How long a refusal rests the key, or 0 when the answer says nothing about the key (success, overload, bad input). */
-export async function restFor(response: Response): Promise<number> {
+async function restFor(response: Response): Promise<number> {
   if (response.status === 429) {
     const seconds = Number(response.headers.get('retry-after'));
     return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, MAX_REST_MS) : RATE_REST_MS;
@@ -179,8 +179,8 @@ async function restExhausted(keys: ApiKey[], lane: KeyLane, hooks: FailoverHooks
  * on every call.
  */
 export const GATEWAY_MAX_MEDIA_BYTES = 2_000_000;
-export const GATEWAY_MAX_BODY_BYTES = 6_000_000;
-export const UNREACHABLE_REST_MS = 5 * 60_000;
+const GATEWAY_MAX_BODY_BYTES = 6_000_000;
+const UNREACHABLE_REST_MS = 5 * 60_000;
 
 /** Characters of base64 data in the request's image/document sources (0 for a body that is not JSON). */
 export function inlineMediaBytes(body: string): number {
@@ -204,11 +204,11 @@ export function inlineMediaBytes(body: string): number {
 }
 
 /** Whether the body is too heavy for the gateway key (see GATEWAY_MAX_MEDIA_BYTES). */
-export const tooHeavyForGateway = (body: string | null): boolean =>
+const tooHeavyForGateway = (body: string | null): boolean =>
   body !== null && (body.length > GATEWAY_MAX_BODY_BYTES || inlineMediaBytes(body) > GATEWAY_MAX_MEDIA_BYTES);
 
 /** The call's URL moved onto a gateway base URL (path and query kept); unchanged without one. */
-export function routeTo(input: RequestInfo | URL, baseUrl?: string): RequestInfo | URL {
+function routeTo(input: RequestInfo | URL, baseUrl?: string): RequestInfo | URL {
   if (!baseUrl) return input;
   const url = new URL(input instanceof Request ? input.url : String(input));
   return `${baseUrl}${url.pathname}${url.search}`;
@@ -342,7 +342,7 @@ export function anthropicClient(env: Env, options: ClientOptions): Anthropic | n
 }
 
 /** The per-key budget hooks of the hub's clients; without a database (scripts) only the reset dates apply. */
-export function budgetHooks(env: Env, keys: ApiKey[]): FailoverHooks {
+function budgetHooks(env: Env, keys: ApiKey[]): FailoverHooks {
   const resetAt = (slot: number, now: number): number => nextReset(now, keyResetDay(env, slot));
   if (!env.DB) return { resetAt };
   return {

@@ -17,7 +17,7 @@ import { getSetting } from './settings';
 export type DispatchPolicy = 'priority' | 'balanced' | 'end_of_week' | 'scored';
 export const POLICIES: readonly DispatchPolicy[] = ['priority', 'balanced', 'end_of_week', 'scored'];
 export const DEFAULT_POLICY: DispatchPolicy = 'balanced';
-export const DEFAULT_ORDER = ['4', '3', '2', '1'];
+const DEFAULT_ORDER = ['4', '3', '2', '1'];
 
 /** `key` is the account id ('1'..'4') the `priority` policy ranks by. */
 export interface Candidate<T> {

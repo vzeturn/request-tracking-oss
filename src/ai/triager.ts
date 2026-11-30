@@ -126,14 +126,14 @@ export function escalateModel(env: Env): string | null {
   return model === 'off' || model === triageModel(env) ? null : model;
 }
 
-export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
-export type Effort = (typeof EFFORTS)[number];
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+type Effort = (typeof EFFORTS)[number];
 
 /**
  * How hard the model thinks before answering (ADR 0021). The pre-review sets type, priority and schedule on its own, so
  * it runs with adaptive thinking; medium effort by default since ADR 0035 (cost), TRIAGE_EFFORT tunes it.
  */
-export function triageEffort(env: Env): Effort {
+function triageEffort(env: Env): Effort {
   const value = (env.TRIAGE_EFFORT ?? '').trim() as Effort;
   return EFFORTS.includes(value) ? value : 'medium';
 }

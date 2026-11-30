@@ -18,8 +18,6 @@ export interface StatementAssumptions {
   owner_hourly_promo_label?: string; owner_hourly_promo_until?: string;
   design_hourly_vnd?: number; ai_plan?: string;
 }
-export const DEFAULT_HOURLY_VND = 500_000;
-export { RATE_DEFAULTS };
 
 /**
  * Hourly labor and design rates for work logged in `month`. `statement` is that month's statement, or the latest one
@@ -45,7 +43,7 @@ export type CostLog = WorkLogDto & {
   request_priority?: string | null; request_severity?: string | null;
 };
 /** Hours logged at one unit price on a request: unit_vnd = base_vnd × factor, factor > 1 only for the urgent surcharge. */
-export interface CostUnit { kind: 'labor' | 'design'; hours: number; unit_vnd: number; base_vnd: number; factor: number; amount_vnd: number }
+interface CostUnit { kind: 'labor' | 'design'; hours: number; unit_vnd: number; base_vnd: number; factor: number; amount_vnd: number }
 
 export interface RequestCost {
   request_id: number; code: string; title: string;

@@ -33,8 +33,6 @@ const Privacy = lazy(async () => ({ default: (await import('./pages/Privacy')).P
 const Customers = lazy(async () => ({ default: (await import('./pages/Customers')).Customers }));
 const Library = lazy(async () => ({ default: (await import('./pages/Library')).Library }));
 const Metrics = lazy(async () => ({ default: (await import('./pages/Metrics')).Metrics }));
-const VoiceIntake = lazy(async () => ({ default: (await import('./pages/VoiceIntake')).VoiceIntake }));
-const Documents = lazy(async () => ({ default: (await import('./pages/Documents')).Documents }));
 // The owner's Claude account bar (RT-0551): its own chunk, loaded only when the owner signs in.
 const OwnerToasts = lazy(async () => ({ default: (await import('./components/alerts/OwnerToasts')).OwnerToasts }));
 const AccountBar = lazy(async () => ({ default: (await import('./components/AccountBar')).AccountBar }));
@@ -42,17 +40,16 @@ const Device = lazy(async () => ({ default: (await import('./pages/Device')).Dev
 const OnDemand = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
 
 /**
- * RT-1690: new requests are collected by the AI chat only. Old /new links (bookmarks, e-mails, a handed draft) land on
- * /chat with their query string (?project=) and state ({ draft }) kept.
+ * RT-1690: new requests are collected by the AI chat only (type, speak or send files there). Old /new, /voice and
+ * /documents links (bookmarks, e-mails) land on /chat with their query string (?project=) kept.
  */
 function ToChat() {
-  const { search, state } = useLocation();
-  return <Navigate to={{ pathname: '/chat', search }} state={state} replace />;
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/chat', search }} replace />;
 }
 
 const MeContext = createContext<Me | null>(null);
 export const useMe = (): Me => useContext(MeContext)!;
-export const ROLE_LABELS = { owner: 'Chủ dự án', partner: 'Đối tác', viewer: 'Chỉ xem' } as const;
 const ROLE_KEYS = { owner: 'role.owner', partner: 'role.partner', viewer: 'role.viewer' } as const;
 
 function NotInvited({ message }: { message: string }) {
@@ -116,8 +113,8 @@ export function App() {
               <Route path="/chat" element={canCreate ? <Chat /> : <Navigate to="/" replace />} />
               <Route path="/chat/:id" element={<ChatTranscript />} />
               <Route path="/evidence/:id" element={<OnDemand><EvidencePage /></OnDemand>} />
-              <Route path="/voice" element={canCreate ? <OnDemand><VoiceIntake /></OnDemand> : <Navigate to="/" replace />} />
-              <Route path="/documents" element={canCreate ? <OnDemand><Documents /></OnDemand> : <Navigate to="/" replace />} />
+              <Route path="/voice" element={canCreate ? <ToChat /> : <Navigate to="/" replace />} />
+              <Route path="/documents" element={canCreate ? <ToChat /> : <Navigate to="/" replace />} />
               <Route path="/r/:id" element={<RequestDetailPage />} />
               <Route path="/r/:id/edit" element={<OnDemand><RequestForm /></OnDemand>} />
               <Route path="/costs" element={me.data.billing ? <OnDemand><Costs /></OnDemand> : <Navigate to="/" replace />} />

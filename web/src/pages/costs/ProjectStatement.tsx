@@ -11,7 +11,7 @@ import './statement.css';
 const REQUESTS_SHOWN = 10;
 const STATUS_KEY: Record<Exclude<RowStatus, 'none'>, Key> = { charged: 'cost.st.charged', free: 'cost.st.free', partial: 'cost.st.partial' };
 
-export function StatusBadge({ status }: { status: RowStatus }) {
+function StatusBadge({ status }: { status: RowStatus }) {
   if (status === 'none') return <span className="muted">—</span>;
   return <span className={`pill st-badge ${status}`}><Icon name={status === 'charged' ? 'coins' : 'seal'} size={14} /><Bi k={STATUS_KEY[status]} /></span>;
 }

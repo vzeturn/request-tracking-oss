@@ -32,7 +32,7 @@ export async function openTasks(env: Env, requestId: number): Promise<OpenTask[]
 }
 
 /** "#12 "title" (đang làm); …" — at most LIST_MAX tasks named, the rest counted. */
-export function listOpen(tasks: OpenTask[]): string {
+function listOpen(tasks: OpenTask[]): string {
   const named = tasks.slice(0, LIST_MAX).map((t) => `#${t.id} "${clip(t.title, 80)}" (${STATUS_TEXT[t.status] ?? t.status})`);
   const more = tasks.length > LIST_MAX ? [`và ${tasks.length - LIST_MAX} nhiệm vụ khác`] : [];
   return [...named, ...more].join('; ');
@@ -49,7 +49,7 @@ export function openTasksProblem(tasks: OpenTask[]): string {
 }
 
 /** True unless the setting switches the hold off. */
-export async function openTasksHold(env: Env): Promise<boolean> {
+async function openTasksHold(env: Env): Promise<boolean> {
   return (await getSetting(env, OPEN_TASKS_GATE_KEY)).trim().toLowerCase() !== 'off';
 }
 

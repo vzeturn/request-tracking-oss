@@ -1,6 +1,6 @@
 import type { Entry } from '../entry';
 
-/** The signed evidence page (pages/evidence) and the voice intake parts (voice/). */
+/** The signed evidence page (pages/evidence). */
 export const evidence = {
   'ev.browserPass': { en: 'This browser checked the Ed25519 signature itself: passed', vi: 'Trình duyệt này tự kiểm chữ ký Ed25519: đạt' },
   'ev.browserFail': { en: 'This browser checked the Ed25519 signature itself: FAILED', vi: 'Trình duyệt này tự kiểm chữ ký Ed25519: KHÔNG đạt' },
@@ -42,20 +42,4 @@ export const evidence = {
   'ev.sbom': { en: 'Download SBOM (CycloneDX)', vi: 'Tải SBOM (CycloneDX)' },
   'ev.dsse': { en: 'Download DSSE envelope', vi: 'Tải envelope DSSE' },
   'ev.statement': { en: 'Signed in-toto statement (JSON)', vi: 'Statement in-toto đã ký (JSON)' },
-  // voice: microphone panel and confirm card
-  'mic.listening': { en: 'Listening… {clock} · stops when you stop talking', vi: 'Đang nghe… {clock} · tự dừng khi bạn ngừng nói' },
-  'mic.transcribing': { en: 'Recognising speech…', vi: 'Đang nhận dạng giọng nói…' },
-  'mic.thinking': { en: 'The assistant is replying…', vi: 'Trợ lý đang trả lời…' },
-  'mic.speaking': { en: 'The assistant is reading its reply…', vi: 'Trợ lý đang đọc câu trả lời…' },
-  'mic.idle': { en: 'Press the microphone (or Space) to speak', vi: 'Bấm micro (hoặc phím cách) để nói' },
-  'mic.done': { en: 'Done', vi: 'Xong' },
-  'mic.stop': { en: 'Stop and send', vi: 'Dừng và gửi' },
-  'mic.start': { en: 'Press to speak', vi: 'Bấm để nói' },
-  'mic.none': { en: 'This page cannot use the microphone (the browser is too old or the page is not on HTTPS). Type below instead.', vi: 'Trang này không dùng được micro (trình duyệt quá cũ hoặc trang không chạy HTTPS). Hãy gõ chữ bên dưới.' },
-  'vc.region': { en: 'Confirm creating the request', vi: 'Xác nhận tạo yêu cầu' },
-  'vc.ready': { en: 'Enough to create the request', vi: 'Đủ thông tin để tạo yêu cầu' },
-  'vc.summary': { en: 'Summary', vi: 'Tóm tắt' },
-  'vc.create': { en: 'Create the request now', vi: 'Tạo yêu cầu ngay' },
-  'vc.more': { en: 'Keep editing', vi: 'Sửa thêm' },
-  'vc.chat': { en: 'Continue in the chat', vi: 'Tiếp tục trong chat' },
 } satisfies Record<string, Entry>;

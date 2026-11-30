@@ -16,10 +16,10 @@ export const QUESTION_MAX = 500;
 export const INPUT_MAX_CHARS = 30_000;
 /** Output tokens for one answer (a draft or a summary of a few paragraphs plus the reason). */
 export const ASSIST_MAX_TOKENS = 900;
-export const TEXT_MAX = 3_000;
-export const WHY_MAX = 600;
-export const USED_MAX = 12;
-export const USED_ITEM_MAX = 120;
+const TEXT_MAX = 3_000;
+const WHY_MAX = 600;
+const USED_MAX = 12;
+const USED_ITEM_MAX = 120;
 
 const TASKS: Record<AssistKind, string> = {
   summary: 'Write a short summary (at most 6 lines) of the request: what is wanted, where it stands now (status and who it waits on), the open tasks and the latest discussion.',

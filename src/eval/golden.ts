@@ -23,7 +23,7 @@ export const MIN_CASES = 20;
 const base = { id: z.string().min(1), source: z.string().min(1) };
 const textField = z.string().optional();
 
-export const TriageFileSchema = z.object({
+const TriageFileSchema = z.object({
   task: z.literal('triage'),
   about: z.string(),
   projects: z.record(z.string(), z.object({ name: z.string(), description: z.string() })),
@@ -52,7 +52,7 @@ const TestsSchema = z.object({
   failures: z.array(z.object({ name: z.string(), message: z.string() })).optional(),
 }).nullable();
 
-export const AcceptFileSchema = z.object({
+const AcceptFileSchema = z.object({
   task: z.literal('accept'),
   about: z.string(),
   cases: z.array(z.object({
@@ -69,7 +69,7 @@ export const AcceptFileSchema = z.object({
   })),
 });
 
-export const SignalsFileSchema = z.object({
+const SignalsFileSchema = z.object({
   task: z.literal('signals'),
   about: z.string(),
   cases: z.array(z.object({
@@ -81,7 +81,7 @@ export const SignalsFileSchema = z.object({
   })),
 });
 
-export const HealthFileSchema = z.object({
+const HealthFileSchema = z.object({
   task: z.literal('health'),
   about: z.string(),
   cases: z.array(z.object({

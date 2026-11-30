@@ -13,12 +13,12 @@ import { getSetting, setSetting } from './settings';
 const NAME = /^[A-Za-z0-9_.:/ -]{1,60}$/;
 const RUN_ID = /^cn-[a-z0-9]{6,20}$/;
 /** A run older than this no longer vouches for the doors. */
-export const CANARY_TTL_MS = 6 * 3_600_000;
+const CANARY_TTL_MS = 6 * 3_600_000;
 /** A fired canary that has not answered by then counts as failed. */
-export const CANARY_GRACE_MS = 45 * 60_000;
+const CANARY_GRACE_MS = 45 * 60_000;
 const LAST_RUN = 'account_canary_last_run';
 
-export interface CanaryRow { account: string; state: string; missing: string[]; fired_at: string; done_at: string }
+interface CanaryRow { account: string; state: string; missing: string[]; fired_at: string; done_at: string }
 export interface CanaryStatus {
   run_id: string; reason: string; started_at: string;
   accounts: CanaryRow[]; waiting: string[];

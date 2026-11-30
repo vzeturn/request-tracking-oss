@@ -173,7 +173,7 @@ export async function recordRequestValue(env: Env, requestId: number, now = Date
 }
 
 /** A reopened request has no value until it closes again. */
-export async function dropRequestValue(env: Env, requestId: number): Promise<void> {
+async function dropRequestValue(env: Env, requestId: number): Promise<void> {
   await env.DB.prepare('DELETE FROM request_value WHERE request_id = ?').bind(requestId).run();
 }
 
@@ -186,7 +186,7 @@ export async function syncRequestValue(env: Env, requestId: number, closed: bool
   }
 }
 
-export const SWEEP_LIMIT = 200;
+const SWEEP_LIMIT = 200;
 
 /**
  * Cron entry and backfill (idempotent): drops the value of every request that is no longer closed, then computes the
@@ -210,7 +210,7 @@ export async function sweepRequestValues(env: Env, now: number, limit = SWEEP_LI
 }
 
 /** The full sweep reads every closed request, so the cron runs it at most hourly; a capped run (backlog left) goes on. */
-export const SWEEP_GAP_MS = 60 * 60_000;
+const SWEEP_GAP_MS = 60 * 60_000;
 const SWEEP_KEY = 'request_value_sweep';
 
 /** Cron entry (RT-0524 review): the closing action writes the value at once; this repair pass needs no 5-minute pace. */

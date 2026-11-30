@@ -9,7 +9,7 @@ import type { Slice } from '../ai/codeLoop';
  * (state handed_off) and the request goes to the sessions as before.
  */
 
-export const MAX_SLICE_ATTEMPTS = 2;
+const MAX_SLICE_ATTEMPTS = 2;
 
 export interface ActivePlan { roundKey: string; slices: Slice[]; next: number; attempts: number }
 

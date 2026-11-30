@@ -14,12 +14,12 @@ import type { AccountDecision } from './wakeDecisionLog';
 export const CAP_FULL_KEY = 'dispatch_cap_full';
 
 /** Which sessions an account's cap is held against (capSessions): its own, those of its lane, or every cloud session. */
-export type CapScope = 'own' | 'lane' | 'all';
+type CapScope = 'own' | 'lane' | 'all';
 
 export interface CapHold { account: string; counted: number; starting: number; cap: number; cap_name: string; scope: CapScope }
 
 /** The setting that gave `target` its session cap at `now` (mirrors accountLanes.capacityOf). */
-export function capName(env: Env, target: Pick<FireTarget, 'name' | 'plan' | 'sessions'>, now: number): string {
+function capName(env: Env, target: Pick<FireTarget, 'name' | 'plan' | 'sessions'>, now: number): string {
   const id = accountIdOf(target.name);
   const raw = accountEnv(env, 'ROUTINE_SESSIONS', id);
   const until = accountEnv(env, 'ROUTINE_CAP_UNTIL', id);
@@ -27,7 +27,7 @@ export function capName(env: Env, target: Pick<FireTarget, 'name' | 'plan' | 'se
   return own ? (id === '1' ? 'ROUTINE_SESSIONS' : `ROUTINE_SESSIONS_${id}`) : `plan_capacity.${target.plan}`;
 }
 
-export function capScope(env: Env, name: FireTarget['name'], lane: LaneFilter): CapScope {
+function capScope(env: Env, name: FireTarget['name'], lane: LaneFilter): CapScope {
   if (isOverflow(env, name)) return 'own';
   const filter = asLane(lane);
   return filter.orgs === null && filter.projects === null && filter.skip.length === 0 ? 'all' : 'lane';

@@ -10,11 +10,11 @@ import { getSetting } from './settings';
  * result says which. It is shown beside the logged cost and never added to it: requests also log `ai` work, and the
  * owner decides later which of the two bills.
  */
-export const DEFAULT_AI_MIN_LIST_FACTOR = 0.3;
-export const DEFAULT_AI_PLAN_CAP_USD = 200;
-export const SETTING_KEYS = { usd_vnd: 'cost_usd_vnd', min_factor: 'cost_ai_min_list_factor', cap_usd: 'cost_ai_plan_cap_usd' } as const;
+const DEFAULT_AI_MIN_LIST_FACTOR = 0.3;
+const DEFAULT_AI_PLAN_CAP_USD = 200;
+const SETTING_KEYS = { usd_vnd: 'cost_usd_vnd', min_factor: 'cost_ai_min_list_factor', cap_usd: 'cost_ai_plan_cap_usd' } as const;
 
-export interface Valued { value: number; from: string }
+interface Valued { value: number; from: string }
 export interface MeasuredAi {
   total_vnd: number;
   by_org: Record<string, number>;

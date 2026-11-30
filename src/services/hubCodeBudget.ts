@@ -10,14 +10,14 @@ import { getSetting } from './settings';
 
 export interface CodeBudget { steps: number; minutes: number; usd: number }
 
-export const CODE_BUDGET_KEY = 'hub_code_budget';
-export const JOBS_PER_RUN_KEY = 'hub_code_jobs_per_run';
+const CODE_BUDGET_KEY = 'hub_code_budget';
+const JOBS_PER_RUN_KEY = 'hub_code_jobs_per_run';
 export const DEFAULT_CODE_BUDGET: Readonly<CodeBudget> = Object.freeze({ steps: 60, minutes: 45, usd: 10 });
 // RT-1624: ceilings raised with the runner (performance-4x, 8 jobs) and the top model.
 export const CODE_BUDGET_CEILING: Readonly<CodeBudget> = Object.freeze({ steps: 200, minutes: 120, usd: 40 });
 const FLOOR: Readonly<CodeBudget> = Object.freeze({ steps: 4, minutes: 2, usd: 0.1 });
-export const DEFAULT_JOBS_PER_RUN = 4;
-export const JOBS_PER_RUN_CEILING = 8;
+const DEFAULT_JOBS_PER_RUN = 4;
+const JOBS_PER_RUN_CEILING = 8;
 
 const pick = (value: unknown, key: keyof CodeBudget): number => {
   const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;

@@ -70,7 +70,7 @@ export function fromForcedTool(text: string): string | null {
 }
 
 /** The model a gateway call runs on: Kiro's haiku (4.5) is too weak for the hub's prompts, so it answers with sonnet. */
-export const GATEWAY_STRONG_MODEL = 'claude-sonnet-5-5';
+const GATEWAY_STRONG_MODEL = 'claude-sonnet-5-5';
 
 /** The body with a haiku model swapped for GATEWAY_STRONG_MODEL; any other body (or unreadable one) comes back as is. */
 export function upgradeModel(body: string): string {

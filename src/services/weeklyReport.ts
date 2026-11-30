@@ -24,9 +24,9 @@ import { getSetting, setSetting } from './settings';
  * titles only, masked; never descriptions, comments, requester or tenant names.
  */
 
-export const REPORT_HOUR = 8;
-export const TOP_ITEMS = 5;
-export const MAX_ATTEMPTS = 3;
+const REPORT_HOUR = 8;
+const TOP_ITEMS = 5;
+const MAX_ATTEMPTS = 3;
 const DONE_KEY = 'weekly_report_done';
 const ERROR_KEY = 'weekly_report_errors';
 const ROWS_MAX = 2000;
@@ -62,7 +62,7 @@ export function maskPii(text: string, names: readonly string[] = []): string {
 
 // ---------- figures ----------
 
-export interface TopItem { code: string; title: string; hours_saved: number; incidents_avoided: number; revenue_protected_vnd: number }
+interface TopItem { code: string; title: string; hours_saved: number; incidents_avoided: number; revenue_protected_vnd: number }
 export interface WeeklyFigures {
   week: string; from: string; to: string;
   /** null = every project (owner); otherwise the partner organisation. */
@@ -188,7 +188,7 @@ export function acceptNarrative(text: string): string | null {
   return clean;
 }
 
-export function templateNarrative(f: WeeklyFigures): string {
+function templateNarrative(f: WeeklyFigures): string {
   const parts = ['Báo cáo tuần do hệ thống tự lập theo mẫu. Mọi con số ở bảng dưới được tính từ dữ liệu đã lưu, giá trị theo mô hình ước lượng công khai.'];
   if (f.closed === 0) parts.push('Tuần này không có yêu cầu nào đóng.');
   if (f.autonomy.reopen_rate !== null && f.autonomy.reopen_rate > 0.2) parts.push('Tỉ lệ mở lại cao hơn mức một phần năm: cần xem lại chất lượng bàn giao.');
@@ -208,7 +208,7 @@ const SYSTEM = [
   UNTRUSTED_RULE,
 ].join(' ');
 
-export function narrativePrompt(f: WeeklyFigures): string {
+function narrativePrompt(f: WeeklyFigures): string {
   const { top, ...rest } = f;
   return [
     `Báo cáo tuần ${f.week} cho ${f.org === null ? 'chủ dự án (mọi dự án)' : 'một tổ chức đối tác (chỉ dự án của họ)'}.`,
@@ -236,7 +236,7 @@ async function writeNarrative(env: Env, f: WeeklyFigures, client: OpsClient | nu
 
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
-export function reportText(f: WeeklyFigures, narrative: string, url: string): { subject: string; text: string; html: string } {
+function reportText(f: WeeklyFigures, narrative: string, url: string): { subject: string; text: string; html: string } {
   const rows = figureRows(f);
   const subject = `Báo cáo tuần ${f.week} · Request Tracking`;
   const text = [narrative, '', ...rows.map(([k, v]) => `- ${k}: ${v}`), '', `Cách tính từng con số: ${url}`].join('\n');

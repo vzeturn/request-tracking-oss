@@ -21,7 +21,7 @@ export const SPLIT_FAILED_EVENT = 'partner_check_split_failed';
 /** Mirrors workflow's self-check: what was verified, what is left to a person, whether it closes. */
 export interface SelfCheck { verification: string; partnerCheck: string; closes: boolean }
 export interface SplitPlan { check: SelfCheck; partnerCheck: string }
-export interface SplitEvent { kind: string; detail: string }
+interface SplitEvent { kind: string; detail: string }
 export interface SplitOutcome { check: SelfCheck; childId: number | null; events: SplitEvent[] }
 export interface SplitDeps {
   createRequest: (ctx: Ctx, raw: unknown, options?: CreateOptions) => Promise<Pick<RequestDetail, 'id'>>;

@@ -19,10 +19,10 @@ import { getSetting } from './settings';
  * watcher starts one session exactly as before. `daily_cap` (default 1, at most 3) stays 1 until the ledger shows a win.
  */
 export const F4_SETTING = 'orca_f4_enabled';
-export const MIN_VARIANTS = 2;
-export const MAX_VARIANTS = 3;
-export const DEFAULT_DAILY_CAP = 1;
-export const MAX_DAILY_CAP = 3;
+const MIN_VARIANTS = 2;
+const MAX_VARIANTS = 3;
+const DEFAULT_DAILY_CAP = 1;
+const MAX_DAILY_CAP = 3;
 const MODELS = new Set(['sonnet', 'opus']);
 const EFFORTS = new Set(['low', 'medium', 'high', 'xhigh']);
 const VARIANT = /^([a-z]+)\/([a-z]+)$/;
@@ -94,7 +94,7 @@ function compareResults(a: VariantResult, b: VariantResult): number {
 }
 
 /** All variants best first by the rubric. */
-export function rankResults(results: VariantResult[]): VariantResult[] {
+function rankResults(results: VariantResult[]): VariantResult[] {
   return [...results].sort(compareResults);
 }
 
@@ -124,7 +124,7 @@ const minutes = (seconds: number): number => Math.round(seconds / 60);
 const testsOf = (r: VariantResult): string => (r.failed ? `lỗi: ${cell(r.failed)}` : r.testsGreen ? 'xanh' : 'đỏ');
 
 /** The comparison table posted on the request (Vietnamese, like every request comment). */
-export function compareTable(ranked: VariantResult[], winner: VariantResult): string {
+function compareTable(ranked: VariantResult[], winner: VariantResult): string {
   const rows = ranked.map((r) =>
     `| ${cell(r.variant)} | ${testsOf(r)} | ${r.diffLines} | ${r.costUsd.toFixed(2)} | ${minutes(r.seconds)} | ${r === winner ? 'thắng' : 'thua'} |`);
   return ['| Biến thể | Test | Dòng diff | ≈$ | Phút | Kết quả |', '|---|---|---|---|---|---|', ...rows].join('\n');

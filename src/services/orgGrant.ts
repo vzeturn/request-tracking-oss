@@ -14,7 +14,7 @@ const SECRET_NAME = /^[A-Z][A-Z0-9_]{2,}$/;
 
 export interface OrgSupply { supplied: string[]; projects: string[]; left: string[] }
 
-export async function orgProjects(ctx: Ctx, projectId: string): Promise<string[]> {
+async function orgProjects(ctx: Ctx, projectId: string): Promise<string[]> {
   const { results } = await ctx.env.DB.prepare(
     `SELECT p.id FROM projects p WHERE p.org = (SELECT org FROM projects WHERE id = ?) AND p.active = 1
        AND (p.id = ? OR EXISTS (SELECT 1 FROM cloud_kits k WHERE k.project_id = p.id)) ORDER BY p.id`,

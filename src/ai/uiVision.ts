@@ -13,15 +13,15 @@ import type { Rubric, Scheme, ViewportName } from '../services/uiCheck';
  * verdict part is then `not_run`, never a pass.
  */
 
-export interface VisionRequest { imageBase64: string; rubric: Rubric; page: string; viewport: ViewportName; scheme: Scheme }
-export type VisionOutcome =
+interface VisionRequest { imageBase64: string; rubric: Rubric; page: string; viewport: ViewportName; scheme: Scheme }
+type VisionOutcome =
   | { ok: true; scores: Record<string, unknown>; summary: string; costUsd: number; model: string }
   | { ok: false; reason: 'no_key' | 'budget' | 'error' | 'unreadable'; detail: string; costUsd: number };
 export type VisionFn = (request: VisionRequest) => Promise<VisionOutcome>;
 
 const MAX_OUTPUT_TOKENS = 700;
 
-export function visionPrompt(request: VisionRequest): { system: string; text: string } {
+function visionPrompt(request: VisionRequest): { system: string; text: string } {
   const criteria = request.rubric.criteria.map((c) => `- ${c.id}: ${c.label}`).join('\n');
   return {
     system:

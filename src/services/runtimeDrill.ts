@@ -13,12 +13,12 @@ import { countAttempt } from './sessionRuntime';
 export const DRILL_EVERY_MS = 7 * 86_400_000;
 /** A drill no machine finished this long after it was filed has failed (the iMac may sleep overnight). */
 export const DRILL_TIMEOUT_MS = 12 * 3600_000;
-export const DRILL_PROJECT = 'request-tracking';
+const DRILL_PROJECT = 'request-tracking';
 const DRILLER: Actor = { kind: 'agent', id: 'system:runtime-drill', name: 'Trợ lý AI (chạy thử dự phòng)', source: 'mcp' };
 const DONE = ['delivered', 'accepted'];
 const DEAD = ['rejected', 'cancelled'];
 
-export const drillDescription = (): string => [
+const drillDescription = (): string => [
   'Việc chạy thử tự động đường dự phòng của phiên AI (RT-0508): phiên trên máy theo watcher phải nhận và làm xong được việc này.',
   'Phiên nhận việc chỉ cần: start_work, rồi deliver với solution "Chạy thử đường dự phòng", result "Phiên trên máy nhận và làm xong việc thử"',
   'và verification ghi tên máy + thời điểm nhận việc. Không sửa mã, không commit, không deploy.',
@@ -76,7 +76,7 @@ export async function runRuntimeDrill(env: Env, now: number): Promise<DrillRun> 
 }
 
 /** Files the drill request and its record; returns the request id. */
-export async function fileDrill(env: Env, now: number): Promise<number> {
+async function fileDrill(env: Env, now: number): Promise<number> {
   const pending: Promise<unknown>[] = [];
   const day = new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
   const created = await createRequest(systemCtx(env, DRILLER, pending), {

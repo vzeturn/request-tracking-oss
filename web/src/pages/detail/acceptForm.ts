@@ -7,7 +7,7 @@ import type { Key, Vars } from '../../i18n';
  * and the rules the server applies, so the form can say what is missing before anything is sent.
  */
 
-export interface CriterionCheck { met: boolean; note: string }
+interface CriterionCheck { met: boolean; note: string }
 export interface AcceptDraft {
   place: string;
   checks: CriterionCheck[];
@@ -28,7 +28,7 @@ export interface AcceptPayload {
   attachment_ids?: string[];
 }
 
-export const PLACE_MIN = 3;
+const PLACE_MIN = 3;
 /** The server keeps an action note to this many characters. */
 export const NOTE_MAX = 5000;
 

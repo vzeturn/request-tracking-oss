@@ -3,7 +3,7 @@ import { RULES, availableActions, type ActorKind, type CommentDto, type Priority
 /** How long a change can be taken back before it is sent (RT-0366 L2). */
 export const UNDO_MS = 5_000;
 
-export type DeferredState = 'pending' | 'committing' | 'done' | 'undone' | 'failed';
+type DeferredState = 'pending' | 'committing' | 'done' | 'undone' | 'failed';
 
 export interface DeferredOptions<R> {
   delayMs?: number;

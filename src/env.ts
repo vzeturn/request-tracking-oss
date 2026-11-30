@@ -209,7 +209,6 @@ export interface Env {
   /** Model of the intake assistant that drafts requests from a conversation, and of the document splitter. Unset: routed (src/ai/models.ts). */
   INTAKE_MODEL?: string;
   /** Assistant turns one person may use per day. Default 60. */
-  INTAKE_DAILY_TURNS?: string;
   /** Model for the customer web lookup (RT-0321). Default claude-haiku-5-5 (cheap tier, ADR 0064). */
   CUSTOMER_MODEL?: string;
   /**

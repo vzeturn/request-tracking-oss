@@ -24,7 +24,7 @@ declare module '../env' {
  * masked; Sentry's own scrubber already ran. Capped per sweep. Nothing here calls a model.
  */
 
-export const SENTRY_MAX_ISSUES = 10;
+const SENTRY_MAX_ISSUES = 10;
 export const SENTRY_MAX_NEW = 3;
 const MAX_FRAMES = 6;
 const FETCH_MS = 10_000;

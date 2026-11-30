@@ -23,12 +23,12 @@ export interface ExpiryPolicy {
   alert_before_days: number;
 }
 
-export const POLICY_KEY = 'kit_expiry_policy';
+const POLICY_KEY = 'kit_expiry_policy';
 export const DEFAULT_POLICY: ExpiryPolicy = { renew_before_days: 30, min_valid_days: 90, alert_before_days: 30 };
 const DAY_MS = 86_400_000;
 
 /** Keys a provider can verify with one read-only call (see probeProviderKey). */
-export const PROVIDER_KEY = /^(DISCORD_BOT_TOKEN|ANTHROPIC_API_KEY(_[A-Z0-9_]+)?|POSTHOG_PERSONAL_API_KEY(_[A-Z0-9_]+)?|STRIPE_SECRET_KEY)$/;
+const PROVIDER_KEY = /^(DISCORD_BOT_TOKEN|ANTHROPIC_API_KEY(_[A-Z0-9_]+)?|POSTHOG_PERSONAL_API_KEY(_[A-Z0-9_]+)?|STRIPE_SECRET_KEY)$/;
 /** Tails of names that are identifiers or notes, never a credential. */
 const HARMLESS_TAIL = /(_HOWTO|_NOTE|_PATH|_LAYOUT|_FORMAT|_FINGERPRINT|_ID|_IDS|_EMAIL|_REGION|_TAG|_APP|_DATABASES)$/;
 /** Anything that can carry a credential, wherever the word sits (a URL with a password counts). */

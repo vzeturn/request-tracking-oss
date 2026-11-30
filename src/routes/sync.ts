@@ -69,7 +69,7 @@ syncApi.all('*', (c) => c.json({ code: 'NOT_FOUND', message: 'Không có đườ
  * `/sync/bootstrap.sh` and `/sync/hubsync.py` (no secrets) let a blank Mac start. They live in R2 under
  * `sync/public/<name>`, uploaded at release time by the agent slice (`wrangler r2 object put`); 404 until then.
  */
-export const PUBLIC_SYNC_FILES: Record<string, string> = {
+const PUBLIC_SYNC_FILES: Record<string, string> = {
   'bootstrap.sh': 'text/x-shellscript; charset=utf-8',
   'hubsync.py': 'text/x-python; charset=utf-8',
 };

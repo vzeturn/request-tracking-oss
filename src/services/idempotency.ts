@@ -3,7 +3,7 @@ import { AppError, invalid, nowIso, type Env } from '../env';
 
 const KEY = /^[A-Za-z0-9_.:-]{8,128}$/;
 /** How long a key is remembered; older rows are pruned on the next keyed write. */
-export const IDEMPOTENCY_TTL_MS = 24 * 3600_000;
+const IDEMPOTENCY_TTL_MS = 24 * 3600_000;
 
 /** JSON with object keys sorted at every level, so the same payload always hashes the same. */
 function stableJson(value: unknown): string {

@@ -43,7 +43,7 @@ export const signalPrompt = (snapshot: string, open = ''): string =>
 
 /** One open incident as the judge sees it: the hub's own line, the title framed as data (it may echo console text). */
 export interface OpenIncident { project: string; code: string; signal: string; title: string }
-export const openIncidentLines = (list: OpenIncident[]): string =>
+const openIncidentLines = (list: OpenIncident[]): string =>
   list.map((i) => `- ${i.project} ${i.code} ${i.signal ? `khoá "${i.signal}"` : 'chưa có khoá (đặt khoá mới)'}: ${untrusted('incident_title', i.title)}`).join('\n');
 
 /** One project's tool output as the judge reads it: the header is the hub's, the body is framed as data. */
@@ -51,7 +51,7 @@ export const signalBlock = (project: string, text: string): string =>
   // A line starting with "#" inside the output would read like the next project's header (RT-0515 case signals-06).
   `# ${project}\n${untrusted('console_signals', text.replace(/^(\s*)#/gm, '$1\\#'))}`;
 
-export const signalModel = (env: Env): string => modelFor(env, 'signals.judge');
+const signalModel = (env: Env): string => modelFor(env, 'signals.judge');
 
 export function judgeSignals(client: OpsClient, env: Env, snapshot: string, open: OpenIncident[] = []): Promise<ModelAnswer<SignalVerdict>> {
   return ask(client, signalModel(env), SYSTEM, signalPrompt(snapshot, openIncidentLines(open)), SignalVerdictSchema, 4_000);

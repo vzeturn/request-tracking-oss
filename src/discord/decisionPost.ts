@@ -47,7 +47,7 @@ export async function postDecisionCard(env: Env, id: number): Promise<void> {
 }
 
 /** Redraws a posted card in its current state (collapsed once answered or closed). */
-export async function refreshDecisionCard(env: Env, row: DecisionRow): Promise<void> {
+async function refreshDecisionCard(env: Env, row: DecisionRow): Promise<void> {
   if (!decisionCardsEnabled(env) || !row.discord_message_id) return;
   try {
     await discord(env, 'PATCH', `/channels/${row.discord_channel_id}/messages/${row.discord_message_id}`, messageOf(env, row));

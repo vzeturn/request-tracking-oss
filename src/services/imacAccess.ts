@@ -22,7 +22,7 @@ import { autonomyPause } from './autonomyPause';
  * Keys and key files still go through request_capability (ADR 0057).
  */
 
-export const IMAC_WAIT_PREFIX = '[chờ iMac cấp quyền]';
+const IMAC_WAIT_PREFIX = '[chờ iMac cấp quyền]';
 
 export interface ImacAccessInput { missing?: unknown; why?: unknown; project_id?: unknown; physical?: unknown; options?: unknown }
 /** How wide a decided grant is (RT-0864): set only by an answered decision card, never by a tool call's arguments. */
@@ -35,7 +35,7 @@ const text = (value: unknown, max: number): string => String(value ?? '').trim()
  * Org-level grants (RT-0704): a permission is granted for the whole organisation, not per project. A grant request the
  * org already has (open: reuse it; delivered/accepted: already given) answers the same ask from a sibling project.
  */
-export async function orgGrantFor(
+async function orgGrantFor(
   ctx: Ctx, projectId: string, missing: string[],
 ): Promise<{ id: number; open: boolean } | null> {
   const title = `Cấp cho trợ lý AI: ${missing.join(', ')}`;

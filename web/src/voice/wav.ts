@@ -1,5 +1,5 @@
 /** 16 kHz mono 16-bit PCM WAV: small enough for the 6 MB upload limit (90 s ≈ 2.9 MB) and what Whisper expects. */
-export const RATE = 16_000;
+const RATE = 16_000;
 
 export function encodeWav(samples: Float32Array, rate = RATE): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);

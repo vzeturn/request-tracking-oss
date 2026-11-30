@@ -19,7 +19,7 @@ const FINISHED = new Set(['delivered', 'accepted', 'cancelled', 'rejected']);
  */
 const DEFERRAL = /(tách\s+(thành|ra|việc|nhỏ)|\[tách việc\]|lần lượt|lượt\s+(này|sau|tới|tiếp)|phiên\s+(sau|tới|tiếp)|làm tiếp\s+(phần|ở|sau)|phần còn lại|để sau|hết\s+(thời gian|lượt)|tiếp tục\s+(với|phần|làm)|next\s+(pass|session|turn)|continue\s+(with|on)|split\s+(into|the work)|one at a time)/iu;
 /** How soon a self-deferral is due instead, by default; live: dispatch_tuning.self_deferral_due_minutes. */
-export const DEFERRAL_DUE_MS = DEFAULT_TUNING.self_deferral_due_minutes * 60_000;
+const DEFERRAL_DUE_MS = DEFAULT_TUNING.self_deferral_due_minutes * 60_000;
 export const DEFERRAL_PULLED_EVENT = 'deferral_pulled';
 
 /**

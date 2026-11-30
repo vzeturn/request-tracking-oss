@@ -11,9 +11,9 @@ import { TENANT_ID_RE } from './projectTenants';
 
 export const CUSTOMER_ID_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
 export const CONFIDENCE = ['confirmed', 'high', 'low'] as const;
-export type Confidence = (typeof CONFIDENCE)[number];
+type Confidence = (typeof CONFIDENCE)[number];
 export const STATUSES = ['draft', 'confirmed'] as const;
-export type CustomerStatus = (typeof STATUSES)[number];
+type CustomerStatus = (typeof STATUSES)[number];
 
 const TEXT = [
   'legal_name', 'brand', 'kind', 'tax_code', 'address', 'province', 'country', 'website', 'booking_url', 'timezone',
@@ -26,12 +26,12 @@ const PROPERTY_KEYS = ['name', 'kind', 'rooms', 'notes'] as const;
 export const PROFILE_FIELDS = [...TEXT, ...NUMBER, ...LIST, 'contacts', 'properties'] as const;
 export type ProfileField = (typeof PROFILE_FIELDS)[number];
 
-export type Contact = Partial<Record<(typeof CONTACT_KEYS)[number], string>>;
-export type Property = { name: string; kind?: string; rooms?: number; notes?: string };
-export type Profile = Partial<Record<(typeof TEXT)[number], string> & Record<(typeof NUMBER)[number], number> &
+type Contact = Partial<Record<(typeof CONTACT_KEYS)[number], string>>;
+type Property = { name: string; kind?: string; rooms?: number; notes?: string };
+type Profile = Partial<Record<(typeof TEXT)[number], string> & Record<(typeof NUMBER)[number], number> &
   Record<(typeof LIST)[number], string[]> & { contacts: Contact[]; properties: Property[] }>;
-export interface FieldSource { source: string; confidence: Confidence; by: string; at: string }
-export interface CustomerLink { project_id: string; tenant_id: string; tenant_name: string }
+interface FieldSource { source: string; confidence: Confidence; by: string; at: string }
+interface CustomerLink { project_id: string; tenant_id: string; tenant_name: string }
 export interface Customer {
   id: string;
   name: string;

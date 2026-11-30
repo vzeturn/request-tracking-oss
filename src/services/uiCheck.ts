@@ -17,9 +17,9 @@ export const isViewport = (value: unknown): value is ViewportName => typeof valu
 export const isScheme = (value: unknown): value is Scheme => value === 'light' || value === 'dark';
 
 /** Defaults of the verdict. A different value is an explicit choice of the caller, never a silent change here. */
-export const DEFAULT_PIXEL_COLOR_THRESHOLD = 0.1;
+const DEFAULT_PIXEL_COLOR_THRESHOLD = 0.1;
 export const DEFAULT_PIXEL_MAX_RATIO = 0.01;
-export const DEFAULT_VISION_PASS_SCORE = 70;
+const DEFAULT_VISION_PASS_SCORE = 70;
 
 // ---------------------------------------------------------------------------------------------------------- pixel diff
 
@@ -95,7 +95,7 @@ export function baselineAction(input: { explicit: unknown; exists: boolean }): B
 
 // ---------------------------------------------------------------------------------------------------------- rubric
 
-export interface RubricCriterion {
+interface RubricCriterion {
   id: string;
   label: string;
   /** Relative weight, > 0. */
@@ -118,7 +118,7 @@ export const DEFAULT_RUBRIC: Rubric = {
 const CRITERION_ID = /^[a-z][a-z0-9_-]{0,31}$/;
 
 /** Validates a caller-supplied rubric; returns the problems (empty = valid). Unknown keys are refused, not ignored. */
-export function rubricProblems(raw: unknown): string[] {
+function rubricProblems(raw: unknown): string[] {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return ['rubric must be an object {criteria, pass_score?}.'];
   const input = raw as Record<string, unknown>;
   const problems: string[] = [];
@@ -194,13 +194,13 @@ export function scoreRubric(rubric: Rubric, answer: Record<string, unknown>): Ru
 
 // ---------------------------------------------------------------------------------------------------------- axe
 
-export const IMPACTS = ['minor', 'moderate', 'serious', 'critical'] as const;
-export type Impact = (typeof IMPACTS)[number];
+const IMPACTS = ['minor', 'moderate', 'serious', 'critical'] as const;
+type Impact = (typeof IMPACTS)[number];
 /** Only these impacts fail a check (an allowlist: an impact axe adds later does not fail anything by accident). */
 const BLOCKING_IMPACTS: readonly Impact[] = ['serious', 'critical'];
 
 export interface AxeViolationInput { id?: unknown; impact?: unknown; help?: unknown; nodes?: unknown }
-export interface AxeViolation { id: string; impact: Impact; help: string; nodes: number }
+interface AxeViolation { id: string; impact: Impact; help: string; nodes: number }
 export interface AxeSummary {
   total: number;
   counts: Record<Impact, number>;
@@ -236,7 +236,7 @@ export function summariseAxe(violations: readonly AxeViolationInput[] | null | u
 export type Rating = 'good' | 'needs-improvement' | 'poor' | 'not_measured';
 export interface VitalsInput { lcp?: unknown; cls?: unknown; inp?: unknown }
 /** web.dev thresholds: [good upper bound, poor lower bound]; LCP and INP in milliseconds, CLS unitless. */
-export const VITAL_LIMITS = { lcp: [2500, 4000], cls: [0.1, 0.25], inp: [200, 500] } as const;
+const VITAL_LIMITS = { lcp: [2500, 4000], cls: [0.1, 0.25], inp: [200, 500] } as const;
 export type VitalName = keyof typeof VITAL_LIMITS;
 
 /** good when value <= good bound, poor when value > poor bound, needs-improvement between; no number = not_measured. */
@@ -272,7 +272,7 @@ export function summariseVitals(input: VitalsInput | null | undefined): VitalsSu
 
 // ---------------------------------------------------------------------------------------------------------- verdict
 
-export type PartStatus = 'pass' | 'fail' | 'not_run';
+type PartStatus = 'pass' | 'fail' | 'not_run';
 export type Verdict = 'pass' | 'fail' | 'incomplete';
 export interface VerdictParts { pixel: PartStatus; vision: PartStatus; axe: PartStatus; vitals: PartStatus }
 export interface VerdictInput {

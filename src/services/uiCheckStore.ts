@@ -15,7 +15,7 @@ import {
  */
 
 /** A PNG larger than this is refused (a 1440x900 page is far below it; the model also limits image size). */
-export const MAX_PNG_BYTES = 3 * 1024 * 1024;
+const MAX_PNG_BYTES = 3 * 1024 * 1024;
 const MAX_SHOTS = Object.keys(VIEWPORTS).length * SCHEMES.length;
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const SHA_RE = /^[0-9a-f]{64}$/;
@@ -187,7 +187,7 @@ function shotOf(raw: unknown, index: number): Promise<ShotInput> | ShotInput {
   return input.png_base64 === undefined || input.png_base64 === null ? finish(null) : decodePng(input.png_base64, `${at}.png_base64`).then(finish);
 }
 
-export interface ShotReport {
+interface ShotReport {
   viewport: ViewportName; scheme: Scheme; verdict: Verdict; parts: VerdictParts; reasons: string[];
   sha256: string | null; r2_key: string | null; diff_ratio: number | null; pixel_note: string | null;
   vision: { total: number; summary: string; missing: string[]; below_min: string[]; scores: Record<string, number> } | { not_run: string } ;

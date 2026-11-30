@@ -3,8 +3,6 @@ import type { Entry } from '../entry';
 /** The request list (pages/RequestList.tsx, pages/list/). */
 export const list = {
   'list.title': { en: 'Requests', vi: 'Yêu cầu' },
-  'list.fromDocs': { en: 'From a document', vi: 'Từ tài liệu' },
-  'list.byVoice': { en: 'Speak to create', vi: 'Nói để tạo' },
   'list.new': { en: 'New request', vi: 'Tạo yêu cầu' },
   'list.tiles': { en: 'Filter by state', vi: 'Lọc theo trạng thái' },
   'kpi.open': { en: 'Open', vi: 'Chưa xong' },

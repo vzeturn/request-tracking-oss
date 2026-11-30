@@ -10,7 +10,7 @@ import { normalizeSignal, type ParsedAlert } from './alertHooks';
  * alert, so a mute ends by itself; "end" stops it early. Rows are never deleted, so the history stays readable.
  */
 
-export const MAX_MUTE_DAYS = 30;
+const MAX_MUTE_DAYS = 30;
 const MIN_TENANT = 3;
 
 export interface SignalMute {

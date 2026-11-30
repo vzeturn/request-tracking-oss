@@ -2,15 +2,15 @@
 // versions. The hub never sees a secret: it stores public age recipients, token hashes and opaque age bundles.
 import { AppError, invalid, nowIso, safeEqual, type Env } from '../env';
 
-export const MAX_VAULT_BYTES = 95 * 1024 * 1024;
-export const KEEP_VERSIONS = 10;
-export const PENDING_HOURS = 24;
-export const ENROL_PER_HOUR = 5;
+const MAX_VAULT_BYTES = 95 * 1024 * 1024;
+const KEEP_VERSIONS = 10;
+const PENDING_HOURS = 24;
+const ENROL_PER_HOUR = 5;
 /** A claimed upload that never completed (the Worker died mid-upload) stops blocking new seals after this long. */
 const STUCK_UPLOAD_MS = 15 * 60_000;
-export const vaultKey = (version: number): string => `sync/vault/${version}.age`;
+const vaultKey = (version: number): string => `sync/vault/${version}.age`;
 
-export type DeviceStatus = 'pending' | 'approved' | 'revoked' | 'rejected';
+type DeviceStatus = 'pending' | 'approved' | 'revoked' | 'rejected';
 export interface DeviceRow {
   id: string; machine_id: string; name: string; hostname: string; arch: string; os_version: string;
   age_recipient: string; fingerprint: string; token_hash: string; status: DeviceStatus; created_at: string;
@@ -27,7 +27,7 @@ export async function sha256Hex(text: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const randomHex = (bytes: number): string =>
+const randomHex = (bytes: number): string =>
   [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /** First 16 hex of sha256(age recipient), grouped `abcd-ef01-2345-6789`: the device and the web page show the same. */

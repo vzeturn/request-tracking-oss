@@ -17,7 +17,7 @@ interface Command { id: string; label: Key; vars?: Vars; hint: Key; to: string }
 const MAX_CODE = 9_999_999;
 
 /** The palette's commands for a typed text: a request by code, the pages that match, and "Tìm: …" in the list. Pure. */
-export function commandsFor(text: string, pages: readonly NavItem[]): Command[] {
+function commandsFor(text: string, pages: readonly NavItem[]): Command[] {
   const query = text.trim();
   const found: Command[] = [];
   const code = /^(?:rt-?)?(\d{1,7})$/i.exec(query)?.[1];
@@ -52,7 +52,7 @@ export function usePaletteShortcut(open: () => void): void {
   }, []);
 }
 
-export const isMac = (): boolean => typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+const isMac = (): boolean => typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
 /** The visible entry point in the side rail. */
 export function PaletteButton({ onOpen }: { onOpen: () => void }) {

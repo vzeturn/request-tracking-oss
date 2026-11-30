@@ -11,11 +11,11 @@ import { assertAdmin, listSessionPeople, targetOrg, type SessionPerson } from '.
  */
 
 export interface AccessConsole { name: string; url: string }
-export interface AccessPerson extends SessionPerson { enrolled: boolean; last_login: string; consoles: AccessConsole[] }
+interface AccessPerson extends SessionPerson { enrolled: boolean; last_login: string; consoles: AccessConsole[] }
 export interface AccessPeople { configured: boolean; launcher_url: string; enrol_url: string; people: AccessPerson[] }
-export interface AccessSession { console: string; hostname: string; issued_at: string; expires_at: string }
-export interface LastSeen { at: string; country: string; methods: string[]; ip: string; warp: boolean }
-export interface FailedLogin { at: string; console: string }
+interface AccessSession { console: string; hostname: string; issued_at: string; expires_at: string }
+interface LastSeen { at: string; country: string; methods: string[]; ip: string; warp: boolean }
+interface FailedLogin { at: string; console: string }
 export interface AccessPersonDetail extends AccessPerson {
   launcher_url: string; enrol_url: string; last_seen: LastSeen | null; sessions: AccessSession[]; failed_logins: FailedLogin[];
 }

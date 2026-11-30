@@ -53,7 +53,7 @@ const JOB_FAILURES_KEY = 'job_failures';
 const JOB_FAILURES_KEPT = 30;
 const BLOCKER_DONE = ['delivered', 'accepted', 'rejected', 'cancelled'];
 
-export type Severity = 'high' | 'medium' | 'low';
+type Severity = 'high' | 'medium' | 'low';
 /** `fixing`: a fix was applied this round but a later round has not yet seen the request taken again (RT-1154). */
 export interface Finding { key: string; severity: Severity; title: string; detail: string; fixed: boolean; fixing?: boolean }
 

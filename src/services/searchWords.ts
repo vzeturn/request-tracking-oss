@@ -35,7 +35,7 @@ export interface ParsedFilter {
   /** Requests changed in the last N days. */
   updated_days?: number;
 }
-export type SearchReason = 'role' | 'no_key' | 'budget' | 'rate_limit' | 'day_cap' | 'invalid' | 'failed';
+type SearchReason = 'role' | 'no_key' | 'budget' | 'rate_limit' | 'day_cap' | 'invalid' | 'failed';
 export interface SearchParseResult {
   ok: boolean;
   /** Why the model was not used (when ok is false). */

@@ -22,7 +22,7 @@ const MAX_LINKS = 5;
 
 export interface PrefillSources { review: AcceptReviewDto | null; auto: AutoEvidenceItem[] }
 export interface Prefill { boxes: EvidenceItem[]; filled: number; complete: boolean }
-export interface PrefillEvent { kind: string; detail: string }
+interface PrefillEvent { kind: string; detail: string }
 export interface DeliveryEvidence { evidence: ParsedEvidence | null; events: PrefillEvent[] }
 
 /** Which criteria a gathered item can stand for: only criteria that speak of that kind of evidence. */

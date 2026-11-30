@@ -17,37 +17,37 @@ import { getSetting, setSetting } from './settings';
  */
 
 export const TREND_PROJECT = 'request-tracking';
-export const HORIZON_DAYS = 7;
-export const WINDOW_DAYS = 14;
+const HORIZON_DAYS = 7;
+const WINDOW_DAYS = 14;
 export const MIN_SAMPLES = 3;
 export const CERT_WARN_DAYS = 14;
-export const SAMPLE_RETENTION_DAYS = 90;
+const SAMPLE_RETENTION_DAYS = 90;
 const GB = 1024 ** 3;
 /** Workers Paid: 10 GB per D1 database. */
 export const D1_LIMIT_BYTES = 10 * GB;
 /** R2 storage included each month; above it the hub starts paying. */
-export const R2_FREE_BYTES = 10 * GB;
+const R2_FREE_BYTES = 10 * GB;
 /** Storage warns at this share of its limit, so there is time to act. */
 export const STORAGE_SHARE = 0.8;
 /** At most this many R2 list pages (1000 keys each) a day; a bigger bucket is unknown rather than a partial sum. */
-export const R2_MAX_PAGES = 50;
+const R2_MAX_PAGES = 50;
 /** Ops relay calls a day below which the error share says nothing. */
-export const MIN_PROXY_CALLS = 20;
-export const PROXY_ERROR_SHARE = 0.2;
-export const INCIDENTS_PER_DAY = 10;
+const MIN_PROXY_CALLS = 20;
+const PROXY_ERROR_SHARE = 0.2;
+const INCIDENTS_PER_DAY = 10;
 const DAY_KEY = 'trend_scan_day';
 const DAY_MS = 86_400_000;
 const VN_MS = 7 * 3600_000;
 
-export const METRICS = [
+const METRICS = [
   'd1_bytes', 'r2_bytes', 'tls_days_left', 'ai_daily_usd', 'cloud_month_usd', 'api_error_rate', 'ops_proxy_error_rate', 'incidents_per_day',
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
 /** A reading: a number, or why there is none. */
-export type Reading = { value: number } | { unknown: string };
+type Reading = { value: number } | { unknown: string };
 export interface Sample { day: string; value: number }
-export type Verdict = 'ok' | 'crosses' | 'not_enough_data' | 'unknown';
+type Verdict = 'ok' | 'crosses' | 'not_enough_data' | 'unknown';
 export interface MetricResult {
   metric: Metric; verdict: Verdict; samples: number; why?: string;
   value?: number; slope?: number; forecast?: number; threshold?: number;
@@ -163,7 +163,7 @@ async function incidents(env: Env, day: string): Promise<Reading> {
 }
 
 /** The tightest per-day share of the AI caps the hub knows (day, week / 7, month / 30). */
-export const aiDailyThreshold = (env: Env): number => Math.min(dailyCap(env), weeklyCap(env) / 7, monthlyAiCap(env) / 30);
+const aiDailyThreshold = (env: Env): number => Math.min(dailyCap(env), weeklyCap(env) / 7, monthlyAiCap(env) / 30);
 
 // ---------- samples ----------
 
@@ -216,7 +216,7 @@ const fmt = (metric: Metric, value: number): string => {
   return `${(value * 100).toFixed(3)}%`;
 };
 
-export function proposalOf(r: MetricResult, samples: Sample[]): Proposal {
+function proposalOf(r: MetricResult, samples: Sample[]): Proposal {
   const rows = samples.map((s) => `| ${s.day} | ${fmt(r.metric, s.value)} |`).join('\n');
   const facts = r.metric === 'tls_days_left'
     ? `- Còn lại: **${fmt(r.metric, r.value ?? 0)}**\n- Ngưỡng: **${CERT_WARN_DAYS} ngày**`

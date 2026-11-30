@@ -50,7 +50,7 @@ export function parseAssistJob(args: Record<string, unknown>): AssistJob {
 }
 
 /** What assist jobs spent since the start of the Vietnam day containing `now`. */
-export async function assistSpentToday(env: Env, now: number): Promise<number> {
+async function assistSpentToday(env: Env, now: number): Promise<number> {
   const row = await env.DB.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_usage WHERE kind = 'assist' AND created_at >= ?")
     .bind(dayStart(now)).first<{ usd: number }>();
   return row?.usd ?? 0;

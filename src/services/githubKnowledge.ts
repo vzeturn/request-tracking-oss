@@ -30,7 +30,7 @@ const clip = (text: string, limit: number): string => (text.length <= limit ? te
 interface TreeEntry { path: string; type: string }
 
 /** Top two levels, like the watcher: level-1 files, directories, and a file count for level-2 directories. */
-export function treeLines(entries: TreeEntry[], limit = 160): string[] {
+function treeLines(entries: TreeEntry[], limit = 160): string[] {
   const visible = (name: string): boolean => !name.startsWith('.') && !SKIP_DIRS.has(name);
   const blobs = entries.filter((e) => e.type === 'blob').map((e) => e.path);
   const dirs = new Set<string>();
@@ -63,7 +63,7 @@ export function treeLines(entries: TreeEntry[], limit = 160): string[] {
 }
 
 /** ADR titles from the file names (no per-file fetch): the last 60 of the first ADR folder that has any. */
-export function adrLines(entries: TreeEntry[]): string[] {
+function adrLines(entries: TreeEntry[]): string[] {
   for (const folder of ['docs/adr', 'docs/adrs', 'adr', 'docs/decisions']) {
     const names = entries
       .filter((e) => e.type === 'blob' && e.path.startsWith(`${folder}/`) && !e.path.slice(folder.length + 1).includes('/') && e.path.endsWith('.md'))
@@ -108,7 +108,7 @@ async function firstFile(api: Api, sha: string, names: string[], present: Set<st
 }
 
 /** (sha, snapshot) of one repository; null when its HEAD is the one already stored. */
-export async function buildSnapshot(repo: string, token: string, stored: string, now: number, fetcher: Fetcher): Promise<{ sha: string; text: string } | null> {
+async function buildSnapshot(repo: string, token: string, stored: string, now: number, fetcher: Fetcher): Promise<{ sha: string; text: string } | null> {
   const api = apiOf(repo, token, fetcher);
   const { default_branch: branch } = await api.json<{ default_branch: string }>('');
   const { sha } = await api.json<{ sha: string }>(`/commits/${encodeURIComponent(branch)}`);

@@ -27,9 +27,9 @@ import { ACCEPT_PROJECT_READS_PER_CHECK, ACCEPT_PROJECT_TOOL, acceptProjectTool 
 const MAX_CALLS = 6;
 const SERVER = 'project_admin';
 
-export const CRITERION_STATUS = ['met', 'not_met', 'needs_evidence', 'external'] as const;
+const CRITERION_STATUS = ['met', 'not_met', 'needs_evidence', 'external'] as const;
 export type CriterionStatus = (typeof CRITERION_STATUS)[number];
-export const PROVIDERS = ['team', 'partner', 'owner'] as const;
+const PROVIDERS = ['team', 'partner', 'owner'] as const;
 export type Provider = (typeof PROVIDERS)[number];
 export const VERDICTS = ['pass', 'missing_evidence', 'fail'] as const;
 export type Verdict = (typeof VERDICTS)[number];

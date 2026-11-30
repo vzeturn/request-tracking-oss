@@ -15,7 +15,7 @@ import { markImacOnlyProjects } from './imacOnlyProjects';
  */
 export type ImacState = 'online' | 'offline' | 'unknown';
 
-export async function imacState(env: Env, now: number, releaseMinutes: number): Promise<{ state: ImacState; quietMs: number }> {
+async function imacState(env: Env, now: number, releaseMinutes: number): Promise<{ state: ImacState; quietMs: number }> {
   const row = await env.DB.prepare('SELECT note, seen_at FROM machines WHERE id = ?').bind(IMAC_MACHINE)
     .first<{ note: string; seen_at: string }>();
   if (!row) return { state: 'unknown', quietMs: 0 };

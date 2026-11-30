@@ -1,0 +1,33 @@
+// knip (dead code / unused exports) for the Worker (src/), the SPA (web/) and the tooling scripts.
+// Run: pnpm knip. Everything listed under an ignore key carries its reason (RT-1685).
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": [
+    // src/index.ts (wrangler "main") and web/src/main.tsx (web/index.html) are found by knip's wrangler and vite plugins.
+    // Served as static files by name, never imported: service worker and the element picker.
+    "web/public/sw.js",
+    "web/public/pick-element.js",
+    // Command-line tools started by name (package.json scripts, shell scripts, launch agents, runbooks).
+    "scripts/**/*.{mjs,ts}",
+    // The code-runner container starts server.mjs (deploy/code-runner/Dockerfile).
+    "deploy/code-runner/server.mjs",
+    // k6 load script, piped into the k6 container by "pnpm load:smoke".
+    "load/hub-smoke.js",
+    "test/**/*.test.{ts,tsx}",
+    "e2e/**/*.spec.ts"
+  ],
+  "project": ["src/**/*.ts", "web/src/**/*.{ts,tsx}", "scripts/**/*.{mjs,ts}", "test/**/*.{ts,tsx}", "e2e/**/*.{ts,mjs}", "deploy/**/*.mjs", "load/**/*.js"],
+  "paths": { "@shared": ["src/shared.ts"] },
+  "ignoreIssues": {
+    // Kept byte-identical to src/observability/scrub.ts (test/sentry.test.ts), where the Worker tests import these exports.
+    "web/src/observability/scrub.ts": ["exports"]
+  },
+  // fly is the Fly.io CLI installed on the operator machine, not an npm package.
+  "ignoreBinaries": ["fly"],
+  "ignoreDependencies": [
+    // k6 built-in module, provided by the k6 container that runs load/hub-smoke.js.
+    "k6",
+    // Imported lazily by the operator-machine crawlers (scripts/demo-crawl, scripts/ui-check); it ships with @playwright/test.
+    "playwright"
+  ]
+}

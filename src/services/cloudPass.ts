@@ -24,7 +24,7 @@ import { effectiveKitNames, inheritedKitNames, sharedKitExists, sharedScopesOf }
  * back, and every change or read is logged by name in cloud_kit_log, never by value.
  */
 
-export const PASS_HOURS = 4;
+const PASS_HOURS = 4;
 const PREFIX = 'cp';
 const NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
 const MAX_KIT_BYTES = 64 * 1024;
@@ -42,7 +42,7 @@ const secretOf = (env: Env): string => {
 const agentOnly = (ctx: Ctx): void => {
   if (ctx.actor.kind !== 'agent' && ctx.actor.kind !== 'owner') throw forbidden();
 };
-export const kitAad = (projectId: string): string => `cloud-kit:${projectId}`;
+const kitAad = (projectId: string): string => `cloud-kit:${projectId}`;
 /**
  * Pulling values back is for the owner, the iMac watcher and cloud sessions (same authority as the iMac since RT-0451),
  * never the hub's own ops agent.
@@ -334,7 +334,7 @@ export async function cloudKitLog(ctx: Ctx, projectId: string, limit = 50): Prom
 const GH_KEYRING_PROJECT = 'request-tracking';
 
 /** Most names one cloud_secrets call may ask for (RT-1067). */
-export const MAX_SECRET_NAMES = 60;
+const MAX_SECRET_NAMES = 60;
 const SECRET_NAME = /^[A-Za-z0-9_]{1,128}$/;
 
 /** Validates the optional `names` filter of cloud_secrets (RT-1067); undefined = the whole kit, as before. */

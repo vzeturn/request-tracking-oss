@@ -11,8 +11,8 @@ import { usageOf, type UsageRecord } from './usage';
  * by field, so a malformed fact is dropped instead of reaching the registry.
  */
 
-export interface EnrichInput { name: string; website?: string; hint?: string }
-export interface EnrichedFact { field: string; value: unknown; source: string; confidence: 'high' | 'low' }
+interface EnrichInput { name: string; website?: string; hint?: string }
+interface EnrichedFact { field: string; value: unknown; source: string; confidence: 'high' | 'low' }
 export interface Enriched { name: string; aliases: string[]; facts: EnrichedFact[]; searches: number }
 export type Enricher = (input: EnrichInput) => Promise<Enriched>;
 
@@ -37,7 +37,7 @@ const VALUE: Record<string, z.ZodType> = {
     rooms: z.number().int().min(0).max(20000).optional(), notes: z.string().max(500).optional(),
   })).max(30),
 };
-export const ENRICH_FIELDS = Object.keys(VALUE);
+const ENRICH_FIELDS = Object.keys(VALUE);
 
 const Answer = z.object({
   name: z.string().trim().min(1).max(200),

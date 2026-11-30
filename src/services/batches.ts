@@ -25,7 +25,7 @@ import { gateOf, gateOfTier, gateText, noteUsedModel } from './workRouting';
 
 /** One session works one request (owner 2026-11-23): a long batch kept every request waiting and a limit hit stranded them all. */
 export const BATCH_SIZE = 1;
-export interface BatchItem extends Granted { title: string }
+interface BatchItem extends Granted { title: string }
 export type BatchResult =
   | { state: 'idle'; reason: string }
   | { state: 'batch'; batch_id: number; project: string; project_id: string; github: string; lead_brief: string; items: BatchItem[]; lean?: boolean };
@@ -43,7 +43,7 @@ async function scopesOf(env: Env, ids: number[]): Promise<Map<number, string[]>>
 const moduleOf = (path: string): string => path.replace(/^\.?\//, '').split('/').slice(0, 2).join('/');
 
 /** Estimated effort of a request in minutes: its own estimate, else the tuning's default. */
-export const effortMinutes = (c: Candidate, fallback: number): number =>
+const effortMinutes = (c: Candidate, fallback: number): number =>
   typeof c.estimate_hours === 'number' && c.estimate_hours > 0 ? Math.round(c.estimate_hours * 60) : fallback;
 
 /**
@@ -79,7 +79,7 @@ export function pickByContext(
 }
 
 /** Whether `next` may join the requests already picked: no wait between them, no overlap of their last declared scopes. */
-export function conflicts(next: Candidate, picked: Candidate[], scopes: Map<number, string[]>): boolean {
+function conflicts(next: Candidate, picked: Candidate[], scopes: Map<number, string[]>): boolean {
   const mine = scopes.get(next.id) ?? [];
   return picked.some((other) => next.waiting_blocked_by === other.id || other.waiting_blocked_by === next.id
     || overlapOf(mine, scopes.get(other.id) ?? []).length > 0);
@@ -139,12 +139,12 @@ export async function dispatchBatch(
 }
 
 /** Takes a request out of its active batch (it goes back to the queue on its own claim and lease). */
-export async function leaveBatch(env: Env, requestId: number, now: number): Promise<void> {
+async function leaveBatch(env: Env, requestId: number, now: number): Promise<void> {
   await env.DB.prepare('UPDATE batch_items SET active = 0, released_at = ? WHERE request_id = ? AND active = 1')
     .bind(new Date(now).toISOString(), requestId).run();
 }
 
-export function leadBrief(projectName: string, items: BatchItem[], signals = '', silentMinutes = DEFAULT_TUNING.batch_silent_minutes): string {
+function leadBrief(projectName: string, items: BatchItem[], signals = '', silentMinutes = DEFAULT_TUNING.batch_silent_minutes): string {
   // RT-0503: titles are partner text, framed as data.
   const list = `${untrusted('request_titles', items.map((i) => `- ${i.code}: ${i.title}`).join('\n'))}\n${UNTRUSTED_RULE}`;
   // RT-0670: the hub's model route per request (from hub data, not partner text).
@@ -182,7 +182,7 @@ export function leadBrief(projectName: string, items: BatchItem[], signals = '',
 }
 
 /** Lead brief of a lean session (RT-0858): the route, gate and review protocol only; each item's brief has the rest. */
-export function leadBriefLean(projectName: string, items: BatchItem[], signals = ''): string {
+function leadBriefLean(projectName: string, items: BatchItem[], signals = ''): string {
   const list = `${untrusted('request_titles', items.map((i) => `- ${i.code}: ${i.title}`).join('\n'))}\n${UNTRUSTED_RULE}`;
   const routes = items.map((i) => `- ${i.code}: tier ${i.route.tier}, implementer ${i.route.model}/${i.route.effort}, reviewer ${i.route.reviewer}` +
     `${i.route.lead_may_do ? ', lead may do it' : ', subagent required'}; ${gateText(gateOfTier(i.route.tier))}`).join('\n');
@@ -229,7 +229,7 @@ export async function recordReview(ctx: Ctx, requestId: number, raw: Partial<Rev
 }
 
 /** The hub's own answer to repeated review failures (RT-1048): change the approach, do not ask the owner. */
-export const ESCALATE_REVIEW = 'Review failed repeatedly: do not ask the owner. Change approach now: re-read the findings, cut the work into smaller slices, '
+const ESCALATE_REVIEW = 'Review failed repeatedly: do not ask the owner. Change approach now: re-read the findings, cut the work into smaller slices, '
   + 'give the fix to an opus/high implementer and review with a fresh opus reviewer; record the decision in a comment.';
 
 /** Why a request may not be delivered yet: in an active batch without a passing last review. '' when it may. */

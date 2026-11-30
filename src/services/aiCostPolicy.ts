@@ -16,9 +16,9 @@ import type { WorkEffort, WorkRoute } from './workRouting';
 
 export const SETTING_AI_COST_POLICY = 'ai_cost_policy';
 export type PolicyMode = 'off' | 'shadow' | 'on';
-export type Lever = 'idle_check' | 'opus_cap' | 'reopen_effort';
-export const LEVERS: readonly Lever[] = ['idle_check', 'opus_cap', 'reopen_effort'];
-export const POLICY_DEFAULTS = { reopen_rate: 0.25, min_samples: 5, window_days: 30 } as const;
+type Lever = 'idle_check' | 'opus_cap' | 'reopen_effort';
+const LEVERS: readonly Lever[] = ['idle_check', 'opus_cap', 'reopen_effort'];
+const POLICY_DEFAULTS = { reopen_rate: 0.25, min_samples: 5, window_days: 30 } as const;
 const ON_DAYS_DEFAULT = 30;
 const DAYS_MAX = 90;
 const DAY_MS = 86_400_000;
@@ -73,7 +73,7 @@ export async function costPolicy(env: Env, now: number): Promise<CostPolicy> {
 
 export interface CostPolicyStatus extends CostPolicy { prone_classes: Array<{ key: string; n: number; rate: number }> }
 
-export async function costPolicyStatus(env: Env, now: number): Promise<CostPolicyStatus> {
+async function costPolicyStatus(env: Env, now: number): Promise<CostPolicyStatus> {
   const policy = await costPolicy(env, now);
   const stats = classStats(await reopenRows(env, now, policy.window_days), policy.min_samples);
   const prone = [...stats].filter(([, s]) => s.rate >= policy.reopen_rate).map(([key, s]) => ({ key, n: s.n, rate: Math.round(s.rate * 100) / 100 }));

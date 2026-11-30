@@ -2,7 +2,10 @@ import puppeteer from '@cloudflare/puppeteer';
 import type { Env } from '../env';
 import { createCaptureSession, revokeSession } from '../sessions';
 import { testAccount, type ShotRole, type ShotViewport } from './roleShot';
-import { SAMPLE_REQUEST } from './voiceShot';
+
+/** A complete sample request, so a single assistant turn usually has enough to show the card. */
+export const SAMPLE_REQUEST = 'Dự án Request Tracking, báo lỗi: trên trang Yêu cầu, bộ lọc theo dự án không giữ lựa chọn sau khi tải lại trang. '
+  + 'Mong muốn: tải lại vẫn giữ dự án đã chọn. Ưu tiên bình thường. Tiêu chí: chọn dự án, tải lại trang, bộ lọc vẫn là dự án đó.';
 
 /**
  * Screenshots of the chat intake page (/chat, ADR 0063) of the running hub for the acceptance check (RT-0401, for
@@ -26,7 +29,7 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 390,
 const LOAD_MS = 20_000;
 const TURN_MS = 45_000;
 
-export interface ChatObservation {
+interface ChatObservation {
   log_tail: string; draft_card: boolean; pending_card: boolean; gaps: string; error: string;
   /** Chat calls the page made during the shot and their HTTP status. */
   calls: Array<{ path: string; status: number }>;

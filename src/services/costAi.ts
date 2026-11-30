@@ -13,7 +13,7 @@ import type { StatementIn, StatementLineIn } from './costModel';
  *   It replaces the statement's AI line and is billed like it: a project whose statement lines are all waived (package)
  *   stays waived; any other project, SR's own included, is charged.
  */
-export const AI_ITEM = 'Chi phí trí tuệ nhân tạo (AI) — theo mức sử dụng';
+const AI_ITEM = 'Chi phí trí tuệ nhân tạo (AI) — theo mức sử dụng';
 const isAiLine = (line: StatementLineIn): boolean => line.item.startsWith('Chi phí trí tuệ nhân tạo');
 
 const HUB_PROJECT = 'request-tracking';

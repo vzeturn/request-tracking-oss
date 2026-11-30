@@ -16,10 +16,10 @@ export type ToolContent =
 
 /** Raw bytes per binary part (about 4 MB once in base64), small enough for one JSON-RPC answer. */
 export const PART_BYTES = 3 * 1024 * 1024;
-export const INLINE_IMAGE_BYTES = 4 * 1024 * 1024;
+const INLINE_IMAGE_BYTES = 4 * 1024 * 1024;
 const TEXT_CHARS = 60_000;
 
-export function toBase64(bytes: Uint8Array): string {
+function toBase64(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);

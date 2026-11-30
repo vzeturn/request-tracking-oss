@@ -18,16 +18,16 @@ export const DEFAULT_TARGETS = { availability: 0.995, p95_ms: 1500, error_rate: 
 /** A week with fewer probes than this is too thin to spend a budget (one blip is noise). */
 export const MIN_PROBES = 12;
 /** Log lines needed before the log error ratio is trusted over the probe failure ratio. */
-export const MIN_LOG_LINES = 20;
+const MIN_LOG_LINES = 20;
 /** Allowed share of probes slower than the p95 target. */
 const SLOW_ALLOWED = 0.05;
 const PROBE_TIMEOUT_MS = 8_000;
 const MAX_URLS = 40;
 const KEEP_DAYS = 35;
 const DAY = 86_400_000;
-export const SLO_ACTOR: Actor = { kind: 'agent', id: 'system:slo', name: 'AI hub (SLO)', source: 'mcp' };
+const SLO_ACTOR: Actor = { kind: 'agent', id: 'system:slo', name: 'AI hub (SLO)', source: 'mcp' };
 /** Request types that are new feature work; bugs, reports, data and questions always flow (they are how reliability gets fixed). */
-export const FEATURE_TYPES = ['feature', 'change', 'ui', 'integration'];
+const FEATURE_TYPES = ['feature', 'change', 'ui', 'integration'];
 
 /** SQL guard for dispatch candidates (alias r): false for approved feature work of a project whose budget is spent. */
 export const SLO_ALLOWS = `NOT (r.status = 'approved' AND r.unblocker = 0 AND r.type IN (${FEATURE_TYPES.map((t) => `'${t}'`).join(', ')})
@@ -35,9 +35,9 @@ export const SLO_ALLOWS = `NOT (r.status = 'approved' AND r.unblocker = 0 AND r.
 
 export interface Targets { availability: number; p95_ms: number; error_rate: number }
 interface Sample { source: string; ok: number; latency_ms: number | null; lines: number; errors: number }
-export interface Measure { probes: number; availability: number | null; p95_ms: number | null; error_rate: number | null; error_source: 'logs' | 'probes' | null; log_lines: number }
+interface Measure { probes: number; availability: number | null; p95_ms: number | null; error_rate: number | null; error_source: 'logs' | 'probes' | null; log_lines: number }
 export interface Consumed { availability: number; latency: number; errors: number; max: number }
-export type SloState = 'no_data' | 'ok' | 'warn' | 'exhausted';
+type SloState = 'no_data' | 'ok' | 'warn' | 'exhausted';
 export interface ProjectSloRow {
   project_id: string; name: string; targets: Targets; week: string; state: SloState;
   d7: Measure; week_measure: Measure; consumed: Consumed; blocked: boolean; block_since: string; reliability_request: string; simulated: boolean;
@@ -58,7 +58,7 @@ export function percentile95(values: number[]): number | null {
   return sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)] ?? null;
 }
 
-export function measure(samples: Sample[]): Measure {
+function measure(samples: Sample[]): Measure {
   const probes = samples.filter((s) => s.source === 'probe');
   const logs = samples.filter((s) => s.source === 'log');
   const okProbes = probes.filter((s) => s.ok === 1);
@@ -86,7 +86,7 @@ export function consume(samples: Sample[], targets: Targets): Consumed {
   return { availability, latency, errors, max: Math.max(availability, latency, errors) };
 }
 
-export const stateOf = (c: Consumed, probes: number): SloState => (probes === 0 ? 'no_data' : c.max >= 1 ? 'exhausted' : c.max >= 0.5 ? 'warn' : 'ok');
+const stateOf = (c: Consumed, probes: number): SloState => (probes === 0 ? 'no_data' : c.max >= 1 ? 'exhausted' : c.max >= 0.5 ? 'warn' : 'ok');
 
 async function targetsOf(env: Env, projectId: string): Promise<Targets> {
   const row = await env.DB.prepare('SELECT availability, p95_ms, error_rate FROM project_slo WHERE project_id = ?').bind(projectId).first<Targets>();
@@ -94,7 +94,7 @@ async function targetsOf(env: Env, projectId: string): Promise<Targets> {
 }
 
 /** Every active project gets its default targets once; existing targets are never touched. */
-export async function ensureTargets(env: Env, now: number): Promise<number> {
+async function ensureTargets(env: Env, now: number): Promise<number> {
   const r = await env.DB.prepare(
     `INSERT OR IGNORE INTO project_slo (project_id, availability, p95_ms, error_rate, updated_at)
      SELECT id, ?, ?, ?, ? FROM projects WHERE active = 1`,

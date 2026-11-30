@@ -11,7 +11,7 @@ interface ServicePayload { aud?: string[] | string; exp?: number; iss?: string; 
  * RS256 signature, issuer, audience, expiry, and a `common_name` (a person's token has an e-mail instead, so a person
  * cannot open an MCP door). Never throws: any doubt is `false`.
  */
-export async function hasServiceToken(env: Env, request: Request): Promise<boolean> {
+async function hasServiceToken(env: Env, request: Request): Promise<boolean> {
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   const aud = env.MCP_ACCESS_AUD;
   if (!token || !aud || !env.ACCESS_TEAM_DOMAIN) return false;

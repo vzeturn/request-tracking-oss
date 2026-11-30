@@ -16,13 +16,13 @@ import { getSetting, setSetting } from './settings';
  * app is never billed until the owner's calculator says so.
  */
 
-export const FLY_PRICES = {
+const FLY_PRICES = {
   sharedCpuUsdMonth: 0.69, ramUsdGbMonth: 6.0, volumeUsdGbMonth: 0.15, ipv4UsdMonth: 2.0,
   regionMultiplier: { sin: 1.27 } as Record<string, number>, hoursPerMonth: 720,
 };
-export const CLOUDFLARE_LINE = { project: 'Dùng chung', item: 'Cloudflare Workers Paid', usdMonth: 5.0 };
+const CLOUDFLARE_LINE = { project: 'Dùng chung', item: 'Cloudflare Workers Paid', usdMonth: 5.0 };
 /** The Cloudflare line's basis names the partner whose Workers the account runs (var PARTNER_NAME). */
-export const cloudflareBasis = (env: Env): string =>
+const cloudflareBasis = (env: Env): string =>
   `Gói thuê bao tháng của tài khoản Cloudflare chạy các Worker ${partnerName(env)}`;
 export const FALLBACK_USD_VND = Math.round(25_735 * 1.03);
 const SLOT_MS = 8 * 3600_000;
@@ -147,7 +147,7 @@ const fraction = (created: string, month: string, now: number): number => {
 };
 
 /** The month's lines from the stored windows and the current inventory. */
-export async function cloudLines(
+async function cloudLines(
   env: Env, month: string, now: number, inventory: Map<string, FlyAppInventory[]>, statement: StatementIn | null,
 ): Promise<CloudLine[]> {
   const usd2vnd = statement?.usd_vnd && statement.usd_vnd > 0 ? statement.usd_vnd : FALLBACK_USD_VND;

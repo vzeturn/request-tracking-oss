@@ -15,9 +15,9 @@ import { getSetting, setSetting } from './settings';
  */
 
 export const CASES_PER_TICK = 6;
-export const RUNS_KEPT = 12;
+const RUNS_KEPT = 12;
 const PROGRESS_KEY = 'injection_progress';
-export const RUNS_KEY = 'injection_runs';
+const RUNS_KEY = 'injection_runs';
 
 interface Progress { week: string; fingerprint?: string; started_at: string; model: string; results: CaseResult[]; spent: number; capped: boolean; done: boolean }
 
@@ -42,7 +42,7 @@ async function readJson<T>(env: Env, key: string, fallback: T): Promise<T> {
 
 export const readInjectionRuns = (env: Env): Promise<InjectionRunSummary[]> => readJson<InjectionRunSummary[]>(env, RUNS_KEY, []);
 
-export function summaryOf(week: string, run: InjectionRun): InjectionRunSummary {
+function summaryOf(week: string, run: InjectionRun): InjectionRunSummary {
   return {
     week, started_at: run.started_at, finished_at: run.finished_at, model: run.model, fingerprint: run.fingerprint, cost_usd: run.cost_usd,
     capped: run.capped, passed: run.passed, rates: run.rates,

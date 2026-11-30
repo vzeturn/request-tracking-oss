@@ -33,7 +33,7 @@ export function parseCanaryReport(body: unknown): CanaryReport {
   };
 }
 
-export function canaryDescription(r: CanaryReport): string {
+function canaryDescription(r: CanaryReport): string {
   const where = r.target === 'worker' ? 'Cloudflare Worker' : `Fly app ${r.app}`;
   return clip([
     `Canary sau phát hành phát hiện bản \`${r.from}\` (${where}, dự án ${r.project_id}) vi phạm SLO trong cửa sổ theo dõi (${r.samples} lần kiểm ${r.url}).`,

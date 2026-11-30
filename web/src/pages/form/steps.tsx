@@ -21,7 +21,7 @@ export interface StepProps { form: Form; errors: Record<string, string>; set: (k
 const PROMPT_TYPES = new Set<string>(REQUEST_TYPES);
 
 /** The prompt when no type is chosen: a new request is classified by the AI after it is sent (RT-0272). */
-export const promptFor = (type: string | undefined): string => t(type && PROMPT_TYPES.has(type) ? `prompt.${type as RequestType}` : 'prompt.generic');
+const promptFor = (type: string | undefined): string => t(type && PROMPT_TYPES.has(type) ? `prompt.${type as RequestType}` : 'prompt.generic');
 
 const Tile = ({ on, label, sub, onPick }: { on: boolean; label: ReactNode; sub?: ReactNode; onPick: () => void }) => (
   <button type="button" className={`wiz-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onPick}>

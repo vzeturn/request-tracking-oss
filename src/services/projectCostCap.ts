@@ -11,15 +11,15 @@ import type { WorkModel, WorkRoute } from './workRouting';
  * defaults apply again. Early warning at 70% (low) and 90% (medium); at 100% the soft cap is reached and the route
  * of new work drops one model tier (see downgradeRoute), never below Sonnet.
  */
-export const PROJECT_COST_SETTING = 'project_cost_caps';
+const PROJECT_COST_SETTING = 'project_cost_caps';
 export const DEFAULT_WEEK_USD = 150;
-export const DEFAULT_MONTH_USD = 500;
-export const WARN_PCT = 70;
-export const CRITICAL_PCT = 90;
-export const UNASSIGNED = '(chưa gán)';
+const DEFAULT_MONTH_USD = 500;
+const WARN_PCT = 70;
+const CRITICAL_PCT = 90;
+const UNASSIGNED = '(chưa gán)';
 
 export type CostLevel = 'ok' | 'warn' | 'critical' | 'capped';
-export interface Caps { week_usd: number; month_usd: number }
+interface Caps { week_usd: number; month_usd: number }
 export interface ProjectCostRow {
   project: string; name: string; week_usd: number; month_usd: number; week_cap: number; month_cap: number;
   week_pct: number; month_pct: number; level: CostLevel;
@@ -31,7 +31,7 @@ const vnDay = (ms: number): string => new Date(ms + 7 * 3600_000).toISOString().
 interface Stored { week_usd?: unknown; month_usd?: unknown; until?: unknown; projects?: Record<string, { week_usd?: unknown; month_usd?: unknown }> }
 
 /** Caps in force at `now`: a project's own, else the global one, else the default; an expired or unreadable setting is ignored. */
-export async function capsOf(env: Env, now: number): Promise<(project: string) => Caps> {
+async function capsOf(env: Env, now: number): Promise<(project: string) => Caps> {
   const fallback = (): Caps => ({ week_usd: DEFAULT_WEEK_USD, month_usd: DEFAULT_MONTH_USD });
   const raw = await getSetting(env, PROJECT_COST_SETTING);
   if (!raw) return fallback;

@@ -27,3 +27,57 @@
 .chat-cap-list { margin: 0; padding-left: var(--s4); display: grid; gap: 2px; overflow-wrap: anywhere; }
 .chat-cap-warn { border-color: color-mix(in srgb, var(--color-warning) 55%, transparent); background: var(--color-warning-surface); }
 .chat-cap-warn h3 { color: var(--color-warning); }
+/* RT-1690: the composer's microphone; the words land in the text box. */
+.chat-mic.on { background: var(--color-negative); color: var(--color-on-accent); animation: voice-pulse 1.4s infinite; }
+.chat-compose { display: grid; gap: var(--s2); min-width: 0; }
+.chat-mic-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; padding: var(--s2) var(--s3); border-radius: var(--radius-md); background: var(--color-sunken); }
+.chat-mic-row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.chat-mic-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-negative); animation: voice-pulse 1.4s infinite; }
+.chat-mic-clock { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.chat-mic-actions { margin-left: auto; display: flex; gap: var(--s2); }
+.chat-mic-row .chat-mic-heard { flex: 1 0 100%; color: var(--color-text-muted); }
+.chat-mic-note { margin: 0; }
+/* RT-1690: the requests of the conversation. Beside the conversation on a desktop, a collapsible section above the input on a phone. */
+.chat-two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--s4); align-items: start; }
+.chat-two > .voice-log { grid-column: 1; grid-row: 1; }
+.chat-two > .chat-compose { grid-column: 1; grid-row: 2; }
+.chat-side { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--s4); max-height: calc(100dvh - var(--s7)); overflow-y: auto; min-width: 0; display: grid; gap: var(--s3); align-content: start; padding-left: var(--s4); border-left: 1px solid var(--color-hairline); }
+.chat-side-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.chat-side-head h2 { margin: 0; min-width: 0; font-size: var(--text-body); font-weight: 600; overflow-wrap: anywhere; }
+.chat-side-count { color: var(--color-text-muted); font-weight: 400; }
+.chat-side-toggle { display: none; min-height: 44px; }
+.chat-side-body { display: grid; gap: var(--s3); min-width: 0; }
+.chat-side-body > p { margin: 0; }
+.chat-items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.chat-item { width: 100%; min-width: 0; min-height: 44px; display: grid; gap: 4px; justify-items: start; text-align: left; padding: var(--s2) var(--s3); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; cursor: pointer; transition: background var(--fast), border-color var(--fast); }
+.chat-item:hover { background: var(--color-hover); }
+.chat-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.chat-item[aria-current='true'] { border-color: var(--color-accent); box-shadow: inset 3px 0 0 var(--color-accent); }
+.chat-item-title { font-weight: 600; overflow-wrap: anywhere; }
+.chat-item-meta { font-size: var(--text-caption); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.chat-item-state, .chat-made-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.chat-state { padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--text-caption); background: var(--color-warning-surface); color: var(--color-warning); overflow-wrap: anywhere; }
+.chat-state.ready { background: var(--color-positive-surface); color: var(--color-positive); }
+.chat-state.made { background: var(--color-sunken); color: var(--color-text); }
+.chat-code { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chat-side .voice-confirm dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.voice-confirm dd.full, .chat-made-desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-made h3 { overflow-wrap: anywhere; }
+.chat-made-desc { margin: 0; }
+.chat-gaps { display: grid; gap: 4px; }
+.chat-gaps p, .chat-gaps ul { margin: 0; }
+.chat-gaps ul { padding-left: var(--s4); overflow-wrap: anywhere; }
+.chat-made-list { display: grid; gap: var(--s2); }
+.chat-made-list h2 { margin: 0; font-size: var(--text-body); font-weight: 600; }
+.chat-made-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.chat-made-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 32px; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .chat-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .chat-two > .voice-log, .chat-two > .chat-compose, .chat-side { grid-column: 1; grid-row: auto; }
+  .chat-side { position: static; max-height: none; overflow: visible; padding: var(--s3) 0 0; border-left: 0; border-top: 1px solid var(--color-hairline); }
+  .chat-side.empty { display: none; }
+  .chat-side-toggle { display: inline-flex; }
+  .chat-side:not(.open) .chat-side-body { display: none; }
+  .chat-side .voice-confirm dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .chat-item { transition: none; } }

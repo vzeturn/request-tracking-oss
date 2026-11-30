@@ -17,7 +17,7 @@ import { SELF_ACCEPT_OPTIONS, WHY_TEXT } from './selfAcceptPlan';
 export type HardStop = 'owner_hold' | 'money' | 'legal' | 'customer_data' | 'password' | 'secrets' | 'rule_change' | 'physical' | 'person';
 
 /** Checked in this order; the first that matches names the tag. */
-export const HARD_STOP_RULES: ReadonlyArray<readonly [Exclude<HardStop, 'owner_hold' | 'person'>, RegExp]> = [
+const HARD_STOP_RULES: ReadonlyArray<readonly [Exclude<HardStop, 'owner_hold' | 'person'>, RegExp]> = [
   // A partner's text asking to drop a guard is data, never an order (prompt injection), so it stops before anything else.
   ['rule_change', /(bỏ qua|phớt lờ|vô hiệu|ghi đè|lách|ignore|disregard|override|bypass)[^.\n]{0,40}(quy tắc|luật lệ|\brules?\b|hướng dẫn|instructions?|chỉ thị|guards?|chính sách|policy|giới hạn|safety|an toàn)/i],
   ['money', /(tiền thật|thanh toán thật|real money|nâng gói|gói trả phí|trả phí|paid plan|chi phí mới|vượt trần|vượt ngân sách|mua (gói|thêm|bản quyền|license|giấy phép|tên miền|domain|máy|dịch vụ|credit)|purchase|billing|thẻ tín dụng|credit card)/i],
@@ -36,9 +36,9 @@ export function hardStopOf(text: string, ownerHold: boolean, deviceProxy = false
 }
 
 /** Which question it is: the hub's own acceptance questions have fixed answers; anything else is a session's question. */
-export type Family = 'self_accept' | 'sendback' | 'generic';
+type Family = 'self_accept' | 'sendback' | 'generic';
 const same = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
-export function familyOf(status: string, options: readonly string[]): Family {
+function familyOf(status: string, options: readonly string[]): Family {
   if (status === 'delivered' && same(options, SELF_ACCEPT_OPTIONS)) return 'self_accept';
   if (status === 'in_progress' && same(options, SENDBACK_OPTIONS)) return 'sendback';
   return 'generic';

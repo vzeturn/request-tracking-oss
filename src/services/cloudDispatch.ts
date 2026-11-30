@@ -36,7 +36,7 @@ import { briefLessons, lessonsText } from './lessons';
 import { nextWake, routineFor, wakeFields } from './toolchains';
 
 export {
-  ACCOUNT_COOLDOWN_MS, FIRES_PER_ROUND, MAX_CLOUD_SESSIONS, PLAN_CAPACITY, planOf, fireTargets, type ClaudePlan,
+  ACCOUNT_COOLDOWN_MS,  MAX_CLOUD_SESSIONS, PLAN_CAPACITY, planOf, fireTargets, 
 } from './accountLanes';
 import { act, setWaiting } from './workflow';
 import { resumeNoteOf, resumeNoteText } from './resumeNote';
@@ -44,7 +44,7 @@ import { noteWakeNamed } from './wakeNamed';
 import { refineSkips } from './dispatchSkips';
 import { noteRound, type AccountSeen } from './dispatchBlock';
 import { reportOverdue } from './overdueReport';
-export { reportOverdue, type Overdue } from './overdueReport';
+export { reportOverdue,  } from './overdueReport';
 import { capHold, capHoldText, capWho, recordCapFull, roundIdleReason } from './capFullReason';
 
 /**
@@ -153,7 +153,7 @@ const LIVE_BATCH_HOLD = `(r.claimed_by = 'cloud' AND EXISTS (SELECT 1 FROM batch
 export const INCIDENT = `(r.type = 'bug' AND (r.priority IN ('urgent', 'high') OR COALESCE(r.severity, '') IN ('critical', 'blocker')))`;
 
 /** Default age past which started work goes first (owner 2026-11-24); live: dispatch_tuning.aged_minutes. */
-export const AGED_MS = DEFAULT_TUNING.aged_minutes * 60_000;
+const AGED_MS = DEFAULT_TUNING.aged_minutes * 60_000;
 /**
  * A request in progress for more than AGED_MS: it goes before ordinary work (oldest start first) and past the project's
  * session cap, so a request that already ran long is finished before new work starts. An approved request nobody has
@@ -169,7 +169,7 @@ const AGED = `((r.status = 'in_progress' AND COALESCE(NULLIF(r.started_at, ''), 
  * Priority with age (RT-1047): urgent 0 .. low 3, minus one step per ?14 minutes since approval (up to 4 steps; ?14 = 0
  * turns it off). Old ordinary work thereby reaches rank <= 0 and, being older, goes before a new urgent request.
  */
-export const PRIORITY_RANK = `(CASE r.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END
+const PRIORITY_RANK = `(CASE r.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END
   - CASE WHEN ?14 > 0 AND COALESCE(r.decided_at, '') <> ''
       THEN MIN(4, MAX(0, CAST((julianday(?2) - julianday(r.decided_at)) * 1440 / ?14 AS INTEGER))) ELSE 0 END)`;
 /**
@@ -301,7 +301,7 @@ export async function wakeQueue(env: Env, now: number, lane: LaneFilter = null):
   return queue;
 }
 
-export { wakeGate, type WakeGate } from './wakeSlots';
+export { wakeGate,  } from './wakeSlots';
 
 /** RT-1532: the live answers of the pre-wake work check (wakePrecheck), for an account's lane (and an event's project). */
 export const workProbe = (env: Env, now: number, lane: LaneFilter, project = ''): WorkProbe => ({

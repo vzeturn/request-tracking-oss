@@ -28,12 +28,6 @@ export const METRIC_LABELS: Record<GoalMetric, string> = {
   ai_cost_per_done_vnd: 'Chi phí AI mỗi việc hoàn tất (₫)',
 };
 
-/** The direction that means better, offered as the default when a goal is created. */
-export const METRIC_BETTER: Record<GoalMetric, 'up' | 'down'> = {
-  open_incidents: 'down', open_bugs: 'down', active_alerts_7d: 'down', reopen_rate: 'down', mttr_hours: 'down',
-  lead_time_hours: 'down', self_accept_rate: 'up', ai_cost_per_done_vnd: 'down',
-};
-
 export const isGoalMetric = (value: unknown): value is GoalMetric => (GOAL_METRICS as readonly string[]).includes(value as string);
 
 const TERMINAL_SQL = TERMINAL_STATUSES.map((s) => `'${s}'`).join(', ');

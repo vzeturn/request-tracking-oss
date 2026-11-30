@@ -13,6 +13,7 @@ import { loadAcceptReview } from './acceptReview';
 import { readAutoEvidence } from './autoEvidence';
 import { tellSlips } from './slipNotice';
 import { assertReleasedToAgent, eventStmt, isStaff, scopedOrg, type Ctx } from './context';
+import { FTS_ID_IN, endsInWord, ftsListMatch, isFtsError } from './requestSearchQuery';
 
 type Row = Record<string, unknown>;
 
@@ -91,8 +92,11 @@ const likeOf = (text: string): string => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
  * The search clauses (RT-0518 A4): the typed text and each synonym match the title, the description or one of the newest
  * comments (internal ones only for the owner and the agent); a code or number also matches by id prefix. Rank: title hits
  * first. Always parameterized, LIKE escaped, and added to the org scoping of listWhere, never instead of it.
+ * RT-1688 (ADR 0174): with `fts`, the title and description part of every word that has a searchable token is answered
+ * by the FTS5 index instead (accent-insensitive, all descriptive fields, solution and result included); a word without
+ * one (only punctuation) and the comments keep their LIKE clauses.
  */
-function searchClauses(ctx: Ctx, filter: ListFilter): { match: string; binds: unknown[]; rank: { sql: string; binds: unknown[] } } | null {
+function searchClauses(ctx: Ctx, filter: ListFilter, fts: boolean): { match: string; binds: unknown[]; rank: { sql: string; binds: unknown[] } } | null {
   const words: string[] = [];
   // The text is matched as typed (a trailing space narrows the match); only the code check below trims it.
   const typed = filter.q && filter.q.trim() ? filter.q : undefined;
@@ -104,6 +108,8 @@ function searchClauses(ctx: Ctx, filter: ListFilter): { match: string; binds: un
     if (term && !seen.has(term.toLowerCase()) && added < SEARCH_TERMS) { seen.add(term.toLowerCase()); words.push(term); added += 1; }
   }
   if (words.length === 0) return null;
+  // The typed text is still being typed when it ends inside a word (its last token matches as a prefix); synonyms are whole words.
+  const index = fts ? ftsListMatch(words.map((w, i) => ({ text: w, prefix: i === 0 && typed !== undefined && endsInWord(w) }))) : null;
   const internal = isStaff(ctx) ? '' : 'AND internal = 0 ';
   const titles: string[] = [];
   const titleBinds: unknown[] = [];
@@ -115,10 +121,16 @@ function searchClauses(ctx: Ctx, filter: ListFilter): { match: string; binds: un
     const id = i === 0 && typed ? /^(?:rt-?)?(\d+)$/i.exec(word.trim())?.[1] : undefined;
     // RT-0042 and 42 both mean id 42.
     if (id) { titles.push('CAST(r.id AS TEXT) LIKE ?'); titleBinds.push(`${Number(id)}%`); }
-    titles.push("r.title LIKE ? ESCAPE '\\'"); titleBinds.push(like);
-    bodies.push("r.description LIKE ? ESCAPE '\\'");
+    if (!index?.used[i]) {
+      titles.push("r.title LIKE ? ESCAPE '\\'"); titleBinds.push(like);
+      bodies.push("r.description LIKE ? ESCAPE '\\'"); bodyBinds.push(like);
+    }
     bodies.push(`EXISTS (SELECT 1 FROM comments c WHERE c.id IN (SELECT id FROM comments WHERE request_id = r.id ${internal}ORDER BY id DESC LIMIT ${SEARCH_COMMENTS}) AND c.body LIKE ? ESCAPE '\\')`);
-    bodyBinds.push(like, like);
+    bodyBinds.push(like);
+  }
+  if (index) {
+    titles.push(FTS_ID_IN); titleBinds.push(index.title);
+    bodies.push(FTS_ID_IN); bodyBinds.push(index.all);
   }
   const titleSql = `(${titles.join(' OR ')})`;
   return {
@@ -128,8 +140,8 @@ function searchClauses(ctx: Ctx, filter: ListFilter): { match: string; binds: un
   };
 }
 
-/** The WHERE clauses of a list filter, org scoping included. */
-function listWhere(ctx: Ctx, filter: ListFilter): Built {
+/** The WHERE clauses of a list filter, org scoping included; `fts` false keeps the search on LIKE only. */
+function listWhere(ctx: Ctx, filter: ListFilter, fts = true): Built {
   const where: string[] = [];
   const binds: unknown[] = [];
   if (filter.status?.length) {
@@ -160,16 +172,32 @@ function listWhere(ctx: Ctx, filter: ListFilter): Built {
     where.push('r.updated_at >= ?');
     binds.push(new Date(Date.now() - Math.min(filter.updated_days, 365) * DAY_MS).toISOString());
   }
-  const search = searchClauses(ctx, filter);
+  const search = searchClauses(ctx, filter, fts);
   if (search) { where.push(search.match); binds.push(...search.binds); return { where, binds, rank: search.rank }; }
   return { where, binds };
 }
 
+/**
+ * Runs a list query with the search index and, when the index itself fails (dropped for an export, or an expression
+ * FTS5 refuses), once more on the LIKE path (RT-1688). Any other error is the caller's.
+ */
+async function withSearchFallback<T>(run: (fts: boolean) => Promise<T>): Promise<T> {
+  try {
+    return await run(true);
+  } catch (error) {
+    if (!isFtsError(error)) throw error;
+    console.error(JSON.stringify({ event: 'request_search_fts_unavailable', where: 'list', error: String(error) }));
+    return run(false);
+  }
+}
+
 export async function listRequests(ctx: Ctx, filter: ListFilter): Promise<RequestSummary[]> {
-  const { where, binds, rank } = listWhere(ctx, filter);
-  const sql = `${SUMMARY_SQL} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${rank ? `${rank.sql}, ` : ''}r.updated_at DESC, r.id DESC LIMIT 300`;
-  const { results } = await ctx.env.DB.prepare(sql).bind(...binds, ...(rank?.binds ?? [])).all<Row>();
-  return results.map(toSummary);
+  return withSearchFallback(async (fts) => {
+    const { where, binds, rank } = listWhere(ctx, filter, fts);
+    const sql = `${SUMMARY_SQL} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${rank ? `${rank.sql}, ` : ''}r.updated_at DESC, r.id DESC LIMIT 300`;
+    const { results } = await ctx.env.DB.prepare(sql).bind(...binds, ...(rank?.binds ?? [])).all<Row>();
+    return results.map(toSummary);
+  });
 }
 
 export interface RequestCount { status: Status; waiting_on: string; n: number }
@@ -183,10 +211,10 @@ export async function countRequests(ctx: Ctx): Promise<RequestCount[]> {
   return results;
 }
 
-export const PAGE_DEFAULT = 50;
-export const PAGE_MAX = 100;
+const PAGE_DEFAULT = 50;
+const PAGE_MAX = 100;
 
-export function encodeCursor(updatedAt: string, id: number, rank?: number): string {
+function encodeCursor(updatedAt: string, id: number, rank?: number): string {
   return btoa(JSON.stringify(rank === undefined ? [updatedAt, id] : [updatedAt, id, rank])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -207,8 +235,14 @@ function decodeCursor(cursor: string): [string, number, number] {
 export async function listRequestsPage(
   ctx: Ctx, filter: ListFilter, page: { limit?: number; cursor?: string },
 ): Promise<{ items: RequestSummary[]; next_cursor: string | null }> {
+  return withSearchFallback((fts) => requestsPage(ctx, filter, page, fts));
+}
+
+async function requestsPage(
+  ctx: Ctx, filter: ListFilter, page: { limit?: number; cursor?: string }, fts: boolean,
+): Promise<{ items: RequestSummary[]; next_cursor: string | null }> {
   const limit = Math.min(Math.max(Math.trunc(page.limit ?? PAGE_DEFAULT) || PAGE_DEFAULT, 1), PAGE_MAX);
-  const { where, binds, rank } = listWhere(ctx, filter);
+  const { where, binds, rank } = listWhere(ctx, filter, fts);
   const selectBinds: unknown[] = rank ? rank.binds : [];
   if (page.cursor) {
     const [updatedAt, id, hit] = decodeCursor(page.cursor);
@@ -284,7 +318,7 @@ const INTAKE_ATTEMPTS = 3;
 const INTAKE_PATIENCE_MS = 60 * 60_000;
 
 /** Whether the AI pre-review is still to read the current version of a submitted request (RT-0159). */
-export function intakeState(ctx: Ctx, row: Row, reading: Row): IntakeState {
+function intakeState(ctx: Ctx, row: Row, reading: Row): IntakeState {
   if (row.status !== 'submitted') return null;
   if (!hasApiKey(ctx.env)) return 'with_owner';
   const state = reading.state as string | null | undefined;
@@ -382,16 +416,16 @@ const CONTENT_COLUMNS = [
 ] as const;
 
 /** Who approves a permission request the AI filed for the iMac (RT-0427), and the note it carries. */
-export const IMAC_DECIDER = 'AI (toàn quyền)';
-export const ROADMAP_DECIDER = 'Hub (lộ trình sống)';
-export const ROADMAP_NOTE = 'Việc lộ trình hub tự đề ra và tự duyệt trong trần ngân sách AI (RT-0556).';
+const IMAC_DECIDER = 'AI (toàn quyền)';
+const ROADMAP_DECIDER = 'Hub (lộ trình sống)';
+const ROADMAP_NOTE = 'Việc lộ trình hub tự đề ra và tự duyệt trong trần ngân sách AI (RT-0556).';
 /** ADR 0122 (RT-1041): a capability upgrade the hub AI files for itself, the cloud or a project is approved at once. */
-export const UPGRADE_DECIDER = 'AI hub (nâng cấp năng lực)';
-export const UPGRADE_NOTE = 'Nâng cấp năng lực khẩn cấp do AI hub tự lập và tự duyệt trong quyền tự quyết (ADR 0122, RT-1041).';
+const UPGRADE_DECIDER = 'AI hub (nâng cấp năng lực)';
+const UPGRADE_NOTE = 'Nâng cấp năng lực khẩn cấp do AI hub tự lập và tự duyệt trong quyền tự quyết (ADR 0122, RT-1041).';
 /** RT-1304 (ADR 0149): a cause the session-log sweep saw repeat is filed and approved by the hub itself. */
-export const SESSION_LOG_DECIDER = 'Hub (nhật ký phiên)';
-export const SESSION_LOG_NOTE = 'Lỗi lặp lại trong nhật ký phiên cloud, hub tự lập và tự duyệt để sửa tận gốc (RT-1304, ADR 0149).';
-export const IMAC_GRANT_NOTE = 'Yêu cầu cấp quyền cho AI: iMac hoặc phiên cloud toàn quyền duyệt và làm trọn (RT-0416, RT-0427, RT-0451).';
+const SESSION_LOG_DECIDER = 'Hub (nhật ký phiên)';
+const SESSION_LOG_NOTE = 'Lỗi lặp lại trong nhật ký phiên cloud, hub tự lập và tự duyệt để sửa tận gốc (RT-1304, ADR 0149).';
+const IMAC_GRANT_NOTE = 'Yêu cầu cấp quyền cho AI: iMac hoặc phiên cloud toàn quyền duyệt và làm trọn (RT-0416, RT-0427, RT-0451).';
 
 export interface CreateOptions {
   /**

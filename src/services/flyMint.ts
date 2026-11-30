@@ -45,7 +45,7 @@ export function decodeHeader(header: string): Uint8Array[] {
   });
 }
 
-export const encodeHeader = (parts: Uint8Array[]): string => `FlyV1 ${parts.map((p) => PREFIX + b64encode(p)).join(',')}`;
+const encodeHeader = (parts: Uint8Array[]): string => `FlyV1 ${parts.map((p) => PREFIX + b64encode(p)).join(',')}`;
 
 // --- the small msgpack subset macaroons use -------------------------------------------------------------------------
 

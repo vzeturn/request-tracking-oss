@@ -8,7 +8,7 @@ import { viaBinding } from './opsTransport';
  * Errors always come back as an AppError the page can show; a failure is never turned into an empty answer.
  */
 
-export const LIBRARY_TIMEOUT_MS = 8_000;
+const LIBRARY_TIMEOUT_MS = 8_000;
 const PROTOCOL = '2025-06-18';
 
 export interface LibraryClient {
@@ -38,7 +38,7 @@ function rpcAnswer(text: string, contentType: string, id: number): Record<string
 }
 
 /** The tool's own JSON: structuredContent when given, else the first text block parsed as JSON. */
-export function toolPayload(result: Record<string, unknown>): Record<string, unknown> {
+function toolPayload(result: Record<string, unknown>): Record<string, unknown> {
   if (result.structuredContent && typeof result.structuredContent === 'object') return result.structuredContent as Record<string, unknown>;
   const blocks = Array.isArray(result.content) ? result.content as Array<Record<string, unknown>> : [];
   const text = blocks.find((block) => block.type === 'text' && typeof block.text === 'string')?.text as string | undefined;

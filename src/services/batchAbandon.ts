@@ -1,6 +1,6 @@
 import { forbidden, invalid, type Env } from '../env';
 import { requestCode } from '../shared';
-import { DEFAULT_TUNING, loadTuning, type DispatchTuning } from './dispatchTuning';
+import { DEFAULT_TUNING, type DispatchTuning } from './dispatchTuning';
 
 /**
  * Lead sessions that go quiet (RT-0882, on top of RT-0894). A batch whose sessions have not called the hub for
@@ -22,10 +22,6 @@ export function limitsOf(tuning: DispatchTuning): AbandonLimits {
 }
 
 export const DEFAULT_LIMITS: AbandonLimits = limitsOf(DEFAULT_TUNING);
-
-export async function abandonLimits(env: Env): Promise<AbandonLimits> {
-  return limitsOf(await loadTuning(env));
-}
 
 /** The lead session ended (exit, interrupt or error): keeps why, and whether a checkout still holds unsaved changes. */
 export async function recordBatchStop(

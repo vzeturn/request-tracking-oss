@@ -21,8 +21,8 @@ import { markUnblocker } from './unblocker';
  */
 
 export const STALE_MS = 2 * 3_600_000;
-export const ALERT_EVERY_MS = 6 * 3_600_000;
-export const REBLOCK_MS = 24 * 3_600_000;
+const ALERT_EVERY_MS = 6 * 3_600_000;
+const REBLOCK_MS = 24 * 3_600_000;
 const FLOOR: Priority = 'high';
 const CLOSED = ['delivered', 'accepted', 'rejected', 'cancelled'];
 const MAX_DEPTH = 5;

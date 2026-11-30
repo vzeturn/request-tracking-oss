@@ -2,10 +2,10 @@ import type { OwnerAlert } from '../../api';
 
 /** Pure rules of the owner notice list (RT-1311), kept apart from the component so they are unit-tested directly. */
 export const MAX_VISIBLE = 3;
-export const EXPANDED_KEY = 'rt.notices.expanded';
+const EXPANDED_KEY = 'rt.notices.expanded';
 
 /** High risk on top, then what waits on the owner, then done notes; newest first inside a tier. */
-export const TIER_RANK = { high: 0, owner: 1, info: 2 } as const;
+const TIER_RANK = { high: 0, owner: 1, info: 2 } as const;
 
 export const sortAlerts = (list: OwnerAlert[]): OwnerAlert[] => [...list].sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.id - a.id);
 

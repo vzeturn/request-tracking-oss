@@ -22,7 +22,7 @@ export interface Judged {
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text);
 
 /** Why round 1 is not enough, or '' when it is. */
-export function escalationReason(first: AcceptRun, hard: boolean): string {
+function escalationReason(first: AcceptRun, hard: boolean): string {
   const verdict = first.verdict;
   if (!verdict) return 'unreadable';
   const unclear = verdict.criteria.filter((c) => !c.clear);

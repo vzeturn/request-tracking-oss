@@ -14,7 +14,7 @@ import { usageOf, type UsageRecord } from './usage';
 export const healthModel = (env: Env): string => modelFor(env, 'healthCheck.triage');
 export const healthEscalateModel = (env: Env): string => modelFor(env, 'healthCheck.escalate');
 
-export const HealthVerdictSchema = z.object({
+const HealthVerdictSchema = z.object({
   verdict: z.enum(['ok', 'watch', 'problem']).describe(
     'ok: không có gì bất thường; watch: có dấu hiệu nhưng chưa ảnh hưởng công việc; problem: có việc bị kẹt hoặc một phần hệ thống không chạy.',
   ),
@@ -24,7 +24,7 @@ export const HealthVerdictSchema = z.object({
 });
 export type HealthVerdict = z.infer<typeof HealthVerdictSchema>;
 
-export const HealthDiagnosisSchema = z.object({
+const HealthDiagnosisSchema = z.object({
   diagnosis: z.string().describe('Nguyên nhân gốc theo bằng chứng trong dữ liệu, tiếng Việt, tối đa 6 câu.'),
   file_fix: z.boolean().describe('true khi cần sửa mã hoặc cấu hình (mở yêu cầu sửa); false khi việc đã tự hết hoặc chỉ cần theo dõi.'),
   project_id: z.string().describe('Dự án phải sửa; mặc định request-tracking (chính hub).'),

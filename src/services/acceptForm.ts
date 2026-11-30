@@ -14,7 +14,7 @@ import { PARTNER_GATE_KEY } from './siteCheck';
  * criterion, the place where it was checked, a reason per AI line still open, the partner_check confirmation) instead
  * of one free-text note, plus the evidence the hub gathered for the delivery. Read-only: nothing is stored.
  */
-export const ACCEPT_REASON_MIN = 10;
+const ACCEPT_REASON_MIN = 10;
 const PLACE = /^\s*N(?:ơ|o)i ki(?:ể|e)m tra\s*:\s*(.+)$/im;
 
 /** The place named in the verification ("Nơi kiểm tra: …"), '' when it names none. */

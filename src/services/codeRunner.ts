@@ -7,9 +7,9 @@ import { AppError, type Env } from '../env';
  */
 
 export interface RunnerFile { path: string; content_b64?: string; deleted?: boolean; mode?: string }
-export interface RunnerRead { path: string; content: string | null; error?: string }
+interface RunnerRead { path: string; content: string | null; error?: string }
 export interface RunnerEdit { path: string; old: string; new: string }
-export interface RunResult { exit: number | null; timed_out: boolean; ms: number; output: string }
+interface RunResult { exit: number | null; timed_out: boolean; ms: number; output: string }
 export interface RunnerChanges { files: RunnerFile[]; diff: string; truncated: boolean }
 
 export interface CodeRunner {

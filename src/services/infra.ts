@@ -14,10 +14,10 @@ import type { Send } from './fleet';
  * No AI is spent on the reading: the thresholds are fixed and the project's session does the assessment.
  */
 
-export type Level = 'critical' | 'warning';
+type Level = 'critical' | 'warning';
 export interface Finding { level: Level; text: string }
 
-export const LIMITS = { memWarn: 0.9, diskWarn: 0.8, diskCritical: 0.9, pressureWarnPct: 0.5, loadPerCpuWarn: 1.5 };
+const LIMITS = { memWarn: 0.9, diskWarn: 0.8, diskCritical: 0.9, pressureWarnPct: 0.5, loadPerCpuWarn: 1.5 };
 const REVIEW_HOUR = 7;
 const VN_MS = 7 * 3600_000;
 const pct = (share: number): string => `${Math.round(share * 100)}%`;
@@ -44,7 +44,7 @@ interface AppRow { app: string; fly_org: string; project_id: string; role: strin
 interface ProjectReport { projectId: string; projectName: string; level: Level; lines: string[]; apps: string[] }
 
 /** Groups the findings by project; apps nobody tied to a project are returned apart. */
-export function report(rows: AppRow[], metrics: Map<string, AppMetrics>): { projects: ProjectReport[]; unmapped: string[] } {
+function report(rows: AppRow[], metrics: Map<string, AppMetrics>): { projects: ProjectReport[]; unmapped: string[] } {
   const projects = new Map<string, ProjectReport>();
   for (const row of rows) {
     const findings = assess(metrics.get(row.app) ?? { app: row.app });

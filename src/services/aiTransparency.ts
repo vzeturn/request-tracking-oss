@@ -8,7 +8,7 @@ import type { AiAudit, Control } from './aiAudit';
 
 export const TRANSPARENCY_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
@@ -40,7 +40,7 @@ const ROLES: Array<[string, string, string]> = [
 
 const STATUS: Record<Control['status'], [string, string]> = { pass: ['Đạt', 'pass'], fail: ['Chưa đạt', 'fail'], na: ['Không áp dụng', ''] };
 
-export const vnTime = (iso: string): string => {
+const vnTime = (iso: string): string => {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return iso;
   const d = new Date(ms + 7 * 3_600_000).toISOString();

@@ -3,7 +3,6 @@ import { redact } from '../services/evidence';
 import { readTestReport } from '../services/testReport';
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, base64 } from '../services/triageImages';
 import { SHOT_ROLES, browserCapture, isShotRole, isViewport, roleShot, type Capture } from '../services/roleShot';
-import { VOICE_STATES, browserVoiceCapture, isVoiceState, voiceShot, type VoiceCapture } from '../services/voiceShot';
 
 /**
  * Evidence tools of the read-only inspection console (RT-0193, ADR 0037): the files and the test report of one
@@ -55,20 +54,6 @@ export const EVIDENCE_TOOLS = [
         ...idArg,
         role: { type: 'string', enum: SHOT_ROLES, description: 'Whose view: "partner" (the requester\'s organisation) or "owner".' },
         viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'Screen size, default desktop (1280 wide); mobile is 390 wide.' },
-      },
-    },
-  },
-  {
-    name: 'voice_screenshot',
-    description: 'Screenshot of the running "Nói để tạo yêu cầu" page (/voice) as a partner or the owner sees it, in one state, with a synthetic microphone (an oscillator with speech-like bursts, never anyone\'s voice). States: "idle" waiting to talk; "listening" mic on, level meter and clock moving; "transcribe" one full spoken turn: the bursts stop, the page stops by itself after the silence and sends the recording to the real server transcription (a tone has no words, so expect the "not heard clearly" answer); "confirm" a typed description (text, default a complete sample) goes through the real assistant until it answers, showing the confirmation card when ready. Returns the picture plus what the page showed (status line, live words, last messages, confirmation card present, errors) and the intake calls with their HTTP status. Test account, capture session scoped to the request id given and revoked right after; the card is never pressed, so no request is created. Logged.',
-    inputSchema: {
-      type: 'object', additionalProperties: false, required: ['id', 'role', 'state'],
-      properties: {
-        ...idArg,
-        role: { type: 'string', enum: SHOT_ROLES, description: 'Whose view: "partner" or "owner".' },
-        state: { type: 'string', enum: VOICE_STATES, description: 'Which moment to capture.' },
-        viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'Screen size, default desktop.' },
-        text: { type: 'string', description: 'For state "confirm": what to type to the assistant (max 1500 characters).' },
       },
     },
   },
@@ -216,32 +201,6 @@ async function screenshot(env: Env, id: number, args: Record<string, unknown>, c
   return { content: [{ type: 'text', text: JSON.stringify(meta, null, 1) }, { type: 'image', data: base64(shot.png), mimeType: 'image/png' }] };
 }
 
-async function voiceScreenshot(env: Env, id: number, args: Record<string, unknown>, capture?: VoiceCapture): Promise<McpResult> {
-  const { role, state } = args;
-  const viewport = args.viewport ?? 'desktop';
-  if (!isShotRole(role) || !isViewport(viewport) || !isVoiceState(state)) {
-    return json({ code: 'INVALID', message: `role must be "partner" or "owner"; state one of ${VOICE_STATES.join(', ')}; viewport "desktop" or "mobile".` }, true);
-  }
-  const text = typeof args.text === 'string' && args.text.trim() ? args.text.trim() : undefined;
-  const shooter = capture ?? (env.BROWSER ? browserVoiceCapture(env.BROWSER) : null);
-  if (!shooter) {
-    await logRead(env, id, 'voice_screenshot', `${role}:${state}`, false);
-    return json({ code: 'UNAVAILABLE', message: 'Browser rendering is not configured on this hub.' }, true);
-  }
-  let shot;
-  try {
-    shot = await voiceShot(env, shooter, id, role, viewport, state, text);
-  } catch (error) {
-    await logRead(env, id, 'voice_screenshot', `${role}:${state}`, false);
-    console.error(JSON.stringify({ event: 'voice_screenshot_failed', request: id, role, state, error: error instanceof Error ? error.message : String(error) }));
-    return json({ code: 'CAPTURE_FAILED', message: `The page could not be captured in state ${state}: ${error instanceof Error ? error.message.slice(0, 200) : 'unknown error'}.` }, true);
-  }
-  await logRead(env, id, 'voice_screenshot', `${role}:${state}`, shot !== null);
-  if (!shot) return json({ code: 'NOT_FOUND', message: `No request ${id}.` }, true);
-  const meta = { request: id, role: shot.role, test_account: shot.account, page: shot.url, viewport: shot.viewport, state: shot.state, seen: shot.seen, taken_at: new Date().toISOString() };
-  return { content: [{ type: 'text', text: JSON.stringify(meta, null, 1) }, { type: 'image', data: base64(shot.png), mimeType: 'image/png' }] };
-}
-
 const JSON_BYTES_MAX = 4_000_000;
 const SCAN_JSON_MAX = 3;
 const SCAN_TEXT_MAX = 5;
@@ -268,7 +227,7 @@ function failingTitles(suites: PwSuite[] | undefined, trail: string[] = [], out:
 }
 
 /** Summary of a Playwright JSON report, or null when the text is not one. */
-export function summarizePlaywright(text: string): Record<string, unknown> | null {
+function summarizePlaywright(text: string): Record<string, unknown> | null {
   let report: { stats?: Record<string, unknown>; suites?: PwSuite[] };
   try {
     report = JSON.parse(text) as typeof report;
@@ -345,12 +304,11 @@ async function deliveryChecks(env: Env, id: number): Promise<McpResult> {
   });
 }
 
-/** Runs one evidence tool; undefined when `name` is not one of them. `capture`/`voiceCapture` replace the browser in tests. */
+/** Runs one evidence tool; undefined when `name` is not one of them. `capture` replaces the browser in tests. */
 export async function callEvidenceTool(
-  env: Env, name: string, id: number, args: Record<string, unknown>, capture?: Capture, voiceCapture?: VoiceCapture,
+  env: Env, name: string, id: number, args: Record<string, unknown>, capture?: Capture,
 ): Promise<McpResult | undefined> {
   if (name === 'role_screenshot') return screenshot(env, id, args, capture);
-  if (name === 'voice_screenshot') return voiceScreenshot(env, id, args, voiceCapture);
   if (name === 'delivery_files') return deliveryFiles(env, id);
   if (name === 'read_file') return readFile(env, id, typeof args.attachment_id === 'string' ? args.attachment_id.trim().slice(0, 64) : '');
   if (name === 'test_results') return testResults(env, id);

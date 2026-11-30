@@ -16,12 +16,12 @@ import { act, setWaiting } from './workflow';
  * the delivery stays as it is).
  */
 
-export const PASS_EVENT = AI_PASS_EVENT;
+const PASS_EVENT = AI_PASS_EVENT;
 export const SENDBACK_EVENT = 'ai_accept_sendback';
-export const PARTNER_CONFIRM_EVENT = 'ai_accept_partner_confirm';
-export const OWNER_HOLD_EVENT = 'ai_accept_owner_hold';
+const PARTNER_CONFIRM_EVENT = 'ai_accept_partner_confirm';
+const OWNER_HOLD_EVENT = 'ai_accept_owner_hold';
 /** RT-1419: all met, but a partner_check still waits for a person, so the AI does not accept in their place. */
-export const PARTNER_CHECK_HOLD_EVENT = 'ai_accept_partner_check_hold';
+const PARTNER_CHECK_HOLD_EVENT = 'ai_accept_partner_check_hold';
 const MAX_SENDBACKS = 2;
 
 type Row = Record<string, unknown>;
@@ -31,7 +31,7 @@ const clip = (text: string, max: number): string => (text.length > max ? `${text
 /** The owner's real choices once the team has tried twice. */
 export const SENDBACK_OPTIONS = ['Nghiệm thu với bằng chứng hiện có', 'Cho nhóm làm bổ sung thêm một lần', 'Bổ sung năng lực kiểm tra cho AI hub'];
 
-export const isOwnerRequest = (env: Env, request: Row): boolean =>
+const isOwnerRequest = (env: Env, request: Row): boolean =>
   request.requester_email === 'owner-direct' || csv(env.OWNER_EMAILS).includes(String(request.requester_email));
 
 /**

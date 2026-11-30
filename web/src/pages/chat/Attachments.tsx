@@ -4,7 +4,7 @@ import { fileSize } from '../../components/ui';
 import { both, tip } from '../../i18n';
 
 /** At most this many files wait in one conversation, as on the form. */
-export const MAX_STAGED = 20;
+const MAX_STAGED = 20;
 
 /**
  * Files staged in the chat (RT-0472): taken from paste, drop or the paperclip, kept until the request is created (or

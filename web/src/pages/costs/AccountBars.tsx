@@ -9,7 +9,7 @@ import './accountBars.css';
 import './accountBars.css';
 
 export type BarLevel = 'ok' | 'warning' | 'critical';
-export interface BarWindow { pct: number; resets_at: string | null; expired: boolean; level?: string }
+interface BarWindow { pct: number; resets_at: string | null; expired: boolean; level?: string }
 export interface BarAccount {
   account: string;
   label: string;
@@ -21,8 +21,8 @@ export interface BarAccount {
   burn?: { five_per_hour: number; week_per_hour: number } | null;
 }
 
-export const WARN_PCT = 50;
-export const CRITICAL_PCT = 80;
+const WARN_PCT = 50;
+const CRITICAL_PCT = 80;
 
 export function barLevel(pct: number): BarLevel {
   return pct >= CRITICAL_PCT ? 'critical' : pct >= WARN_PCT ? 'warning' : 'ok';

@@ -11,7 +11,7 @@ import { loadRow } from './requests';
  * short-lived signed URL for one request; the file lands as the agent's draft and is attached by add_comment or deliver
  * (attachment_ids), exactly like a file a person picks in the web form.
  */
-export const UPLOAD_LINK_MINUTES = 60;
+const UPLOAD_LINK_MINUTES = 60;
 
 export interface UploadLink { upload_url: string; expires_at: string; usage: string }
 

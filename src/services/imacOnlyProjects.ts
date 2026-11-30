@@ -7,7 +7,7 @@ import type { Env } from '../env';
  * chose the iMac for these projects, not a model. A request the cloud holds right now keeps its session until the claim
  * ends, so no work in motion is cut; a mark the owner took off by hand (imac_pref = 2) is never put back.
  */
-export const IMAC_ONLY_PREF = 6;
+const IMAC_ONLY_PREF = 6;
 const ACTOR = 'AI hub';
 const MARKED = 'Dự án này chỉ iMac làm (quy tắc điều phối của chủ, ADR 0169): bắt buộc iMac, cloud và hub không nhận';
 

@@ -10,7 +10,7 @@ import { getSetting } from './settings';
  * `reserve` takes only urgent work, keeping its quota for it (readyTargets). It replaces hand-written `standby_cooldown_*` settings, which the usage-limit cooldown
  * also writes and overwrites.
  */
-export type AccountMode = 'active' | 'paused' | 'drain' | 'reserve';
+type AccountMode = 'active' | 'paused' | 'drain' | 'reserve';
 const MODES: readonly AccountMode[] = ['active', 'paused', 'drain', 'reserve'];
 export interface ModeState { mode: AccountMode; until: string; reason: string; by: string; at: string }
 

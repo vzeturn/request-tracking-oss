@@ -16,14 +16,14 @@ import { getSetting, setSetting } from './settings';
  * Spend is ai_usage.cost_usd, the token price of each call (ADR 0106), converted at 0.02 USD a credit: an estimate
  * of the Kiro credit, which Kiro meters itself.
  */
-export const KIRO_SLOT = 3;
-export const USD_PER_CREDIT = 0.02;
+const KIRO_SLOT = 3;
+const USD_PER_CREDIT = 0.02;
 export const KIRO_SURPLUS_SETTING = 'kiro_surplus_alert';
-export const KIRO_SURPLUS_DEFAULT_PCT = 30;
+const KIRO_SURPLUS_DEFAULT_PCT = 30;
 export const KIRO_REPORT_SETTING = 'kiro_credit_report';
 const REPORT_DAY_SETTING = 'kiro_credit_report_day';
 /** Local hour (Vietnam time) from which the day's report is due. */
-export const REPORT_HOUR = 8;
+const REPORT_HOUR = 8;
 /** Complete days the daily rate is read from (fewer early in a cycle). */
 const RATE_DAYS = 7;
 
@@ -91,7 +91,7 @@ const round = (v: number, places = 4): number => Math.round(v * 10 ** places) / 
 const credits = (usd: number): number => Math.round(usd / USD_PER_CREDIT);
 const localDay = (now: number): string => new Date(now + DAY_OFFSET_MS).toISOString().slice(0, 10);
 
-export const hasKiroKey = (env: Env): boolean => apiKeys(env).some((k) => k.slot === KIRO_SLOT);
+const hasKiroKey = (env: Env): boolean => apiKeys(env).some((k) => k.slot === KIRO_SLOT);
 
 /** Key 3's credit now; null when key 3 is not set. */
 export async function kiroCreditReport(env: Env, now: number): Promise<KiroCreditReport | null> {
@@ -129,7 +129,7 @@ export async function kiroCreditReport(env: Env, now: number): Promise<KiroCredi
 }
 
 /** The report as one owner-notice line (Vietnamese, like every hub notice). */
-export function reportText(r: KiroCreditReport): string {
+function reportText(r: KiroCreditReport): string {
   const reset = localDay(Date.parse(r.reset_at) - 1);
   const used = `đã dùng ${r.spent_credits}/${r.cap_credits} credit (${r.spent_usd.toFixed(2)} USD), còn ${r.remaining_credits} credit đến hết ngày ${reset}`;
   const pace = r.rate_days > 0

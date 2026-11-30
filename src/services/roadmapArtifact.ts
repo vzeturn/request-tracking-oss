@@ -33,12 +33,12 @@ function label(status: string, waitingOn: string, names: Record<string, string>)
   return waitingOn ? `${base} · ${names[waitingOn] ?? waitingOn}` : base;
 }
 
-export interface SnapshotItem { status: string; label: string; text: string; codes: string[]; tags: string[]; ai: boolean }
-export interface SnapshotStage {
+interface SnapshotItem { status: string; label: string; text: string; codes: string[]; tags: string[]; ai: boolean }
+interface SnapshotStage {
   seq: number; name: string; horizon: string; theme: string; gate: string; done: number; total: number; items: SnapshotItem[];
 }
-export interface SnapshotOff { status: string; label: string; code: string; title: string }
-export interface RoadmapSnapshot {
+interface SnapshotOff { status: string; label: string; code: string; title: string }
+interface RoadmapSnapshot {
   done: number; total: number; current_stage: number | null; needs_next_stage: boolean;
   stages: SnapshotStage[]; off_roadmap: SnapshotOff[]; hub_url: string;
 }
@@ -46,7 +46,7 @@ export interface RoadmapSnapshot {
 export interface RoadmapDoc extends RoadmapSnapshot { updated_at: string; source: SnapshotSource }
 
 /** Same shape as agent/roadmap_artifact.py snapshot(): plain strings and numbers, no timestamps. */
-export function snapshotOf(rm: Roadmap, env: Env): RoadmapSnapshot {
+function snapshotOf(rm: Roadmap, env: Env): RoadmapSnapshot {
   const names = waiting(env);
   return {
     done: rm.done,
@@ -68,7 +68,7 @@ export function snapshotOf(rm: Roadmap, env: Env): RoadmapSnapshot {
   };
 }
 
-export async function digestOf(snap: RoadmapSnapshot): Promise<string> {
+async function digestOf(snap: RoadmapSnapshot): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(snap)));
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

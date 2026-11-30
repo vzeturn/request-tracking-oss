@@ -20,7 +20,7 @@ import { applyCostPolicy } from './aiCostPolicy';
 export type WorkTier = 'light' | 'standard' | 'hard' | 'critical' | 'frontier';
 export type WorkModel = 'haiku' | 'sonnet' | 'opus' | 'fable';
 /** Models an account may be enabled for (ROUTINE_MODELS_<n>). Haiku is implied for every account. */
-export const WORK_MODELS: readonly WorkModel[] = ['haiku', 'sonnet', 'opus', 'fable'];
+const WORK_MODELS: readonly WorkModel[] = ['haiku', 'sonnet', 'opus', 'fable'];
 export type WorkEffort = 'low' | 'medium' | 'high' | 'xhigh';
 
 export interface WorkRoute {
@@ -145,7 +145,7 @@ export function floorLocked(route: WorkRoute, input: RouteInput, elevated = fals
 }
 
 /** Module a request touches: top two folders of the first path of its declared scope ('' when it declared none). */
-export const scopeModule = (paths: readonly string[]): string => (paths[0] ?? '').replace(/^\.?\//, '').split('/').slice(0, 2).join('/');
+const scopeModule = (paths: readonly string[]): string => (paths[0] ?? '').replace(/^\.?\//, '').split('/').slice(0, 2).join('/');
 
 const ROUTES: Record<WorkTier, Omit<WorkRoute, 'reason'>> = {
   light: { tier: 'light', model: 'sonnet', effort: 'low', reviewer: 'sonnet', lead_may_do: true },
@@ -200,7 +200,7 @@ function hardReason(input: RouteInput): string {
   return `${input.type} ${input.severity}`;
 }
 
-export interface RouteRow {
+interface RouteRow {
   id: number; project_id: string; title: string; description: string; type: string; priority: string; severity: string | null;
   t_tier: string | null; t_compliance: string | null; t_risks: string | null; inv: number | null;
 }

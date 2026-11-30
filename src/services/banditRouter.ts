@@ -16,10 +16,10 @@ import { accountTakes, type WorkEffort, type WorkModel, type WorkRoute } from '.
  * account has a lane for (accountTakes) are arms. Every decision is one row in bandit_decisions with the per-arm scores.
  */
 
-export const SETTING_ENABLED = 'bandit.enabled';
-export const SETTING_EXPLORE = 'bandit.explore';
+const SETTING_ENABLED = 'bandit.enabled';
+const SETTING_EXPLORE = 'bandit.explore';
 export const SETTING_STARTED = 'bandit.started_at';
-export const DEFAULT_EXPLORE = 0.1;
+const DEFAULT_EXPLORE = 0.1;
 
 const MODELS: readonly WorkModel[] = ['haiku', 'sonnet', 'opus', 'fable'];
 const EFFORTS: readonly WorkEffort[] = ['low', 'medium', 'high', 'xhigh'];
@@ -30,7 +30,7 @@ const BASE_COST_USD = 1; // cost of a sonnet/medium attempt until the ledger sho
 const COST_PRIOR_WEIGHT = 2; // pseudo-attempts the cost prior is worth
 const PRIOR_STRENGTH = 4; // pseudo-attempts the acceptance prior is worth
 /** Weighted ledger attempts an arm needs before the Thompson branch may choose it; below that it is tried only by exploration. */
-export const MIN_OBSERVATIONS = 5;
+const MIN_OBSERVATIONS = 5;
 const LEARN_DAYS = 90;
 const LEARN_ROWS = 5000;
 
@@ -43,7 +43,7 @@ export interface ArmScore extends Arm {
   /** Weighted attempts of the ledger that informed it. */
   n: number;
 }
-export type BanditMode = 'thompson' | 'explore' | 'rule';
+type BanditMode = 'thompson' | 'explore' | 'rule';
 export type Rng = () => number;
 
 export interface BanditSettings { enabled: boolean; explore: number; started_at: string }
@@ -118,7 +118,7 @@ function gamma(shape: number, rng: Rng): number {
     if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
   }
 }
-export function sampleBeta(a: number, b: number, rng: Rng): number {
+function sampleBeta(a: number, b: number, rng: Rng): number {
   const x = gamma(a, rng);
   const y = gamma(b, rng);
   return x + y > 0 ? x / (x + y) : a / (a + b);
@@ -212,7 +212,7 @@ export function scoreArms(arms: readonly Arm[], rule: Arm, ctx: Context, rows: r
  * the rule's arm and the arms with at least MIN_OBSERVATIONS of ledger evidence, so with no data the rule's arm stands (the
  * price prior alone never moves work). Null when neither the rule's arm nor an evidenced arm is allowed.
  */
-export function chooseArm(scored: readonly ArmScore[], rule: Arm, explore: number, rng: Rng): { arm: ArmScore; mode: BanditMode } | null {
+function chooseArm(scored: readonly ArmScore[], rule: Arm, explore: number, rng: Rng): { arm: ArmScore; mode: BanditMode } | null {
   if (rng() < explore) return { arm: scored[Math.min(scored.length - 1, Math.floor(rng() * scored.length))]!, mode: 'explore' };
   const eligible = scored.filter((s) => armKey(s) === armKey(rule) || s.n >= MIN_OBSERVATIONS);
   if (eligible.length === 0) return null;
@@ -319,7 +319,7 @@ interface ReportRow { model: string; outcome: Outcome; cost_usd: number; rework:
  * returned) with a measured cost; their cost (failures included) over their first-accepted count. A decided row with cost 0
  * is `unmeasured` (usage link not landed), never counted as free; open and parked rows and a fresh delivery are `pending`.
  */
-export function costByModel(rows: readonly ReportRow[], now: number): ModelCost[] {
+function costByModel(rows: readonly ReportRow[], now: number): ModelCost[] {
   const graceEnd = new Date(now - REWORK_GRACE_MS).toISOString();
   return [...new Set(rows.map((r) => r.model))].sort().map((model) => {
     const mine = rows.filter((r) => r.model === model);

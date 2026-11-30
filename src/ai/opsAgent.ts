@@ -22,7 +22,7 @@ export const OPS_BETA = 'mcp-client-2025-11-20';
  * What kind of job a request is for the ops agent (RT-0376): a one-step look-up, a change through the console, or a
  * multi-step investigation. Chosen from the request and its pre-review by `opsJobOf` in services/opsAgent.ts.
  */
-export const OPS_JOBS = ['lookup', 'change', 'investigate'] as const;
+const OPS_JOBS = ['lookup', 'change', 'investigate'] as const;
 export type OpsJob = (typeof OPS_JOBS)[number];
 
 /** Caps of one run: API calls (server-side tool loops resume with pause_turn) and USD, checked between calls. */
@@ -51,7 +51,7 @@ export function opsLimitsAt(job: OpsJob, now: number): OpsLimits {
 }
 
 /** The hub skills (.claude/skills) the agent is given for each job: how to read the runbook, investigate, verify. */
-export const OPS_SKILLS: Record<OpsJob, readonly SkillName[]> = {
+const OPS_SKILLS: Record<OpsJob, readonly SkillName[]> = {
   lookup: ['project-runbook'],
   change: ['project-runbook', 'delivery-verification'],
   investigate: ['incident-investigation', 'project-runbook', 'delivery-verification'],

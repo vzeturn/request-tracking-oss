@@ -122,7 +122,7 @@ const cleanList = (items: string[], max: number, length: number): string[] =>
 
 const monthStart = (now: number): string => `${new Date(now).toISOString().slice(0, 7)}-01T00:00:00.000Z`;
 
-export async function spentThisMonth(env: Env, now: number): Promise<number> {
+async function spentThisMonth(env: Env, now: number): Promise<number> {
   const row = await env.DB.prepare('SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM triage WHERE created_at >= ?')
     .bind(monthStart(now)).first<{ usd: number }>();
   return row?.usd ?? 0;
@@ -268,7 +268,7 @@ const MERGER: Actor = { kind: 'owner', id: 'ai:merge', name: 'Trợ lý AI (gộ
  * When the reading found the request asks for the same thing as another open one, keeps the one that covers more
  * problems (work under way is never folded away) and merges the other into it. Returns the id that was dropped.
  */
-export async function autoMerge(env: Env, request: Row, verdict: TriageVerdict, pending: Promise<unknown>[]): Promise<number | null> {
+async function autoMerge(env: Env, request: Row, verdict: TriageVerdict, pending: Promise<unknown>[]): Promise<number | null> {
   if (env.TRIAGE_AUTO_MERGE === '0' || verdict.duplicate_of === null) return null;
   const db = env.DB;
   const [mine, other] = await Promise.all([

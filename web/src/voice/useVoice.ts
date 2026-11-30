@@ -6,14 +6,14 @@ import { toWav16k } from './wav';
 
 
 /**
- * One spoken turn for the voice intake (RT-0270). The microphone is always offered when the browser has one: the turn
+ * One spoken turn for the chat composer (RT-0270, RT-1690). The microphone is always offered when the browser has one: the turn
  * is always recorded (MediaRecorder) and, where the browser can, also dictated live (Web Speech, vi-VN). On stop the
  * live text is used — the final words or, as Safari often only gives, the last interim ones; when nothing was
  * recognised but someone spoke, the recording goes to the server (Workers AI Whisper). An AnalyserNode drives the level
  * meter and the silence auto-stop.
  */
 
-export type VoicePhase = 'idle' | 'listening' | 'transcribing';
+type VoicePhase = 'idle' | 'listening' | 'transcribing';
 
 interface Recognition {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -29,9 +29,9 @@ const recognizer = (): RecognitionCtor | null => {
 };
 
 /** Silence after speech that ends the turn, silence before any speech that gives up, longest turn. */
-export const SILENCE_MS = 1500;
-export const NO_SPEECH_MS = 7000;
-export const MAX_MS = 90_000;
+const SILENCE_MS = 1500;
+const NO_SPEECH_MS = 7000;
+const MAX_MS = 90_000;
 /** RMS level (0..1) counted as speech. */
 const SPEECH_LEVEL = 0.04;
 

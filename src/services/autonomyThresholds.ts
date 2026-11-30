@@ -14,7 +14,7 @@ export const THRESHOLD_KEYS = [
   'acceptance_device_lines', 'test_transactions', 'prod_customer_reads', 'irreversible_customer_data', 'external_messages',
   'vendor_terms', 'account_sessions', 'scope_change', 'spend_cap_vnd_month', 'real_data_lines', 'dev_phase_projects',
 ] as const;
-export type ThresholdKey = (typeof THRESHOLD_KEYS)[number];
+type ThresholdKey = (typeof THRESHOLD_KEYS)[number];
 
 /** Device/real-data/future-result acceptance lines: accepted with the evidence at hand, then watched this many days. */
 export interface DeviceLines { watchDays: number; autoReopen: boolean }
@@ -30,9 +30,9 @@ export interface RealData { maskedReads: boolean; demo: boolean; devPhase: strin
  * delivery's gathered evidence is complete, without a masked read or a demo check. dev_phase_projects narrows it to a
  * comma-separated list of project ids ('*' or absent: every project). It ends with the setting's own "until".
  */
-export const EVIDENCE_READY_RULE = 'self_accept_when_evidence_ready';
-export const MASKED_READS_RULE = 'masked_read_only_logged_no_export';
-export const DEMO_ONLY_RULE = 'demo_customer_only';
+const EVIDENCE_READY_RULE = 'self_accept_when_evidence_ready';
+const MASKED_READS_RULE = 'masked_read_only_logged_no_export';
+const DEMO_ONLY_RULE = 'demo_customer_only';
 export interface AutonomyThresholds {
   deviceLines: DeviceLines | null;
   realData: RealData | null;

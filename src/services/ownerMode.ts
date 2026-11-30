@@ -5,7 +5,7 @@ import { getSetting } from './settings';
  * Owner mode of the hub's AI (RT-0712, ADR 0109): until the stored instant the AI approves and grants on the owner's
  * behalf the way the owner would. It is a setting, so it expires on its own and one delete switches it off.
  */
-export const OWNER_MODE_KEY = 'ai_owner_mode_until';
+const OWNER_MODE_KEY = 'ai_owner_mode_until';
 
 export function ownerModeActive(value: string, now: number): boolean {
   const until = Date.parse(value);

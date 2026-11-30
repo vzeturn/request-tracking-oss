@@ -19,7 +19,7 @@ import { stepUpPreapproved } from './devPhase';
  * project's keys, the auto-approval policy or the ops agent's console without the owner seeing the exact call.
  */
 
-export const STEP_UP_TTL_MS = 72 * 3600_000;
+const STEP_UP_TTL_MS = 72 * 3600_000;
 const CHANNEL_FIELDS = ['mcp_url', 'mcp_token', 'read_tools', 'write_tools', 'blocked_tools', 'runbook'] as const;
 const LABELS: Record<string, string> = {
   set_approval_policy: 'đổi chính sách tự duyệt',
@@ -109,9 +109,9 @@ export function describeCall(tool: string, projectId: string, args: Args): strin
   }
 }
 
-export const allowOption = (row: Pick<StepUpRow, 'id' | 'tool' | 'project_id'>): string =>
+const allowOption = (row: Pick<StepUpRow, 'id' | 'tool' | 'project_id'>): string =>
   `Cho phép #${row.id}: ${LABELS[row.tool] ?? row.tool}${row.project_id ? ` (${row.project_id})` : ''}`.slice(0, 80);
-export const denyOption = (row: Pick<StepUpRow, 'id'>): string => `Từ chối #${row.id}`;
+const denyOption = (row: Pick<StepUpRow, 'id'>): string => `Từ chối #${row.id}`;
 
 async function projectOfCall(env: Env, tool: string, requestId: number, args: Args): Promise<string> {
   if (typeof args.project_id === 'string' && args.project_id) return args.project_id;

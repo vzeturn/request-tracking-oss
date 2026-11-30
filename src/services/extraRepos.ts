@@ -8,11 +8,11 @@ import { getSetting } from './settings';
  * owning project's token; the hub's code runner mounts every one of the project's repos at hub-repos/<dir> beside the
  * main checkout, so a job of a web project's request can read and edit its backend repo and open one PR per repo.
  */
-export const RELAY_EXTRA_REPOS_KEY = 'git_relay_extra_repos';
+const RELAY_EXTRA_REPOS_KEY = 'git_relay_extra_repos';
 /** Where the runner mounts a secondary repo inside the job's checkout (deploy/code-runner/lib.mjs MOUNT_ROOT). */
 export const MOUNT_ROOT = 'hub-repos';
 /** At most this many secondary repos per project are mounted (archive time and runner disk). */
-export const MAX_EXTRA_REPOS = 3;
+const MAX_EXTRA_REPOS = 3;
 
 export interface ExtraRepo { repo: string; project: string; dir: string; readOnly: boolean }
 
@@ -54,7 +54,7 @@ export function parseExtraRepos(raw: string): ExtraRepo[] {
   return out;
 }
 
-export async function loadExtraRepos(env: Env): Promise<ExtraRepo[]> {
+async function loadExtraRepos(env: Env): Promise<ExtraRepo[]> {
   return parseExtraRepos((await getSetting(env, RELAY_EXTRA_REPOS_KEY)) ?? '');
 }
 

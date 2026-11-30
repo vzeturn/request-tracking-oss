@@ -58,3 +58,32 @@ The owner asked for no daily cap on the owner's own chat: the 60-turns and 5-cre
 everyone except the owner. The duplicate block (same content within 10 minutes), one request per conversation, the
 length caps, the feature's USD 2 a day and the hub budget still apply to the owner, so spend stays bounded. The daily
 cap of capability requests (ADR 0084) is unchanged.
+
+## Revision 2026-11-30 (RT-1690)
+
+The chat is now the only way to file a request, so the server side of the form went away and the chat took over what
+the form did.
+
+- **Several drafts per conversation.** A model turn returns a list of drafts (1 to 8, each with its own `ready` mark)
+  and splits independent pieces of work into separate drafts. The server gives each draft a stable key (`d1`, `d2`, …),
+  stores the list in `chat_sessions.draft` (a row from before this revision, a single draft object, still reads as
+  `d1`), and shows the model the current drafts as data (`<drafts_state>`) so it updates them by key. The cap of 8 is
+  enforced in code, not in the output schema.
+- **Several requests per conversation.** Migration `0152_chat_session_requests.sql` adds one row per created request
+  (`UNIQUE(session_id, draft_key)`) and back-fills the requests of earlier conversations. Creating a draft claims its
+  row in one statement that also holds the daily create limit and the 10-minute duplicate block, so two clicks, two
+  tabs or "create all" pressed twice make one request per draft. `chat_sessions.request_id` keeps the first request.
+  A conversation is no longer closed by creating (`CHAT_DONE` is gone); confirming a draft that is already a request
+  answers 409 `CHAT_DRAFT_CREATED`. `POST /api/chat/confirm` takes `draft_key` or `all`, writes a `created_via_chat`
+  event per request and, for "create all", lists the drafts it could not file in `failed`.
+- **Limits.** People other than the owner create at most 20 requests a day through the chat (was 5), counted on the
+  new table across conversations; the owner still has no daily cap. The other limits are unchanged.
+- **Files in a turn.** `POST /api/chat/turn` also accepts `multipart/form-data` with repeated `file` parts (the types
+  and sizes the form's analysis took, at most 5 files and 20 MB a turn). The content reaches the model as delimited
+  untrusted data (`<file_content>`, PDFs and pictures as media blocks) and is not stored: the transcript keeps the file
+  names only. A conversation that read a file is marked (`chat_turns.outcome = 'file_ok'`), and from then on its
+  capability asks always wait for the owner's click, exactly like a conversation that opened a Drive file (RT-0580).
+- **Removed.** `POST /api/intake` and `POST /api/intake/analyze` with their services, the link reader they alone
+  used, and the inspection tools `voice_screenshot` and `documents_screenshot` (`chat_screenshot` stays).
+  `POST /api/intake/transcribe` is unchanged. The whitelist of actions is unchanged: the chat still can do no more
+  than create requests the person confirms, comment on and attach to their own requests, and ask for a capability.

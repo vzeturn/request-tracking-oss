@@ -49,7 +49,7 @@ const summary = (r: RequestSummary) => ({
 });
 
 /** What the partner agent reads of one request: no more than the partner sees on the web (getRequest already hides internals). */
-export function partnerView(d: RequestDetail) {
+function partnerView(d: RequestDetail) {
   const delivered = d.delivered_at !== null;
   return {
     ...summary(d),

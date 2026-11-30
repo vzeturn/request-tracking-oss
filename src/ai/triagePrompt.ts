@@ -8,7 +8,7 @@ import { untrusted } from './untrusted';
  * requester, other requests or the repository wrote is framed as <untrusted_data> (RT-0503, OWASP LLM01).
  */
 
-export const CONTENT_FIELDS = [
+const CONTENT_FIELDS = [
   'description', 'business_reason', 'current_behavior', 'expected_behavior', 'steps_to_reproduce',
   'acceptance_criteria', 'location', 'environment', 'affected_scope',
 ] as const;

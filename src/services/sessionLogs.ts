@@ -11,18 +11,18 @@ import { cleanText, isRequestCode, isSafeName, recordSessionFailure } from './se
  * text. An auto-mode block also writes a session_failures row so the RT-1165 safe mode keeps working.
  */
 
-export const LOG_SOURCES = ['lead', 'collector', 'hub'] as const;
-export type LogSource = (typeof LOG_SOURCES)[number];
-export const LOG_OUTCOMES = ['ok', 'denied', 'error', 'silent'] as const;
-export type LogOutcome = (typeof LOG_OUTCOMES)[number];
-export const SIGNAL_KINDS = ['auto_mode_block', 'tool_error', 'api_error', 'hub_error', 'no_callback'] as const;
-export type SignalKind = (typeof SIGNAL_KINDS)[number];
+const LOG_SOURCES = ['lead', 'collector', 'hub'] as const;
+type LogSource = (typeof LOG_SOURCES)[number];
+const LOG_OUTCOMES = ['ok', 'denied', 'error', 'silent'] as const;
+type LogOutcome = (typeof LOG_OUTCOMES)[number];
+const SIGNAL_KINDS = ['auto_mode_block', 'tool_error', 'api_error', 'hub_error', 'no_callback'] as const;
+type SignalKind = (typeof SIGNAL_KINDS)[number];
 
-export const MAX_SIGNALS = 20;
+const MAX_SIGNALS = 20;
 export const MAX_SUMMARY = 2000;
 const DETAIL_MAX = 200;
 
-export interface Signal { kind: SignalKind; subject: string; detail: string }
+interface Signal { kind: SignalKind; subject: string; detail: string }
 export interface SessionLogInput {
   source?: unknown; session_ref?: unknown; request_code?: unknown; outcome?: unknown; signals?: unknown; summary?: unknown;
 }

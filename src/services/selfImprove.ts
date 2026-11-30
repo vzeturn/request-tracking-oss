@@ -17,7 +17,7 @@ import type { ProposalOut } from '../ai/selfImprove';
  * it; that project's session hands it over after the owner approves.
  */
 
-export const WEEK_SETTING = 'self_improve_week';
+const WEEK_SETTING = 'self_improve_week';
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 

@@ -32,7 +32,7 @@ export const ACCEPT_PROJECT_READS_PER_HOUR = 60;
 /** Characters of a tool's answer the model sees. */
 export const ACCEPT_PROJECT_TEXT_MAX = 6000;
 /** The hub's own answer about a project's handover (not a console call). */
-export const PROJECT_OPS_TOOL = 'get_project_ops';
+const PROJECT_OPS_TOOL = 'get_project_ops';
 const ARGS_MAX_BYTES = 2048;
 const HINT_MAX = 600;
 export const READ_TOOL_LOG = 'accept_read_project_tool';
@@ -95,7 +95,7 @@ async function requestOf(env: Env, requestId: number): Promise<Owned | null> {
 }
 
 /** Shared-platform org (RT-1501): its projects serve every organisation (dl-agent, the hub). */
-export const SHARED_PLATFORM_ORG = 'general';
+const SHARED_PLATFORM_ORG = 'general';
 /** Read tools of a shared-platform project any organisation's check may call: release metadata only, no tenant rows. */
 export const SHARED_PLATFORM_READS: ReadonlySet<string> = new Set(['list_releases', 'release_gate']);
 /** Criteria about a release rollout ("qua canary", "bản stable") get the shared release tools offered (RT-1501). */
@@ -111,7 +111,7 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE = /(?:\+?84|\b0)(?:[\s.-]?\d){8,10}\b/g;
 
 /** Masks secrets (by value and by shape) and personal data. */
-export function maskProjectAnswer(text: string, secrets: readonly string[] = []): string {
+function maskProjectAnswer(text: string, secrets: readonly string[] = []): string {
   return redact(text, secrets).replace(PERSONAL_FIELD, `"$1": "${HIDDEN}"`).replace(EMAIL, '[email]').replace(PHONE, '[sđt]');
 }
 

@@ -11,7 +11,7 @@ import { act } from './workflow';
  * skipped, never accepted by the bulk click. RT-1418: a confirmed row is still refused while a line of its check is not
  * met and has no waiver reason (the bulk click carries none); it is reported "blocked" with what is missing.
  */
-export type AiState = 'pass' | 'fail' | 'missing_evidence' | 'failed' | 'none';
+type AiState = 'pass' | 'fail' | 'missing_evidence' | 'failed' | 'none';
 export interface QueueRow { id: number; code: string; title: string; delivered_at: string; ai_state: AiState; needs_confirm: boolean }
 export interface BulkResult {
   id: number; code: string; outcome: 'accepted' | 'needs_confirm' | 'blocked' | 'failed'; ai_state: AiState; error?: string;

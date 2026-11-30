@@ -10,7 +10,7 @@ import { fableRouteIds } from './workRouting';
  * no longer needs Fable (setting off, a new pre-review), or when the iMac does not have the project: the cloud then
  * works it on its own route (Opus). A mark the owner took off by hand (imac_pref = 2) is never put back.
  */
-export const FABLE_IMAC_PREF = 5;
+const FABLE_IMAC_PREF = 5;
 const ACTOR = 'AI hub';
 const MARKED = 'Việc critical bắt buộc dùng Fable, Fable chỉ chạy trên iMac: hub giao iMac, cloud không nhận (RT-1301)';
 const RELEASED = 'Không còn giao iMac chạy Fable (iMac tắt/im lặng, route không còn cần Fable hoặc iMac không có dự án): cloud làm theo route thường (RT-1301)';

@@ -16,11 +16,11 @@ export const RISK_LABELS: Record<Risk, string> = { low: 'Thấp', medium: 'Vừa
 export const RISK_BADGES: Record<Risk, string> = { low: '🟢', medium: '🟡', high: '🔴' };
 
 /** What applying an answer does beyond recording it; options without a value only go back to the session as text. */
-export type OptionValue = 'grant_org' | 'grant_project' | 'refuse';
+type OptionValue = 'grant_org' | 'grant_project' | 'refuse';
 const VALUES: readonly OptionValue[] = ['grant_org', 'grant_project', 'refuse'];
 
 export interface DecisionOption { label: string; description: string; risk: Risk; recommended: boolean; value?: OptionValue }
-export interface DecisionAnalysis { need: string; why: string; impactIfNo: string }
+interface DecisionAnalysis { need: string; why: string; impactIfNo: string }
 export interface DecisionAsk {
   question: string; header: string; options: DecisionOption[]; multiSelect: boolean; analysis: DecisionAnalysis;
 }

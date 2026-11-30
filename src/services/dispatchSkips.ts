@@ -8,7 +8,7 @@ import { getSetting, setSetting } from './settings';
  * reason code for each overdue request it did not grant (`dispatch_skips`), with the number of rounds in a row and the
  * time of the round; the health job reads it into the "due and untaken" finding. Recording never changes who gets work.
  */
-export const LAST_ROUND_KEY = 'dispatch_last_round';
+const LAST_ROUND_KEY = 'dispatch_last_round';
 /**
  * The code used while nothing but a free session is missing; after the round, the exact constraint (RT-1648,
  * dispatchBlock) or the round's own reason (no_room, ...) replaces it, so it stays only when every eligible seat is taken.

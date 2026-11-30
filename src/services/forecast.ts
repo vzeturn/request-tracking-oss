@@ -15,13 +15,13 @@ import type { Status } from '../shared';
 import type { Ctx } from './context';
 import { loadRow } from './requests';
 
-export const FORECAST_WINDOW_DAYS = 90;
+const FORECAST_WINDOW_DAYS = 90;
 /** A pool smaller than this falls back to the wider one. */
-export const MIN_SAMPLE = 8;
+const MIN_SAMPLE = 8;
 /** Cycles still longer than the elapsed time needed for a range; fewer, and the next pool is tried. */
-export const MIN_CONDITIONAL = 8;
+const MIN_CONDITIONAL = 8;
 /** Finished cycles read at most (the window is 90 days; this only bounds a runaway table). */
-export const MAX_SAMPLES = 5000;
+const MAX_SAMPLES = 5000;
 const OPEN: readonly Status[] = ['submitted', 'needs_info', 'approved', 'in_progress'];
 const DAY_MS = 86_400_000;
 const VN_MS = 7 * 3_600_000;

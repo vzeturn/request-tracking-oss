@@ -15,25 +15,25 @@ import { getSetting, setSetting } from './settings';
 
 export const CURSOR_KEY = 'lessons_cursor';
 /** Events handled per cron run; the rest wait for the next run (5 minutes later). */
-export const EVENTS_PER_RUN = 20;
+const EVENTS_PER_RUN = 20;
 /** Model calls per Vietnam day: keeps the weekly cost far below 1 USD even on a bad day. */
 export const CALLS_PER_DAY = 100;
-export const REPEAT_THRESHOLD = 3;
+const REPEAT_THRESHOLD = 3;
 /** First run: learn from the last three days instead of the whole history. */
-export const BACKFILL_MS = 3 * 86_400_000;
+const BACKFILL_MS = 3 * 86_400_000;
 /** Lessons handed to the next session's brief (get_request, cloud brief). */
-export const BRIEF_LESSONS = 5;
+const BRIEF_LESSONS = 5;
 /** Patterns of the hub's own rules, briefs and checks are counted across every project, under the hub. */
-export const HUB = 'request-tracking';
+const HUB = 'request-tracking';
 
 export type LessonSource = 'reopen' | 'sendback' | 'health_fix';
 
-export interface LessonRow {
+interface LessonRow {
   id: number; event_id: number; request_id: number; project_id: string; source: LessonSource; pattern: string; title: string;
   cause: string; rule: string; target: LessonTarget; model: string; cost_usd: number; created_at: string;
 }
 
-export interface PatternRow {
+interface PatternRow {
   project_id: string; pattern: string; hits: number; fix_request_id: number | null; first_at: string; last_at: string;
 }
 

@@ -16,7 +16,7 @@ import { secretIdFor, type HubRole } from './vaultSecretIds';
 /** The project whose kit holds the importer AppRole ids (VAULT_KIT_IMPORTER_ROLE_ID / _SECRET_ID). */
 export const IMPORTER_KIT_PROJECT = 'request-tracking';
 
-export const kitPath = (projectId: string): string => `projects/${projectId}/kit`;
+const kitPath = (projectId: string): string => `projects/${projectId}/kit`;
 
 export const vaultConfigured = (env: Env): boolean =>
   Boolean(env.VAULT_ADDR?.trim() && env.VAULT_HUB_AI_ROLE_ID?.trim() && env.VAULT_HUB_AI_SECRET_ID?.trim());
@@ -41,7 +41,7 @@ interface CachedToken { key: string; token: string; expiresAt: number }
 const tokens: Record<HubRole, CachedToken | null> = { 'hub-ai': null, 'hub-kit-writer': null };
 
 /** After a Vault failure on the session read path, this isolate skips Vault for a while instead of waiting on it again. */
-export const VAULT_COOLDOWN_MS = 60_000;
+const VAULT_COOLDOWN_MS = 60_000;
 let vaultDownUntil = 0;
 
 /** Test seam: forget the cached hub-ai and writer tokens and any cooldown. */
@@ -145,7 +145,7 @@ export async function deleteVaultKit(env: Env, projectId: string, fetcher?: Fetc
 
 export const trustedKitActor = (ctx: Ctx): boolean => ctx.actor.kind === 'owner' || ctx.actor.id === 'agent:imac' || ctx.actor.id === 'agent:cloud';
 
-export type StripSkipReason = 'no_kit' | 'already_vault' | 'vault_missing' | 'vault_mismatch' | 'vault_error' | 'changed_concurrently';
+type StripSkipReason = 'no_kit' | 'already_vault' | 'vault_missing' | 'vault_mismatch' | 'vault_error' | 'changed_concurrently';
 export interface StripReport {
   stripped: Array<{ project_id: string; names: string[]; sha256: string }>;
   skipped: Array<{ project_id: string; reason: StripSkipReason }>;
@@ -200,7 +200,7 @@ export async function stripD1Kits(ctx: Ctx, projectIds: string[], dryRun: boolea
   return report;
 }
 
-export interface KitImportRow { project_id: string; names: number; version: number; sha256: string; match: boolean }
+interface KitImportRow { project_id: string; names: number; version: number; sha256: string; match: boolean }
 export interface KitImportReport {
   imported: KitImportRow[];
   failed: Array<{ project_id: string; error: string }>;

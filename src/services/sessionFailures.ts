@@ -9,13 +9,13 @@ import { getSetting, setSetting } from './settings';
  * pause (the safe mode) so it stops waking sessions that will fail the same way.
  */
 
-export const FAILURE_KINDS = ['key_missing', 'key_expired', 'access_denied', 'auto_mode_block', 'tool_forbidden', 'permission_denied'] as const;
+const FAILURE_KINDS = ['key_missing', 'key_expired', 'access_denied', 'auto_mode_block', 'tool_forbidden', 'permission_denied'] as const;
 export type FailureKind = (typeof FAILURE_KINDS)[number];
 
 /** Same-kind failures of one account within WARN_WINDOW_MS that trip the safe mode (setting session_failure_threshold). */
-export const DEFAULT_THRESHOLD = 5;
-export const WARN_WINDOW_MS = 3_600_000;
-export const SAFE_PAUSE_MS = 3_600_000;
+const DEFAULT_THRESHOLD = 5;
+const WARN_WINDOW_MS = 3_600_000;
+const SAFE_PAUSE_MS = 3_600_000;
 
 const NAME = /^[A-Za-z0-9_.:/ -]{0,80}$/;
 /** A subject that is a token, not a name: a known secret prefix, or a 24+ run that is not an ENV_NAME. */
@@ -31,7 +31,7 @@ export function cleanText(value: unknown, max: number): string {
 }
 
 /** A detail line without anything that looks like a secret: long unbroken tokens are cut out. */
-export function cleanDetail(value: unknown): string {
+function cleanDetail(value: unknown): string {
   return cleanText(value, 200);
 }
 
@@ -82,7 +82,7 @@ async function thresholdOf(env: Env): Promise<number> {
  * RT-1165 F: `threshold` or more failures of one kind on one account within an hour pause the account for an hour
  * (once: an account already paused, drained or in reserve is left as the owner set it) and say why in the mode log.
  */
-export async function warnEarly(env: Env, account: AccountName, kind: FailureKind, now: number): Promise<boolean> {
+async function warnEarly(env: Env, account: AccountName, kind: FailureKind, now: number): Promise<boolean> {
   const since = new Date(now - WARN_WINDOW_MS).toISOString();
   // Counted per request and 10-minute bucket (one session's preflight writes a row per missing name, and lead.sh runs it
   // each round); a key only this request names (key_missing, door other) is the request's fault, not the account's.

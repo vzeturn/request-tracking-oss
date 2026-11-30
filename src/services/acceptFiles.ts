@@ -51,7 +51,7 @@ export const acceptFileTool = {
   },
 };
 
-export type FileBlock =
+type FileBlock =
   | { type: 'text'; text: string }
   | { type: 'image'; source: { type: 'base64'; media_type: (typeof IMAGE_TYPES)[number]; data: string } }
   | { type: 'document'; source: { type: 'base64'; media_type: 'application/pdf'; data: string } };

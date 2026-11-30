@@ -7,11 +7,11 @@ import { trustedKitActor } from './kitVault';
  * ledger (kit_key_meta) supplies expiry and the last probe result.
  */
 
-export const REGISTRY_FIELDS = ['provider', 'account_id', 'resource', 'purpose', 'scope', 'used_by', 'used_where', 'check_how', 'issued_by'] as const;
-export type RegistryField = (typeof REGISTRY_FIELDS)[number];
-export type KeyMeta = Partial<Record<RegistryField, string>>;
+const REGISTRY_FIELDS = ['provider', 'account_id', 'resource', 'purpose', 'scope', 'used_by', 'used_where', 'check_how', 'issued_by'] as const;
+type RegistryField = (typeof REGISTRY_FIELDS)[number];
+type KeyMeta = Partial<Record<RegistryField, string>>;
 /** Without these a key cannot be told apart from another one of the same provider. */
-export const REQUIRED_FIELDS: readonly RegistryField[] = ['provider', 'purpose', 'used_where'];
+const REQUIRED_FIELDS: readonly RegistryField[] = ['provider', 'purpose', 'used_where'];
 const MAX_FIELD = 400;
 
 export interface KeyRecord extends Record<RegistryField, string> {

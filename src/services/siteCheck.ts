@@ -38,7 +38,7 @@ export function siteOnlyCriteria(criteria: string, external: string[] = []): str
   return [...new Set([...own, ...external.map((c) => c.trim()).filter(Boolean)])];
 }
 
-export const isSystemActor = (actor: Actor): boolean => actor.id.startsWith('system:') || actor.id.startsWith('ai:');
+const isSystemActor = (actor: Actor): boolean => actor.id.startsWith('system:') || actor.id.startsWith('ai:');
 
 const mode = async (env: Env) => proofMode(await getSetting(env, PARTNER_GATE_KEY));
 

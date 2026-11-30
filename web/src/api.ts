@@ -97,20 +97,20 @@ export interface Me {
   upload: { max_bytes: number; extensions: string[]; analyze_extensions: string[] };
 }
 // ---------- project library (ADR 0039) ----------
-export type LibraryToolName = 'overview' | 'tenants' | 'accounts' | 'action' | 'onboarding_schema' | 'onboarding_state' | 'onboarding_step';
-export type ProjectKind = 'saas' | 'dedicated';
+type LibraryToolName = 'overview' | 'tenants' | 'accounts' | 'action' | 'onboarding_schema' | 'onboarding_state' | 'onboarding_step';
+type ProjectKind = 'saas' | 'dedicated';
 export interface LibraryProject {
   id: string; name: string; org: string; org_name: string; description: string; kind: ProjectKind;
   channel: boolean; tools: Record<LibraryToolName, boolean>; can_act: boolean; unsupported: string[];
 }
 export interface LibraryIndex { owner: boolean; org_admin: boolean; projects: LibraryProject[] }
-export interface LibraryDeployment { name: string; url: string; environment: string; version: string; status: string; updated_at: string }
+interface LibraryDeployment { name: string; url: string; environment: string; version: string; status: string; updated_at: string }
 export interface LibraryOverview {
   console_url: string; environment: string; version: string; status: string; tenants_count: number | null; notes: string;
   customer_name: string; deployments: LibraryDeployment[];
 }
 // ---------- customer onboarding (ADR 0042) ----------
-export type OnboardingFieldType = 'text' | 'email' | 'phone' | 'url' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox' | 'secret';
+type OnboardingFieldType = 'text' | 'email' | 'phone' | 'url' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox' | 'secret';
 export interface OnboardingField {
   id: string; label: string; type: OnboardingFieldType; required: boolean; options: Array<{ value: string; label: string }>; hint: string; max: number | null;
 }
@@ -149,7 +149,7 @@ export interface LibraryAuditRow {
   action: string; reason: string; result: string; error_code: string; ip: string; created_at: string;
 }
 export interface SessionPerson { email: string; name: string; org: string; org_name: string; last_cut_at: string }
-export interface AccessConsole { name: string; url: string }
+interface AccessConsole { name: string; url: string }
 export interface AccessPerson extends SessionPerson { enrolled: boolean; last_login: string; consoles: AccessConsole[] }
 export interface TrustLink { url: string; expires_hours: number; consoles: { name: string; url: string }[]; audit_id: number }
 export interface AccessPeople { configured: boolean; launcher_url: string; enrol_url: string; people: AccessPerson[] }
@@ -173,7 +173,7 @@ export interface Statement {
   };
 }
 /** Hours at one unit price on a request: unit_vnd = base_vnd × factor (factor > 1 only for the urgent surcharge). */
-export interface CostUnit { kind: 'labor' | 'design'; hours: number; unit_vnd: number; base_vnd: number; factor: number; amount_vnd: number }
+interface CostUnit { kind: 'labor' | 'design'; hours: number; unit_vnd: number; base_vnd: number; factor: number; amount_vnd: number }
 export interface RequestCost {
   request_id: number; code: string; title: string; ai_vnd: number; ai_allocated: boolean; labor_vnd: number; labor_hours: number;
   design_vnd: number; design_hours: number; other_vnd: number; billable: boolean;
@@ -234,7 +234,7 @@ export interface SyncDevice {
 export type RoadmapStatus = 'done' | 'doing' | 'wait' | 'todo' | 'proposed' | 'new';
 export interface RoadmapRequest { id: number; title: string; status: string; waiting_on: string }
 export interface RoadmapItem { id: number; seq: number; text: string; tags: string[]; origin: string; evidence: string; requests: RoadmapRequest[]; status: RoadmapStatus; waiting_on: string }
-export interface RoadmapStage { id: number; seq: number; name: string; horizon: string; theme: string; gate: string; origin: string; items: RoadmapItem[]; done: number; total: number }
+interface RoadmapStage { id: number; seq: number; name: string; horizon: string; theme: string; gate: string; origin: string; items: RoadmapItem[]; done: number; total: number }
 export interface Roadmap { stages: RoadmapStage[]; off_roadmap: RoadmapRequest[]; done: number; total: number; current_stage: number | null; needs_next_stage: boolean; artifact_url?: string }
 export interface SyncDevices { devices: SyncDevice[]; recovery_set: boolean; rekey_needed: boolean; latest_version: number | null }
 
@@ -251,10 +251,6 @@ export interface MyData {
 }
 
 export interface IntakeMessage { role: 'user' | 'assistant'; text: string }
-export interface IntakeResult {
-  reply: string; ready: boolean; gaps: Record<string, string>;
-  draft: Record<string, string | null>;
-}
 
 /** Chat intake (RT-0369): a pending comment or attachment the person may confirm on one of their own requests. */
 export interface ChatPending { action: 'comment_own_request' | 'attach_own_request'; request_id: number; code: string; body: string }
@@ -276,22 +272,37 @@ export interface ChatDrive {
 export interface ChatTurnResult {
   session_id: number; reply: string; refused: boolean; ready: boolean; gaps: Record<string, string>;
   draft: Record<string, string | null> | null; pending: ChatPending | null; capability?: ChatCapability; drive?: ChatDrive;
+  /** RT-1690: every draft of the conversation, in order, created ones included; absent on an older server. */
+  drafts?: ChatDraftView[];
+  /** RT-1690: the requests already created from this conversation. */
+  requests?: ChatRequestRef[];
 }
+/** A request created from a chat conversation (RT-1690). */
+export interface ChatRequestRef { id: number; code: string; title: string; status: string; project_id: string }
+/** One draft of a conversation (RT-1690); `request` is set once it has been created. */
+export interface ChatDraftView {
+  key: string; draft: Record<string, string | null>; ready: boolean; gaps: Record<string, string>; request: { id: number; code: string } | null;
+}
+/** What a confirm did (RT-1690): `request` is the last one created, `requests` all those this call created. */
+export interface ChatConfirmResult {
+  request: RequestDetail; session_id: number; requests?: ChatRequestRef[]; drafts?: ChatDraftView[];
+  failed?: Array<{ key: string; error: string }>; drive_error?: string; capability?: ChatCapability; reply?: string;
+}
+/** Which draft a create_request confirm files: one by key, every ready one, or (neither) the first ready one. */
+export interface ChatConfirmTarget { attachmentIds?: string[]; draftKey?: string; all?: boolean }
 export type ChatAction = 'create_request' | 'comment_own_request' | 'attach_own_request' | 'request_capability';
 export interface ChatSessionView {
   id: number; user_email: string; user_name: string; messages: IntakeMessage[]; request_id: number | null; request_code: string | null; created_at: string;
+  requests?: ChatRequestRef[]; drafts?: ChatDraftView[];
 }
-
-export interface SplitItem { draft: Record<string, string | null>; ready: boolean; gaps: Record<string, string> }
-export interface SplitResult { summary: string; notes: string; items: SplitItem[]; skipped: { name: string; reason: string }[] }
 
 export interface AiMetricRow {
   kind: 'triage' | 'intake' | 'brief' | 'ops' | 'accept' | 'improve' | 'customer' | 'health' | 'lesson' | 'assist' | 'report' | 'goal'; calls: number; input_tokens: number; cache_read_tokens: number; cache_write_tokens: number;
   hit_ratio: number; cost_usd: number; list_cost_usd: number; saving: number;
 }
-export interface ReviewProjectStats { project_id: string; reviewed: number; passed: number; first_round: number; avg_rounds: number | null }
+interface ReviewProjectStats { project_id: string; reviewed: number; passed: number; first_round: number; avg_rounds: number | null }
 export interface ReviewStats extends Omit<ReviewProjectStats, 'project_id'> { by_project: ReviewProjectStats[] }
-export interface EffortProject { project_id: string; delivered: number; median_minutes: number | null; avg_rounds: number | null }
+interface EffortProject { project_id: string; delivered: number; median_minutes: number | null; avg_rounds: number | null }
 export interface EffortStats extends Omit<EffortProject, 'project_id'> { by_project: EffortProject[] }
 /** RT-0670: outcome of cloud work by the model route the hub gave it. */
 export interface RouteStatRow { tier: string; model: string; delivered: number; reviewed: number; first_round: number; avg_minutes: number | null }
@@ -304,8 +315,8 @@ export interface KeyBudgetView {
 export interface AiMetrics { days: number; rows: AiMetricRow[]; total: AiMetricRow | null; reviews: ReviewStats; effort?: EffortStats; routes?: RouteStatRow[]; keys?: KeyBudgetView[] }
 
 /** Customer registry (RT-0321). */
-export type Confidence = 'confirmed' | 'high' | 'low';
-export interface CustomerLink { project_id: string; tenant_id: string; tenant_name: string }
+type Confidence = 'confirmed' | 'high' | 'low';
+interface CustomerLink { project_id: string; tenant_id: string; tenant_name: string }
 export interface CustomerSummary { id: string; name: string; org: string; aliases: string[]; status: 'draft' | 'confirmed'; kind: string; province: string; links: CustomerLink[] }
 export interface FieldSource { source: string; confidence: Confidence; by: string; at: string }
 export interface Customer extends Omit<CustomerSummary, 'kind' | 'province'> {
@@ -358,12 +369,21 @@ export const api = {
     return call<PerformanceReport>('GET', `/metrics/performance${query ? `?${query}` : ''}`);
   },
   projectTenants: (id: string, signal?: AbortSignal) => call<{ available: boolean; reason?: 'unreachable' | 'off' | 'forbidden'; tenants: { tenant_id: string; name: string }[] }>('GET', `/projects/${encodeURIComponent(id)}/tenants`, undefined, signal),
-  analyze: (form: FormData) => call<SplitResult>('POST', '/intake/analyze', form),
   transcribe: (audio: Blob) => call<{ text: string }>('POST', '/intake/transcribe', audio),
-  intake: (messages: IntakeMessage[]) => call<IntakeResult>('POST', '/intake', { messages }),
-  chatTurn: (sessionId: number | null, text: string) => call<ChatTurnResult>('POST', '/chat/turn', { session_id: sessionId, text }),
-  chatConfirm: (sessionId: number, action: ChatAction, attachmentIds: string[] = []) =>
-    call<{ request: RequestDetail; session_id: number; capability?: ChatCapability; drive_error?: string }>('POST', '/chat/confirm', { session_id: sessionId, action, attachment_ids: attachmentIds }),
+  /** A chat turn; files travel as multipart (fields session_id, text, repeated "file") so the assistant reads them (RT-1690). */
+  chatTurn: (sessionId: number | null, text: string, files: File[] = []) => {
+    if (files.length === 0) return call<ChatTurnResult>('POST', '/chat/turn', { session_id: sessionId, text });
+    const form = new FormData();
+    if (sessionId !== null) form.append('session_id', String(sessionId));
+    form.append('text', text);
+    files.forEach((file) => form.append('file', file));
+    return call<ChatTurnResult>('POST', '/chat/turn', form);
+  },
+  chatConfirm: (sessionId: number, action: ChatAction, target: ChatConfirmTarget = {}) =>
+    call<ChatConfirmResult>('POST', '/chat/confirm', {
+      session_id: sessionId, action, attachment_ids: target.attachmentIds ?? [],
+      ...(target.draftKey !== undefined ? { draft_key: target.draftKey } : {}), ...(target.all ? { all: true } : {}),
+    }),
   chatSession: (id: number) => call<ChatSessionView>('GET', `/chat/sessions/${id}`),
   devices: () => call<Device[]>('GET', '/admin/devices'),
   deviceLink: (label: string) => call<{ url: string; expires_hours: number }>('POST', '/admin/device-links', { label }),
@@ -486,7 +506,7 @@ export const invoiceUrl = (month: string, download = false): string => `/api/inv
 export const fileUrl = (id: string, download = false): string => `/api/attachments/${id}${download ? '?download=1' : ''}`;
 
 /** Lesson book (RT-0507): one lesson per reopen, AI send-back or stall fix; a pattern on 3 requests files a fix. */
-export interface LessonPattern {
+interface LessonPattern {
   project_id: string; pattern: string; hits: number; fix_request_id: number | null; first_at: string; last_at: string; title: string; rule: string;
 }
 export interface Lesson {
@@ -496,10 +516,10 @@ export interface Lesson {
 export interface LessonBook { patterns: LessonPattern[]; lessons: Lesson[]; week_cost_usd: number }
 
 /** Autonomy board (RT-0505): six metrics per ISO week; definitions come from the server. */
-export interface AutonomyWait { hours: number; count: number; mean_hours: number | null }
+interface AutonomyWait { hours: number; count: number; mean_hours: number | null }
 /** Demo growth loop (RT-1407): mirrors getDemoScorecards (demoScoreRun.ts), aiGrowth (aiGrowth.ts) and DemoGrowthConfig. */
 export type DemoDimension = 'design_system' | 'ux_flows' | 'function' | 'a11y' | 'perf';
-export interface DemoTrendWeek {
+interface DemoTrendWeek {
   week: string; score: number | null; delta: number | null; unmeasured: boolean; weakest: DemoDimension | null; pages: number; pages_ok: number;
   dimensions: Record<DemoDimension, number | null>; filed: string[]; scored_at: string;
 }
@@ -520,7 +540,7 @@ export interface GrowthReport {
   ai: { weeks: AiGrowthWeekView[]; change: { ai_finished: number | null; first_pass_pct: number | null; ai_vnd_per_rt: number | null; recurring_defects: number | null } };
 }
 /** Mirrors ProjectSloRow in src/services/projectSlo.ts (RT-1167). */
-export interface SloMeasure { probes: number; availability: number | null; p95_ms: number | null; error_rate: number | null; error_source: 'logs' | 'probes' | null; log_lines: number }
+interface SloMeasure { probes: number; availability: number | null; p95_ms: number | null; error_rate: number | null; error_source: 'logs' | 'probes' | null; log_lines: number }
 export interface SloRow {
   project_id: string; name: string; targets: { availability: number; p95_ms: number; error_rate: number }; week: string;
   state: 'no_data' | 'ok' | 'warn' | 'exhausted'; d7: SloMeasure; week_measure: SloMeasure;
@@ -549,5 +569,5 @@ export interface AutonomyReport {
 /** RT-1473 (ADR 0156): one blocker of a delivered request; waivable = an owner waiver (waive_acceptance_line) may cover it. */
 export type AcceptanceBlockerKind =
   | 'owner_hold' | 'waiting_owner' | 'ai_check_missing' | 'ai_check_no_verdict' | 'gate_line' | 'partner_check' | 'stored_check_failing' | 'partner_replied';
-export interface AcceptanceBlocker { kind: AcceptanceBlockerKind; detail: string; line?: number; waivable: boolean }
+interface AcceptanceBlocker { kind: AcceptanceBlockerKind; detail: string; line?: number; waivable: boolean }
 export interface AcceptanceBlockerReport { request_id: string; title: string; project: string; delivered_at: string; blockers: AcceptanceBlocker[]; ready: boolean }

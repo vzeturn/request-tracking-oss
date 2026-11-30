@@ -198,8 +198,6 @@ export function RequestList() {
         <h1 data-tip={`Mọi yêu cầu cho ${me.org ? `các dự án của ${me.org.name}` : 'các dự án'}, cùng tiến độ xử lý`}><Bi k="list.title" /></h1>
         {me.user.role !== 'viewer' && (
           <div className="page-cta head-actions">
-            <Link className="btn ghost" to="/documents"><Bi k="list.fromDocs" /></Link>
-            <Link className="btn ghost" to="/voice"><Bi k="list.byVoice" /></Link>
             <Link className="btn primary" to="/chat"><Bi k="list.new" /></Link>
           </div>
         )}

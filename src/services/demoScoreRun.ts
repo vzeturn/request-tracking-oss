@@ -37,7 +37,7 @@ export async function weekSpend(env: Env, week: string): Promise<number> {
 const toScorePage = (p: CrawlPage): ScorePage => ({ route: p.route, viewport: p.viewport, status: p.status, metrics: p.metrics, error: p.error, r2_key: p.r2_key });
 
 /** Score one crawl; the model refines the function dimension when it is allowed and under the weekly cap. */
-export async function scoreCrawl(env: Env, demo: DemoEntry, pages: CrawlPage[], options: { judge: FeatureJudge; useModel: boolean; capUsd: number; now: number }): Promise<DemoScorecard> {
+async function scoreCrawl(env: Env, demo: DemoEntry, pages: CrawlPage[], options: { judge: FeatureJudge; useModel: boolean; capUsd: number; now: number }): Promise<DemoScorecard> {
   const scorePages = pages.map(toScorePage);
   const runId = pages[0]?.run_id ?? '';
   const score = (extra: Pick<Parameters<typeof scoreDemo>[0], 'modelFound' | 'model'> = {}) =>

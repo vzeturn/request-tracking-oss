@@ -18,7 +18,7 @@ export const SHOT_PAGES = ['form', 'list', 'request', 'library', 'customers', 'a
 /** Tabs of a project in the library (web/src/pages/Library.tsx). */
 export const LIBRARY_TABS = ['overview', 'platform', 'tenants'] as const;
 /** The partner view of the library is an organisation admin's (RT-0228): a dedicated test account with org_admin. */
-export const libraryAdminAccount = (env: Env): string => `ai-shot-orgadmin@${testEmailDomain(env)}`;
+const libraryAdminAccount = (env: Env): string => `ai-shot-orgadmin@${testEmailDomain(env)}`;
 export type ShotPage = (typeof SHOT_PAGES)[number];
 export const isShotPage = (value: unknown): value is ShotPage => SHOT_PAGES.includes(value as ShotPage);
 
@@ -33,7 +33,7 @@ export interface PageSeen {
 }
 
 /** quality: axe findings and loading figures (RT-0318); absent when the capture port does not measure. */
-export interface PageCaptureResult { png: Uint8Array; seen: PageSeen; quality?: PageQuality }
+interface PageCaptureResult { png: Uint8Array; seen: PageSeen; quality?: PageQuality }
 /** A port so the service is testable without a browser: opens `url` with the cookie set, returns PNG bytes and the readout. */
 export type PageCapture = (url: string, cookie: { name: string; value: string; domain: string }, viewport: ShotViewport) => Promise<PageCaptureResult>;
 
@@ -81,7 +81,7 @@ export const browserPageCapture = (binding: Fetcher): PageCapture => async (url,
 };
 
 export interface PageShotOptions { project?: string; tenant?: string; kpi?: string; tab?: string; org?: string; customer?: string; bundle?: string }
-export interface PageShotResult extends PageCaptureResult { role: ShotRole; account: string; url: string; viewport: ShotViewport; page: ShotPage }
+interface PageShotResult extends PageCaptureResult { role: ShotRole; account: string; url: string; viewport: ShotViewport; page: ShotPage }
 
 /** The path of the asked page; the list carries its presets in the query string (see RequestList). */
 export function pagePath(page: ShotPage, requestId: number, options: PageShotOptions): string {

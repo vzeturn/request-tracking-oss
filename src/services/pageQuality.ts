@@ -7,8 +7,8 @@
 
 export const AXE_PATH = '/vendor/axe.min.js';
 /** WCAG 2.2 AA and best-practice rules: what the rubric's D10 asks for. */
-export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] as const;
-export const IMPACTS = ['critical', 'serious', 'moderate', 'minor'] as const;
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] as const;
+const IMPACTS = ['critical', 'serious', 'moderate', 'minor'] as const;
 export type Impact = (typeof IMPACTS)[number];
 
 export interface A11yFinding { rule: string; impact: Impact; help: string; nodes: number; example: string }
@@ -30,7 +30,7 @@ export interface PageQuality {
 }
 
 /** Runs in the page; resolves once the buffered observers have delivered their entries. */
-export const VITALS = `new Promise((resolve) => {
+const VITALS = `new Promise((resolve) => {
   let lcp = null, cls = 0;
   const shifts = [];
   const label = (n) => n && n.nodeType === 1 ? (n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\\s+/).slice(0, 2).join('.') : '')) : 'text';
@@ -57,7 +57,7 @@ export const VITALS = `new Promise((resolve) => {
 })`;
 
 /** Runs in the page after AXE_PATH has loaded. */
-export const AXE_RUN = `axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(AXE_TAGS)} }, resultTypes: ['violations'] })
+const AXE_RUN = `axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(AXE_TAGS)} }, resultTypes: ['violations'] })
   .then((r) => r.violations.map((v) => ({
     rule: v.id, impact: v.impact || 'minor', help: v.help, nodes: v.nodes.length,
     example: String((v.nodes[0] && v.nodes[0].target && v.nodes[0].target.join(' ')) || '').slice(0, 160),

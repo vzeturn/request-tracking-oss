@@ -18,10 +18,10 @@ export const PARTNER_GROUPS = {
   7: 'third-party gateway (VNPT/MISA)',
   8: 'MFA/Access login',
 } as const;
-export const INVOCATIONS = ['mcp', 'http', 'dl-agent'] as const;
-export const EVIDENCE_KINDS = ['image', 'log', 'metric', 'hash'] as const;
-export type Invocation = (typeof INVOCATIONS)[number];
-export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
+const INVOCATIONS = ['mcp', 'http', 'dl-agent'] as const;
+const EVIDENCE_KINDS = ['image', 'log', 'metric', 'hash'] as const;
+type Invocation = (typeof INVOCATIONS)[number];
+type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
 
 export interface Verifier {
   partner_group: number; group_label: string; name: string; project_id: string;

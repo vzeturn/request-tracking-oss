@@ -7,7 +7,7 @@ import type { Ctx } from './context';
  * Nothing is stored.
  */
 
-export const MAX_AUDIO = 6 * 1024 * 1024;
+const MAX_AUDIO = 6 * 1024 * 1024;
 
 /**
  * Whisper fills silence, hum or music with the outro of a Vietnamese video (seen live in RT-0282 on a synthetic tone:
@@ -17,7 +17,7 @@ const HALLUCINATIONS = [
   /\bsubscribe\b/i, /la la school/i, /ghiền mì gõ/i, /đăng k[ýí] kênh/i, /theo dõi kênh/i, /bấm chuông/i,
   /cảm ơn các bạn đã (theo dõi|xem)/i, /hẹn gặp lại các bạn trong (những|các) video/i, /không bỏ lỡ những video/i,
 ];
-export const isHallucination = (text: string): boolean => HALLUCINATIONS.some((pattern) => pattern.test(text));
+const isHallucination = (text: string): boolean => HALLUCINATIONS.some((pattern) => pattern.test(text));
 const MODEL = '@cf/openai/whisper-large-v3-turbo';
 
 function base64(bytes: Uint8Array): string {

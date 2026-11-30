@@ -7,11 +7,11 @@
 import { bootstrapRules } from './cloudBrief';
 
 /** lead.sh as the hub at `hub` serves it. */
-export const leadUrl = (hub: string): string => `${hub}/cloud/lead.sh`;
-export const LEAD_FILE = '/tmp/rt-lead.sh';
+const leadUrl = (hub: string): string => `${hub}/cloud/lead.sh`;
+const LEAD_FILE = '/tmp/rt-lead.sh';
 
 /** The tools a routine session may use without a prompt. */
-export const ROUTINE_TOOLS: readonly string[] = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebFetch', 'Agent'];
+const ROUTINE_TOOLS: readonly string[] = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebFetch', 'Agent'];
 
 /** The lead.sh commands of the routine prompt (the `cp` form of the repo copy; the dispatch call with its token). */
 export const LEAD_RULES: readonly string[] = [
@@ -29,12 +29,12 @@ export function leadCurlRules(hub: string): string[] {
 }
 
 /** One prefix rule per dev command (owner 2026-11-29: the full supported list until the review after 2026-12-31). */
-export const DEV_COMMANDS: readonly string[] = [
+const DEV_COMMANDS: readonly string[] = [
   'git', 'gh', 'pnpm', 'npm', 'npx', 'node', 'dotnet', 'go', 'python3', 'rg', 'ls', 'cat', 'sed', 'jq', 'mkdir', 'cp', 'mv',
   'head', 'tail', 'wc', 'find', 'grep', 'chmod', 'tar', 'unzip', 'flyctl', 'wrangler', 'docker', 'psql',
 ];
 
-export const ROUTINE_EXTRA_TOOLS: readonly string[] = ['WebSearch', 'NotebookEdit'];
+const ROUTINE_EXTRA_TOOLS: readonly string[] = ['WebSearch', 'NotebookEdit'];
 
 /** The routine's `session_context.allowed_tools`; curl = true for a routine whose prompt still uses the curl form of lead.sh. */
 export function routineAllowedTools(hub: string, curl = false): string[] {

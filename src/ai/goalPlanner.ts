@@ -12,20 +12,20 @@ import { DEAREST, PRICES } from './usage';
  */
 
 export const MAX_PROPOSALS = 3;
-export const PLAN_MAX_TOKENS = 3_000;
+const PLAN_MAX_TOKENS = 3_000;
 /** Upper bound of the prompt, in characters (each block is clipped below); a character is never less than a token. */
-export const PLAN_PROMPT_MAX_CHARS = 16_000;
+const PLAN_PROMPT_MAX_CHARS = 16_000;
 const KNOWLEDGE_MAX = 6_000;
 const CHILDREN_MAX = 20;
 
-export const ProposalSchema = z.object({
+const ProposalSchema = z.object({
   title: z.string().describe('Tiêu đề yêu cầu, 5-150 ký tự, tiếng Việt.'),
   description: z.string().describe('Mô tả việc cần làm, đủ để một phiên AI làm được, tiếng Việt.'),
   reason: z.string().describe('Vì sao việc này đưa chỉ số về mục tiêu, một hai câu.'),
 });
 // No `.max()`: the structured-output API rejects `maxItems` (400), and a longer list must not make the whole answer
 // unreadable either; the caller keeps the first MAX_PROPOSALS (RT-0520 production check).
-export const PlanSchema = z.object({
+const PlanSchema = z.object({
   proposals: z.array(ProposalSchema).describe(`Tối đa ${MAX_PROPOSALS} đề xuất; rỗng khi không cần thêm việc.`),
 });
 export type Plan = z.infer<typeof PlanSchema>;

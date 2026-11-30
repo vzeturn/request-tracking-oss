@@ -71,7 +71,7 @@ async function inflate(data: Uint8Array): Promise<Uint8Array> {
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 /** Text of WordprocessingML: paragraphs and breaks become new lines, tabs tabs, every other tag goes. */
-export function wordXmlText(xml: string): string {
+function wordXmlText(xml: string): string {
   return xml
     .replace(/<w:tab\/>/g, '\t')
     .replace(/<w:(?:br|cr)\/>/g, '\n')

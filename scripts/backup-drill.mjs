@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drillMssql } from './backup-drill-mssql.mjs';
 import { drillPg } from './backup-drill-pg.mjs';
+import { VIRTUAL_SQL, dropArgs, exportPlan, rebuildArgs } from './search-index.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -142,17 +143,33 @@ function drillD1(target) {
   const tmpDb = `drill-${target.database}-${new Date().toISOString().slice(0, 10)}-${started % 100000}`;
   const report = { name: target.name, kind: 'd1', database: target.database, tmp_database: tmpDb, ok: false, problems: [] };
   let created = false;
+  // RT-1688: D1 refuses to export a database that has a virtual table, so the request search index (derived data,
+  // ADR 0174) is dropped before the snapshot and rebuilt right after the export; the hub searches on LIKE meanwhile.
+  let dropped = false;
+  const rebuildIndex = () => {
+    if (!dropped) return;
+    wrangler(rebuildArgs(target.database));
+    dropped = false;
+    report.search_index = 'dropped for the export and rebuilt';
+  };
   try {
     try {
       sweepStale(target.database);
     } catch (e) {
       report.problems.push(`stale sweep failed: ${String(e.message).slice(0, 300)}`);
     }
+    const plan = exportPlan(query(target.database, VIRTUAL_SQL).map((r) => r.name));
+    if (plan.unknown.length) throw new Error(`virtual tables the drill cannot rebuild: ${plan.unknown.join(', ')} (D1 export does not support them)`);
+    if (plan.drop) {
+      dropped = true; // set first: a drop that errors half-way must still be rebuilt
+      wrangler(dropArgs(target.database));
+    }
     const src0 = snapshot(target.database);
     const tExport = Date.now();
     const raw = join(dir, 'export.sql');
     wrangler(['d1', 'export', target.database, '--remote', `--output=${raw}`]);
     report.export_seconds = (Date.now() - tExport) / 1000;
+    rebuildIndex();
     report.backup_bytes = readFileSync(raw).length;
     const ordered = join(dir, 'ordered.sql');
     run('python3', ['-I', join(here, 'd1-dump-ordered.py'), raw, ordered]);
@@ -176,6 +193,13 @@ function drillD1(target) {
   } catch (e) {
     report.problems.push(String(e.message ?? e));
   } finally {
+    try {
+      rebuildIndex();
+    } catch (e) {
+      report.ok = false;
+      report.problems.push(`search index not rebuilt, run "node scripts/search-index.mjs rebuild --database ${target.database}": ${e.message}`);
+      report.search_index = 'FAILED';
+    }
     if (created) {
       try {
         wrangler(['d1', 'delete', tmpDb, '--skip-confirmation']);

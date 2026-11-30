@@ -30,8 +30,8 @@ export type SentryReading =
   | { status: 'error'; error: string }
   | { status: 'ok'; issues: SentryIssue[]; events: number };
 
-export const MAX_ACTIVE_PROBES = 10;
-export const PROBE_ATTEMPTS = 2;
+const MAX_ACTIVE_PROBES = 10;
+const PROBE_ATTEMPTS = 2;
 const PROBE_TIMEOUT_MS = 8_000;
 const SENTRY_TIMEOUT_MS = 10_000;
 const DEFAULT_SENTRY_URL = 'https://de.sentry.io';
@@ -135,7 +135,7 @@ export const runProbes = (fetcher: Fetch, probes: ProbeRow[]): Promise<ProbeResu
 // ---------- Sentry RUM ----------
 
 /** Sentry project slug of a hub project: the setting post_release_sentry_project.<id>, else the project id itself. */
-export async function sentryProjectOf(env: Env, projectId: string): Promise<string> {
+async function sentryProjectOf(env: Env, projectId: string): Promise<string> {
   const slug = (await getSetting(env, `post_release_sentry_project.${projectId}`)).trim();
   return SLUG.test(slug) ? slug : projectId;
 }

@@ -1,6 +1,6 @@
 import { AppError, forbidden, type Env } from '../env';
 import { sessionKitOf } from './cloudPass';
-import { RELAY_EXTRA_REPOS_KEY, extraRepoOf } from './extraRepos';
+import { extraRepoOf } from './extraRepos';
 
 /**
  * Git relay for cloud sessions (RT-0860). Routines carry no attached repos, and the sandbox's git proxy refuses writes
@@ -36,7 +36,6 @@ async function tokenFor(env: Env, projectId: string): Promise<string> {
 }
 
 /** Setting holding the secondary repos of a project (RT-1625; RT-1626 adds dir and read_only), see extraRepos.ts. */
-export { RELAY_EXTRA_REPOS_KEY };
 
 /**
  * Only repos of active projects, or secondary repos named in the settings; a session never writes anywhere else through

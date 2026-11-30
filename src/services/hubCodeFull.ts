@@ -48,7 +48,7 @@ const READ_CHARS = 30_000;
 const RUN_CHARS = 6_000;
 const SEARCH_CHARS = 8_000;
 const LIST_PATHS = 300;
-export const MAX_SLICES = 20;
+const MAX_SLICES = 20;
 
 /** Paths the hub never edits: CI, secrets, deploy, migrations, agent rules, dot-directories, lockfiles are not pushed. */
 const DENY_DIR = /(^|\/)(\.[^/]+|node_modules|migrations|deploy|secrets|\.github)(\/|$)/;
@@ -57,7 +57,7 @@ const DENY_DIR_RISKY = /(^|\/)(\.[^/]+|node_modules|deploy|secrets|\.github)(\/|
 const deniedDir = (path: string, risky: boolean): boolean => (risky ? DENY_DIR_RISKY : DENY_DIR).test(path);
 const DENY_FILE = /(^|\/)(CLAUDE|AGENTS|SKILL|GEMINI)\.md$|\.(pem|key|p12|pfx|env)$|(^|\/)\.env/i;
 const LOCKFILE = /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|go\.sum|packages\.lock\.json)$/;
-export const lockfile = (path: string): boolean => LOCKFILE.test(path);
+const lockfile = (path: string): boolean => LOCKFILE.test(path);
 
 export function editableFull(path: string, risky = false): boolean {
   if (!path || path.length > 300 || path.startsWith('/') || path.includes('\0')) return false;
@@ -71,7 +71,7 @@ const FORBIDDEN = /\b(curl|wget|nc|ncat|ssh|scp|sudo|printenv|env|chmod|chown|ev
 export const commandAllowed = (cmd: string): boolean => cmd.length <= 600 && TOOLS.test(cmd.trim()) && !FORBIDDEN.test(cmd);
 
 /** A run that proves behaviour, not only formatting or types. */
-export const TEST_CMD = /\b(vitest|jest|pytest|(go|dotnet|cargo|npm|pnpm|yarn)\s+(run\s+)?test|test:)/i;
+const TEST_CMD = /\b(vitest|jest|pytest|(go|dotnet|cargo|npm|pnpm|yarn)\s+(run\s+)?test|test:)/i;
 const DOC_ONLY = /\.(md|mdx|txt)$/i;
 
 const shq = (s: string): string => "'" + s.replace(/'/g, "'\\''") + "'";

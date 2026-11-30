@@ -9,7 +9,7 @@ import { openTasksBlock } from './openTasks';
  * missing and whether the owner's waiver (waive_acceptance_line) may cover it: never law, money, customer data or owner_hold.
  */
 
-export type BlockerKind =
+type BlockerKind =
   | 'owner_hold' | 'waiting_owner' | 'ai_check_missing' | 'ai_check_no_verdict' | 'gate_line' | 'partner_check' | 'stored_check_failing' | 'partner_replied' | 'open_tasks';
 export interface Blocker { kind: BlockerKind; detail: string; line?: number; waivable: boolean }
 export interface BlockerReport { request_id: string; title: string; project: string; delivered_at: string; blockers: Blocker[]; ready: boolean }

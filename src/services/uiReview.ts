@@ -17,10 +17,10 @@ import { getSetting, setSetting } from './settings';
 
 export const WEEK_KEY = 'ui_review_week';
 export const PAUSED_KEY = 'ui_review_paused';
-export const PROJECTS_KEY = 'ui_review_projects';
+const PROJECTS_KEY = 'ui_review_projects';
 export const TITLE_PREFIX = 'Rà giao diện hiện đại hằng tuần';
 
-export const CRITERIA: ReadonlyArray<{ id: string; label: string; ask: string }> = [
+const CRITERIA: ReadonlyArray<{ id: string; label: string; ask: string }> = [
   { id: 'layout', label: 'Bố cục', ask: 'Nhóm nội dung rõ, thứ tự đọc đúng, điểm nhấn và nút chính nằm đúng chỗ, không lệch hàng, không tràn hay cắt chữ.' },
   { id: 'spacing', label: 'Khoảng trống', ask: 'Không có khoảng trống vô nghĩa, lề và khoảng cách theo một nhịp (bội của 4/8), thẻ và danh sách không rỗng hoặc dính nhau.' },
   { id: 'consistency', label: 'Nhất quán', ask: 'Cùng một kiểu tiêu đề, nút, thẻ, màu và biểu tượng ở mọi màn; dùng token và thành phần dùng chung, không viết riêng.' },

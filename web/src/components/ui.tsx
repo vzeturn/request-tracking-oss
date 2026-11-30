@@ -40,7 +40,7 @@ export const errorText = (error: unknown): string =>
  * The tooltip and spoken label of a state: stage first, then the state and who acts next. English first, then the
  * Vietnamese label and hint (RT-0996).
  */
-export function stateText(state: State): string {
+function stateText(state: State): string {
   const { stage, label, hint } = STATE_INFO[state];
   return `${t(`stage.${stage}`)} (${STAGES.indexOf(stage) + 1}/${STAGES.length}) · ${t(`state.${state}`)} · ${STAGE_LABELS[stage]} · ${label}: ${hint}`;
 }
@@ -131,7 +131,7 @@ export function useProjectHue(): (projectId: string) => number {
   };
 }
 /** Projects are usually named after their organisation ("Acme Spa"), so the list drops that prefix and keeps the part that differs. */
-export const projectShort = (name: string, orgName?: string): string => {
+const projectShort = (name: string, orgName?: string): string => {
   if (!orgName) return name;
   const prefix = `${orgName.toLowerCase()} `;
   return name.toLowerCase().startsWith(prefix) && name.length > prefix.length ? name.slice(prefix.length) : name;

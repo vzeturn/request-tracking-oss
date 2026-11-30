@@ -33,7 +33,7 @@ export function classifyPartnerCheck(text: string, legacy: readonly string[] = [
   return 0;
 }
 
-export interface GroupReport { group: number; label: string; count: number; verifiers: number; auto_checkable: boolean }
+interface GroupReport { group: number; label: string; count: number; verifiers: number; auto_checkable: boolean }
 export interface PartnerCheckReport {
   days: number; total: number; groups: GroupReport[]; unclassified: number; auto_checkable_total: number; owner_waits: number;
 }

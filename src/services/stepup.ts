@@ -7,7 +7,7 @@ import type { Ctx } from './context';
  * hashed with a per-code salt). The code itself is never logged.
  */
 
-export const STEP_UP_MS = 5 * 60_000;
+const STEP_UP_MS = 5 * 60_000;
 const CODE_MS = 10 * 60_000;
 const CODE_TRIES = 5;
 const CODES_PER_HOUR = 5;

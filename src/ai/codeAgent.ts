@@ -14,14 +14,14 @@ import { UNTRUSTED_RULE_VI, untrusted } from './untrusted';
 
 export interface CodeTask { code: string; title: string; description: string; criteria: string }
 
-export const PlanSchema = z.object({
+const PlanSchema = z.object({
   action: z.enum(['edit', 'handoff']).describe('edit: the request is a small docs change you can make in the listed files; handoff: anything else.'),
   reason: z.string().describe('One sentence: why these files, or why a session must do it.'),
   read: z.array(z.string()).describe('Up to 6 paths from the list to read before editing.'),
 });
 export type CodePlan = z.infer<typeof PlanSchema>;
 
-export const EditsSchema = z.object({
+const EditsSchema = z.object({
   action: z.enum(['edit', 'handoff']),
   reason: z.string().describe('One sentence: what you changed, or why a session must do it.'),
   summary: z.string().describe('Commit subject after "docs: ", English, under 70 characters, e.g. "fix typo in deploy guide".'),

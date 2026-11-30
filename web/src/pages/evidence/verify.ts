@@ -15,7 +15,7 @@ export function fromBase64(value: string): Uint8Array {
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 
-export function pae(payloadType: string, payload: Uint8Array): Uint8Array {
+function pae(payloadType: string, payload: Uint8Array): Uint8Array {
   const head = encoder.encode(`DSSEv1 ${encoder.encode(payloadType).length} ${payloadType} ${payload.length} `);
   const out = new Uint8Array(head.length + payload.length);
   out.set(head);

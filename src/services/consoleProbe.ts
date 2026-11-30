@@ -82,8 +82,8 @@ export async function probe(host: string, path: string, method: ProbeMethod, fet
   return { url, method, status: response.status, headers, elapsed_ms: Date.now() - started };
 }
 
-export interface Hop { url: string; status: number }
-export interface ConsoleCaptureResult { png: Uint8Array; seen: PageSeen; hops: Hop[]; final_url: string; blocked: string[] }
+interface Hop { url: string; status: number }
+interface ConsoleCaptureResult { png: Uint8Array; seen: PageSeen; hops: Hop[]; final_url: string; blocked: string[] }
 /** A port so the service is testable without a browser: opens `url` with no cookie and returns the shot. */
 export type ConsoleCapture = (url: string, viewport: 'desktop' | 'mobile') => Promise<ConsoleCaptureResult>;
 

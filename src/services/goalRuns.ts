@@ -29,17 +29,17 @@ import { getSetting, setSetting } from './settings';
 
 export const GOAL_WEEKLY_CAP_USD = 3;
 export const MAX_PLANS_PER_TICK = 5;
-export const MAX_MEASURES_PER_TICK = 50;
+const MAX_MEASURES_PER_TICK = 50;
 /** A goal with this many open children gets no new proposal (and no call) until some close. */
-export const MAX_OPEN_CHILDREN = 6;
-export const MAX_NOTIFY_ATTEMPTS = 3;
+const MAX_OPEN_CHILDREN = 6;
+const MAX_NOTIFY_ATTEMPTS = 3;
 const MEASURED_KEY = 'goal_measure_done_on';
 const KNOWLEDGE_MAX = 6_000;
 const SIMILAR = 0.8;
 const TERMINAL_SQL = TERMINAL_STATUSES.map((s) => `'${s}'`).join(', ');
 
 /** Files the planner's proposals; an agent, so createRequest takes them as AI proposals (origin 'ai_self'). */
-export const GOAL_PLANNER: Actor = { kind: 'agent', id: 'system:goal-planner', name: 'Trợ lý AI (mục tiêu)', source: 'mcp' };
+const GOAL_PLANNER: Actor = { kind: 'agent', id: 'system:goal-planner', name: 'Trợ lý AI (mục tiêu)', source: 'mcp' };
 
 type StopStatus = Exclude<GoalStatus, 'open' | 'closed'>;
 const STOP_LABELS: Record<StopStatus, string> = {
@@ -66,7 +66,7 @@ async function mailOwner(env: Env, subject: string, text: string): Promise<boole
   return sent;
 }
 
-export function stopMessage(env: Env, goal: Pick<GoalRow, 'id' | 'title' | 'project_id' | 'metric' | 'target' | 'last_value' | 'spent_usd' | 'budget_usd' | 'deadline'>, status: StopStatus): { subject: string; text: string } {
+function stopMessage(env: Env, goal: Pick<GoalRow, 'id' | 'title' | 'project_id' | 'metric' | 'target' | 'last_value' | 'spent_usd' | 'budget_usd' | 'deadline'>, status: StopStatus): { subject: string; text: string } {
   const label = isGoalMetric(goal.metric) ? METRIC_LABELS[goal.metric] : goal.metric;
   const subject = `Mục tiêu ${STOP_LABELS[status]}: ${goal.title.slice(0, 120)}`;
   const text = [
@@ -109,7 +109,7 @@ async function notifyStop(env: Env, goalId: number, now: number): Promise<boolea
 }
 
 /** The guarded stop: only an open goal moves, so the stop (and its announcement) happens once. */
-export async function stopGoal(env: Env, goalId: number, status: StopStatus, note: string, now: number): Promise<boolean> {
+async function stopGoal(env: Env, goalId: number, status: StopStatus, note: string, now: number): Promise<boolean> {
   const result = await env.DB.prepare(
     "UPDATE goals SET status = ?, status_note = ?, closed_at = ?, updated_at = ? WHERE id = ? AND status = 'open'",
   ).bind(status, note.slice(0, 500), iso(now), iso(now), goalId).run();

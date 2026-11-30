@@ -6,7 +6,7 @@ import { CLOUD_HOLDER } from './cloudDispatch';
  * refuses them. When the session log shows such a refusal the hub files it as `permission_denied`, lets go the
  * request's claim and marks it for the iMac, so the step moves on instead of the request idling under a stuck session.
  */
-export const PRODUCTION_STEP = /\b(fly(ctl)?\s+(deploy|scale|machine)|wrangler\s+(deploy|d1\s+migrations)|db:migrate|npm\s+run\s+migrate)\b/i;
+const PRODUCTION_STEP = /\b(fly(ctl)?\s+(deploy|scale|machine)|wrangler\s+(deploy|d1\s+migrations)|db:migrate|npm\s+run\s+migrate)\b/i;
 
 export function isProductionStep(command: string): boolean {
   return PRODUCTION_STEP.test(command);

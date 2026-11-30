@@ -57,7 +57,6 @@ export const form = {
   'wiz.editing': { en: 'Edit {code}', vi: 'Sửa {code}' },
   'wiz.step': { en: 'Step {n}/{total}', vi: 'Bước {n}/{total}' },
   'wiz.closeNoSave': { en: 'Close without saving', vi: 'Đóng, không lưu' },
-  'wiz.voice': { en: 'Speak it', vi: 'Nói để tạo' },
   'wiz.continue': { en: 'Continue', vi: 'Tiếp tục' },
   'wiz.project': { en: 'Project', vi: 'Dự án' },
   'wiz.pickProject': { en: 'Choose a project…', vi: 'Chọn dự án…' },

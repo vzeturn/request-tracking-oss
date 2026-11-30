@@ -17,17 +17,17 @@ import { DAY, vnDate } from './performanceCalc';
 export const ZERO_TOUCH_TARGET_PCT = 90;
 /** RT-1621: the share of the day's finished (accepted) requests whose last delivery the hub AI made itself; the owner's target. */
 export const HUB_SHARE_TARGET_PCT = 50;
-export const ZERO_TOUCH_DEFAULT_DAYS = 7;
+const ZERO_TOUCH_DEFAULT_DAYS = 7;
 export const ZERO_TOUCH_MAX_DAYS = 31;
 const TOUCHED_LIST = 20;
 
-export type Worker = 'imac' | 'cloud' | 'hub' | 'person' | 'none';
+type Worker = 'imac' | 'cloud' | 'hub' | 'person' | 'none';
 const WORKERS: Worker[] = ['imac', 'cloud', 'hub', 'person', 'none'];
 
 export interface TouchEvent { request_id: number; actor: string; actor_kind: string; kind: string; detail: string; created_at: string }
 export interface ClosedRow { id: number; project_id: string; closed_at: string; deliverer: string | null; deliverer_kind: string | null }
-export interface Share { closed: number; zero_touch: number; pct: number | null }
-export interface Touched { request: string; project: string; by: string; kind: string; at: string }
+interface Share { closed: number; zero_touch: number; pct: number | null }
+interface Touched { request: string; project: string; by: string; kind: string; at: string }
 export interface HubShare { hub_closed: number; hub_share_pct: number | null; hub_share_met: boolean | null }
 export interface ZeroTouchDay extends Share, HubShare { date: string; met: boolean | null; by_worker: Record<Worker, Share>; touched: Touched[] }
 export interface ZeroTouchQuery { project?: string; days?: number; now?: number }
@@ -40,7 +40,7 @@ const OLD_UNBLOCK = /^RT-\d+\b.*(phần đang chờ đã xong, AI sẽ làm ti�
 const pct = (part: number, whole: number): number | null => (whole ? Math.round((part / whole) * 1000) / 10 : null);
 
 /** The hub's share of `closed` finished requests. Pure. */
-export function hubShare(hubClosed: number, closed: number): HubShare {
+function hubShare(hubClosed: number, closed: number): HubShare {
   const share = pct(hubClosed, closed);
   return { hub_closed: hubClosed, hub_share_pct: share, hub_share_met: share === null ? null : share >= HUB_SHARE_TARGET_PCT };
 }

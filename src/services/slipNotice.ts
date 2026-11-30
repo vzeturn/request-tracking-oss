@@ -9,7 +9,7 @@ import { notify } from './notify';
  */
 
 /** The scheduler, for a slip the nightly replan makes. */
-export const SCHEDULER: Actor = { kind: 'owner', id: 'ai:scheduler', name: 'Trợ lý AI (xếp lịch)', source: 'web' };
+const SCHEDULER: Actor = { kind: 'owner', id: 'ai:scheduler', name: 'Trợ lý AI (xếp lịch)', source: 'web' };
 
 /** Statuses in which the requester has been told a plan and is waiting on it. */
 const COMMITTED = ['approved', 'in_progress'];

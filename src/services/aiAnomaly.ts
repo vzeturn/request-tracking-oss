@@ -17,10 +17,10 @@ const ANOMALIES_KEPT = 30; // the finding lists every kept anomaly of a kind (RT
 /** An anomaly stays in the health check for a day after it happened. */
 export const ANOMALY_WINDOW_MS = 24 * 3600_000;
 /** Below this the day's spend is never a spike, whatever the median (a quiet week makes the median near zero). */
-export const SPIKE_FLOOR_USD = 1;
-export const SPIKE_FACTOR = 2;
+const SPIKE_FLOOR_USD = 1;
+const SPIKE_FACTOR = 2;
 /** Fewer days of recorded spend than this before today: no baseline yet, no spike. */
-export const SPIKE_MIN_HISTORY_DAYS = 3;
+const SPIKE_MIN_HISTORY_DAYS = 3;
 const DAY_MS = 24 * 3600_000;
 const VN_OFFSET_MS = 7 * 3600_000;
 

@@ -41,7 +41,7 @@ function installConsoleWrapper(): void {
 installConsoleWrapper();
 
 /** Picks the id: a sane caller-supplied X-Request-Id, else Cloudflare's cf-ray, else a fresh UUID. */
-export function pickRequestId(headers: Headers): string {
+function pickRequestId(headers: Headers): string {
   const given = headers.get('X-Request-Id');
   if (given && VALID_ID.test(given)) return given;
   return headers.get('cf-ray') || crypto.randomUUID();

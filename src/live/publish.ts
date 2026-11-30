@@ -3,7 +3,7 @@ import { requestCode } from '../shared';
 import { liveStub, type LiveEnvelope } from './hub';
 
 /** The name a page shows ("… vừa cập nhật"): the coding agent and the hub's AI assistants are simply "AI". */
-export const liveActorName = (actor: Actor): string => (actor.kind === 'agent' || actor.id.startsWith('ai:') ? 'AI' : actor.name);
+const liveActorName = (actor: Actor): string => (actor.kind === 'agent' || actor.id.startsWith('ai:') ? 'AI' : actor.name);
 
 /**
  * Opaque, stable id of an actor for live events: the first 16 hex of SHA-256('rt-live:' + id). A page computes the same

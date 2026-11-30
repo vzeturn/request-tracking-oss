@@ -23,13 +23,13 @@ export const SELF_ACCEPT_OPTIONS = ['Nghiệm thu với bằng chứng hiện c�
 export interface PlanLine { line: number; criterion: string; needed: string; status: string; provider: string }
 /** Why a line needs a person: sensitive (law/money/customer data), the AI found it not met, only the partner/owner can give it, on site, gathered evidence not complete, owner mode off. */
 export type HumanWhy = 'sensitive' | 'not_met' | 'partner' | 'owner' | 'site' | 'evidence' | 'owner_mode' | 'real_data';
-export interface HumanLine extends PlanLine { why: HumanWhy }
+interface HumanLine extends PlanLine { why: HumanWhy }
 /** RT-1598: watch = the hub takes it with a post-release watch; partner = only the filing partner gives it; evidence = not proven yet. */
-export type PartnerClass = 'none' | 'auto' | 'human' | 'sensitive' | 'watch' | 'partner' | 'evidence';
+type PartnerClass = 'none' | 'auto' | 'human' | 'sensitive' | 'watch' | 'partner' | 'evidence';
 /** RT-1598: the owner's device-line threshold in force (hub_autonomy_thresholds), and who filed the request. */
 export type RealEvidence = 'masked_read' | 'demo' | 'dev_phase';
 /** realData (RT-1624): the evidence for real-data lines the hub gathered itself for this delivery; absent or null: none. */
-export interface ProxyInput { watchDays: number; partnerFiled: boolean; realData?: RealEvidence | null }
+interface ProxyInput { watchDays: number; partnerFiled: boolean; realData?: RealEvidence | null }
 
 export interface PlanInput {
   /** The AI check lines still not met (after corrections and waivers). */
@@ -46,7 +46,7 @@ export interface PlanInput {
   proxy?: ProxyInput | null;
 }
 
-export type SelfAcceptAction = 'accept' | 'accept_watch' | 'to_partner' | 'ask_owner';
+type SelfAcceptAction = 'accept' | 'accept_watch' | 'to_partner' | 'ask_owner';
 export interface SelfAcceptPlan {
   action: SelfAcceptAction; auto: PlanLine[]; human: HumanLine[];
   /** RT-1598: lines the hub takes on the owner's threshold, with a post-release watch of watchDays (0 when none). */

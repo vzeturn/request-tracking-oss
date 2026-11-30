@@ -10,7 +10,7 @@ import { sha256Hex } from './evidenceSign';
  */
 
 /** The bootstrap script the hub at `hub` (PUBLIC_URL) serves. */
-export const bootstrapUrl = (hub: string): string => `${hub}/cloud/bootstrap.sh`;
+const bootstrapUrl = (hub: string): string => `${hub}/cloud/bootstrap.sh`;
 export const STALL_MINUTES = 30;
 
 /**
@@ -43,7 +43,7 @@ export async function bootstrapSha256(env: Env): Promise<string | undefined> {
   }
 }
 
-export const BOOTSTRAP_FILE = '/tmp/rt-bootstrap.sh';
+const BOOTSTRAP_FILE = '/tmp/rt-bootstrap.sh';
 
 /**
  * RT-1545: the routine's narrow Bash allow rules for the bootstrap, one per part of the chain (Claude Code checks each

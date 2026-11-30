@@ -43,7 +43,7 @@ const deployBody = z.object({
   requests: z.array(z.string().max(20)).max(50).default([]),
   sbom: z.object({ bomFormat: z.literal('CycloneDX'), specVersion: z.string(), components: z.array(z.unknown()) }).loose(),
 });
-export type DeployEvidence = z.infer<typeof deployBody>;
+type DeployEvidence = z.infer<typeof deployBody>;
 
 export interface DeployResult { id: string; url: string; linked: string[] }
 
@@ -62,7 +62,7 @@ async function shippedRequests(env: Env, body: DeployEvidence): Promise<number[]
   return [...new Set([...named, ...own])].sort((a, b) => a - b);
 }
 
-export function provenanceStatement(body: DeployEvidence, sbomDigest: string, sbomUrl: string, hub: string): Record<string, unknown> {
+function provenanceStatement(body: DeployEvidence, sbomDigest: string, sbomUrl: string, hub: string): Record<string, unknown> {
   const dependencies: Array<Record<string, unknown>> = [
     { uri: `git+${body.repository}@${body.commit_sha}`, digest: { gitCommit: body.commit_sha } },
     { name: 'pnpm-lock.yaml', digest: { sha256: body.lockfile_sha256 } },

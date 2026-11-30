@@ -16,7 +16,7 @@ export type GoalStatus = (typeof GOAL_STATUSES)[number];
 export const MIN_BUDGET_USD = 0.5;
 export const MAX_BUDGET_USD = 20;
 /** Days of samples shown with a goal (the progress line). */
-export const SAMPLE_DAYS = 120;
+const SAMPLE_DAYS = 120;
 const LIST_MAX = 100;
 
 export interface GoalRow {
@@ -26,8 +26,8 @@ export interface GoalRow {
   notified_at: string | null; notified_via: string; notify_attempts: number;
   created_by: string; created_at: string; updated_at: string; closed_at: string | null;
 }
-export interface GoalSample { day: string; value: number | null }
-export interface GoalChild { id: number; code: string; title: string; status: string; reason: string; created_at: string }
+interface GoalSample { day: string; value: number | null }
+interface GoalChild { id: number; code: string; title: string; status: string; reason: string; created_at: string }
 export interface GoalView extends Omit<GoalRow, 'notify_attempts'> {
   metric_label: string; project_name: string; samples: GoalSample[]; children: GoalChild[]; open_children: number;
 }
@@ -36,7 +36,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const day = z.string().regex(DATE, 'Ngày theo dạng YYYY-MM-DD.').refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), 'Ngày không hợp lệ.');
 const money = z.number().finite().min(MIN_BUDGET_USD, `Ngân sách ít nhất ${MIN_BUDGET_USD} USD.`).max(MAX_BUDGET_USD, `Ngân sách tối đa ${MAX_BUDGET_USD} USD.`);
 
-export const GoalCreateSchema = z.object({
+const GoalCreateSchema = z.object({
   project_id: z.string().trim().min(1).max(80),
   title: z.string().trim().min(5, 'Tên mục tiêu ít nhất 5 ký tự.').max(200),
   metric: z.enum(GOAL_METRICS),
@@ -47,7 +47,7 @@ export const GoalCreateSchema = z.object({
   approval: z.enum(['owner', 'policy']).default('owner'),
 }).strict();
 
-export const GoalUpdateSchema = z.object({
+const GoalUpdateSchema = z.object({
   title: z.string().trim().min(5).max(200).optional(),
   direction: z.enum(['up', 'down']).optional(),
   target: z.number().finite().min(0).max(1e12).optional(),
@@ -65,7 +65,7 @@ function parse<T>(schema: z.ZodType<T>, raw: unknown): T {
 }
 
 /** Owner and agent only; a capture session never, whatever its account's role. */
-export function assertGoalAccess(ctx: Ctx): void {
+function assertGoalAccess(ctx: Ctx): void {
   if (ctx.actor.scope !== undefined || !isStaff(ctx)) throw forbidden('Chỉ chủ dự án quản lý mục tiêu.');
 }
 

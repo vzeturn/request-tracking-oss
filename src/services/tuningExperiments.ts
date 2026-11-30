@@ -7,8 +7,8 @@ import { judge, windowMetrics, type Judgement, type Metrics } from './tuningMetr
  * expiry and the baseline metrics of the period before it. `evaluateExperiments` (cron) puts the old value back when the metrics
  * since the start got worse than the baseline by more than the guard, and settles every experiment at its expiry.
  */
-export type ExperimentSource = 'owner' | 'cron' | 'ai';
-export type ExperimentStatus = 'active' | 'kept' | 'reverted' | 'superseded' | 'cancelled';
+type ExperimentSource = 'owner' | 'cron' | 'ai';
+type ExperimentStatus = 'active' | 'kept' | 'reverted' | 'superseded' | 'cancelled';
 
 export interface Experiment {
   id: number; knob: string; old_value: number | null; new_value: number | null; lower_bound: number; upper_bound: number;
@@ -17,7 +17,7 @@ export interface Experiment {
 }
 interface Row extends Omit<Experiment, 'old_value' | 'new_value' | 'baseline' | 'result'> { old_value: string; new_value: string; baseline: string; result: string }
 
-export const DEFAULT_HOURS = 24;
+const DEFAULT_HOURS = 24;
 export const MIN_HOURS = 1;
 export const MAX_HOURS = 168;
 const HOUR_MS = 3_600_000;

@@ -5,7 +5,6 @@
  */
 export interface Entry { en: string; vi: string; hint?: string }
 export type Vars = Record<string, string | number>;
-export type Dict = Record<string, Entry>;
 
 export function fill(text: string, vars?: Vars): string {
   if (!vars) return text;

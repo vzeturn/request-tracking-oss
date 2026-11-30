@@ -96,7 +96,7 @@ export function summaryText(summary: BlockSummary): string {
  * After the round: each overdue request still on the generic code gets its exact constraint, and the round's summary is
  * logged (`dispatch_blocked`). Recording never changes who gets work.
  */
-export async function recordBlocks(env: Env, now: number, summary: BlockSummary): Promise<void> {
+async function recordBlocks(env: Env, now: number, summary: BlockSummary): Promise<void> {
   const at = new Date(now).toISOString();
   console.info(JSON.stringify({ event: 'dispatch_blocked', ...summary }));
   const statements = summary.requests.filter((r) => r.reason !== WAITING_CODE).map((r) => env.DB.prepare(

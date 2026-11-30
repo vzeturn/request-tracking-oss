@@ -6,7 +6,7 @@ import type { TriageImage } from '../ai/triager';
  * the request itself and of public comments, never internal ones; capped in number and size so a reading stays cheap
  * (an image costs roughly 1,500 input tokens at most once the API scales it down).
  */
-export const MAX_IMAGES = 4;
+const MAX_IMAGES = 4;
 /** The API takes up to 5 MB per image after base64 encoding; larger ones are skipped, not shrunk. */
 export const MAX_IMAGE_BYTES = 3_500_000;
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const;

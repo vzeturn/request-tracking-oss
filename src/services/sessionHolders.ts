@@ -11,7 +11,7 @@ import { getSetting, setSetting } from './settings';
  * session's batch counts once) its requests, when it started, when it was last heard from and what it has cost so far.
  * Recording only reads and logs; it never changes who gets work.
  */
-export const HOLDERS_KEY = 'dispatch_holders';
+const HOLDERS_KEY = 'dispatch_holders';
 
 export interface SessionHolder {
   /** Pass session id (or `batch:<n>` / `waiter:<project>` when none is known). */
@@ -75,7 +75,7 @@ async function addCosts(env: Env, holders: SessionHolder[]): Promise<void> {
 }
 
 /** One line per holder for a log or a finding: id, requests, start, last call, cost. */
-export function holderLine(holder: SessionHolder): string {
+function holderLine(holder: SessionHolder): string {
   if (holder.kind === 'waiting') return `${holder.id} (chờ việc)`;
   const cost = holder.cost_usd === null ? 'chưa có chi phí' : `$${holder.cost_usd}`;
   return `${holder.id.slice(0, 8)} giữ ${holder.requests.join('+')} từ ${holder.started_at}, hoạt động cuối ${holder.last_seen_at}, ${cost}`;

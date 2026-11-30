@@ -18,7 +18,7 @@ type Row = Record<string, unknown>;
 
 // RT-0419: every tier and up to 40 hours; only what is truly concerning waits for the owner.
 export const DEFAULT_POLICY: ApprovalPolicy = { enabled: true, tiers: ['simple', 'standard', 'hard'], max_hours: 40, exclude_types: [] };
-export const MAX_POLICY_HOURS = 40;
+const MAX_POLICY_HOURS = 40;
 
 const listOf = <T extends string>(text: unknown, allowed: readonly T[]): T[] =>
   String(text ?? '').split(',').map((item) => item.trim()).filter((item): item is T => (allowed as readonly string[]).includes(item));

@@ -65,12 +65,12 @@ describe('chat tools of the inspection console (RT-0401)', () => {
       seen.create = (await call(env, '/api/requests', jar, { method: 'POST', body: JSON.stringify(FEATURE) })).status;
       return { png: new Uint8Array([0x89, 0x50]), seen: SEEN };
     };
-    const result = blocks(await callInspectTool(env, 'chat_screenshot', { id: `RT-${own.id}`, role: 'partner', state: 'refused' }, undefined, undefined, undefined, undefined, undefined, capture));
+    const result = blocks(await callInspectTool(env, 'chat_screenshot', { id: `RT-${own.id}`, role: 'partner', state: 'refused' }, undefined, undefined, undefined, capture));
     expect(result[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
     expect(JSON.parse(result[0]!.text!)).toMatchObject({ role: 'partner', state: 'refused', page: 'https://rt.test/chat' });
     expect(seen).toMatchObject({ url: 'https://rt.test/chat', text: REFUSED_SAMPLE, confirm: 403, confirmCode: 'CAPTURE_SCOPE', session: 403, create: 403 });
-    // Past the guard: the test hub has no assistant configured, so the turn itself answers 503, not 403 CAPTURE_SCOPE.
-    expect(seen.turn).toBe(503);
+    // Past the guard: the test hub has no assistant configured, so the offline stand-in answers the turn (200), not 403 CAPTURE_SCOPE.
+    expect(seen.turn).toBe(200);
     expect((await call(env, '/api/me', String(seen.jar))).status).toBe(401);
     expect(raw(env).prepare("SELECT COUNT(*) AS n FROM requests").all()).toEqual([{ n: 1 }]);
     expect(reads(env)).toEqual([{ request_id: own.id, tool: 'chat_screenshot', attachment_id: 'partner:refused' }]);
@@ -80,7 +80,7 @@ describe('chat tools of the inspection console (RT-0401)', () => {
     const env = testEnv();
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const run = async (args: Record<string, unknown>, capture?: ChatCapture) =>
-      body(await callInspectTool(env, 'chat_screenshot', args, undefined, undefined, undefined, undefined, undefined, capture));
+      body(await callInspectTool(env, 'chat_screenshot', args, undefined, undefined, undefined, capture));
     expect(await run({ id: String(own.id), role: 'owner', state: 'dancing' })).toMatchObject({ code: 'INVALID' });
     expect(await run({ id: String(own.id), role: 'owner', state: 'idle' })).toMatchObject({ code: 'UNAVAILABLE' });
     expect(await run({ id: String(own.id), role: 'owner', state: 'idle' }, async () => { throw new Error('boom'); })).toMatchObject({ code: 'CAPTURE_FAILED' });
@@ -133,7 +133,7 @@ describe('chat tools of the inspection console (RT-0401)', () => {
     const text = JSON.stringify(body(await callInspectTool(env, 'chat_limits', {})));
     expect(text).not.toContain('@');
     const result = JSON.parse(text);
-    expect(result.chat_limits).toMatchObject({ turnsPerDay: 60, createsPerDay: 5, dailyUsd: 2 });
+    expect(result.chat_limits).toMatchObject({ turnsPerDay: 60, createsPerDay: 20, dailyUsd: 2 });
     expect(result.chat_allowed_actions).toEqual(['create_request', 'comment_own_request', 'attach_own_request', 'request_capability']);
     expect(result.chat_today).toMatchObject({ turns: 2, cost_usd: 0.25, feature_usd_left: 1.75 });
     expect(result.ai_caps.daily).toMatchObject({ limit_usd: 10, spent_usd: 0 });

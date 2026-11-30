@@ -14,13 +14,13 @@ import type { IndustryFeature } from '../services/industryChecklist';
  */
 
 export interface JudgeRequest { domain: string; labels: string[]; features: IndustryFeature[] }
-export type JudgeOutcome =
+type JudgeOutcome =
   | { ok: true; found: Array<{ id: string; evidence: string }>; costUsd: number; model: string }
   | { ok: false; reason: 'no_key' | 'budget' | 'error' | 'unreadable'; detail: string; costUsd: number };
 export type FeatureJudge = (request: JudgeRequest) => Promise<JudgeOutcome>;
 
 const MAX_OUTPUT_TOKENS = 500;
-export const MAX_JUDGE_LABELS = 300;
+const MAX_JUDGE_LABELS = 300;
 
 export function judgePrompt(request: JudgeRequest): { system: string; text: string } {
   return {

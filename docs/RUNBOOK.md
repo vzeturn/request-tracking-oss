@@ -72,6 +72,7 @@ passed on a command line; every script exits non-zero on failure and most print 
 | Goal | Command | Notes |
 |---|---|---|
 | Weekly backup + restore drill | `node scripts/backup-drill.mjs` | targets in `scripts/backup-drill.targets.json`, `docs/RECOVERY.md` |
+| Drop / rebuild the request search index around a manual D1 export or after a restore | `node scripts/search-index.mjs drop`, `... rebuild`, `... status` | `wrangler d1 export` refuses virtual tables (ADR 0174); the drill does it itself |
 | Make a D1 export importable | `python3 -I scripts/d1-dump-ordered.py export.sql ordered.sql` | parents first, self-references last |
 
 ## AI quality and cost

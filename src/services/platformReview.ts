@@ -11,9 +11,9 @@ import { getSetting, setSetting } from './settings';
  * scored assessment and the lessons it learned). Text only, no secrets.
  */
 
-export const PLATFORM_PROJECT = 'request-tracking';
-export const ASSESSMENT_PREFIX = 'platform_assessment:';
-export const LESSONS_SETTING = 'platform_lessons';
+const PLATFORM_PROJECT = 'request-tracking';
+const ASSESSMENT_PREFIX = 'platform_assessment:';
+const LESSONS_SETTING = 'platform_lessons';
 const SNAPSHOT_MAX = 12_000;
 const LESSONS_MAX = 30;
 const DAY_MS = 86_400_000;
@@ -27,7 +27,7 @@ const num = (v: unknown): number => (Number.isFinite(Number(v)) ? Number(v) : 0)
 const hours = (v: unknown): string => (v === null || v === undefined ? '—' : `${num(v).toFixed(1)} giờ`);
 
 /** Keeps known dimensions only, clamps scores to 0–5, one row per dimension. */
-export function normalizeScores(scores: DimensionScore[]): DimensionScore[] {
+function normalizeScores(scores: DimensionScore[]): DimensionScore[] {
   const known = new Set(DIMENSIONS.map((d) => d.id));
   const seen = new Set<string>();
   const out: DimensionScore[] = [];
@@ -56,7 +56,7 @@ async function readJson<T>(env: Env, key: string, fallback: T): Promise<T> {
   }
 }
 
-export const loadAssessment = (env: Env, week: string): Promise<Assessment | null> =>
+const loadAssessment = (env: Env, week: string): Promise<Assessment | null> =>
   readJson<Assessment | null>(env, `${ASSESSMENT_PREFIX}${week}`, null);
 
 export async function latestAssessment(env: Env): Promise<Assessment | null> {

@@ -24,7 +24,7 @@ export interface ShipProject {
   timeout_s: number;
 }
 
-export const SHIP_TIMEOUT_DEFAULT_S = 1800;
+const SHIP_TIMEOUT_DEFAULT_S = 1800;
 const SHIP_TIMEOUT_MAX_S = 3600;
 const SECRET_NAME = /^[A-Z][A-Z0-9_]{1,60}$/;
 /** Names a kit secret may never take: they would change how the command runs, where its caches live, or the version

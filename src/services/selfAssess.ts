@@ -21,7 +21,7 @@ export const PAUSED_KEY = 'self_assess_paused';
 /** Ceiling of self-assessment requests open at once across all projects (a batch flows on as sessions deliver). */
 export const MAX_FILED = 8;
 /** Below this the project gets an upgrade request. */
-export const TARGET_SCORE = 90;
+const TARGET_SCORE = 90;
 export const REFRESH_PREFIX = 'Làm mới bản đồ dự án';
 export const IMPROVE_PREFIX = 'Nâng điểm tự đánh giá';
 const DAY = 24 * 3600_000;
@@ -29,7 +29,7 @@ const DAY = 24 * 3600_000;
 export interface ScoreParts { freshness: number; coverage: number; links: number; sensitive: number; handover: number }
 export interface ProjectScore { project_id: string; score: number; parts: ScoreParts; stale: string; has_map: boolean }
 
-export const DIMENSIONS: Record<keyof ScoreParts, { max: number; label: string; fix: string }> = {
+const DIMENSIONS: Record<keyof ScoreParts, { max: number; label: string; fix: string }> = {
   freshness: { max: 30, label: 'Độ mới của bản đồ', fix: 'cập nhật bản đồ từ mã nguồn mới nhất (update_project_map) và bảo đảm HEAD khớp' },
   coverage: { max: 40, label: 'Độ phủ (chấm bộ câu hỏi chuẩn)', fix: 'bổ sung module/bảng/API còn thiếu và bộ câu hỏi chuẩn (>= 10 câu, đáp án có trong mã) để độ phủ >= 90%' },
   links: { max: 15, label: 'Liên kết liên dự án', fix: 'ghi đủ liên kết hai chiều với dự án khác (kênh, dữ liệu, bên gọi/bên được gọi)' },

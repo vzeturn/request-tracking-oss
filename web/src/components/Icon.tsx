@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Priority, RequestType, Severity, State, TaskStatus } from '@shared';
 
 /**
@@ -87,15 +86,3 @@ export const PRIORITY_ICON: Record<Priority, IconName> = { low: 'arrowDown', nor
 export const SEVERITY_ICON: Record<Severity, IconName> = { minor: 'info', major: 'info', critical: 'flame', blocker: 'lock' };
 export const TASK_ICON: Record<TaskStatus, IconName> = { todo: 'circle', doing: 'halfCircle', done: 'checkCircle', cancelled: 'slash' };
 
-interface TipProps { tip: string; children: ReactNode; className?: string; focusable?: boolean; side?: 'start' | 'end' }
-/**
- * A tooltip that also names the element for screen readers. `focusable` lets keyboard and touch users open it; leave it
- * off inside links and buttons (the tip then shows on hover, and the label still reaches assistive technology).
- */
-export function Tip({ tip, children, className = '', focusable = false, side }: TipProps) {
-  return (
-    <span className={`tip ${className}`.trim()} data-tip={tip} data-side={side} role="img" aria-label={tip} tabIndex={focusable ? 0 : undefined}>
-      {children}
-    </span>
-  );
-}

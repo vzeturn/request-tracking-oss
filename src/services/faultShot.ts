@@ -29,13 +29,13 @@ export interface FaultObservation {
   /** server_error_rollback: every change the page showed was put back; asleep_retry: false. */
   rolled_back: boolean;
 }
-export interface FaultShotResult { role: ShotRole; account: string; url: string; viewport: ShotViewport; scenario: FaultScenario; project: string | null; png: Uint8Array; seen: FaultObservation }
+interface FaultShotResult { role: ShotRole; account: string; url: string; viewport: ShotViewport; scenario: FaultScenario; project: string | null; png: Uint8Array; seen: FaultObservation }
 
 /** A port so the service is testable without a browser. */
 export type FaultCapture = (url: string, cookie: { name: string; value: string; domain: string }, viewport: ShotViewport, scenario: FaultScenario, projectId: string | null,
   extra?: FaultExtra) => Promise<{ png: Uint8Array; seen: FaultObservation }>;
 /** undo_approve: the request and the actions the page shows before and after the (simulated) approval. */
-export interface FaultExtra { requestId: number; submittedActions: string[]; approvedActions: string[] }
+interface FaultExtra { requestId: number; submittedActions: string[]; approvedActions: string[] }
 
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 } } as const;
 const LOAD_MS = 20_000;

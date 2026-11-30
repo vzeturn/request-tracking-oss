@@ -21,7 +21,7 @@ export const SOAK_STARTED_EVENT = 'soak_started';
 export const SOAK_PASSED_EVENT = 'soak_passed';
 export const SOAK_FAILED_EVENT = 'soak_failed';
 export const DEFAULT_GRACE_MINUTES = 60;
-export const DEFAULT_MAX_HOURS = 24;
+const DEFAULT_MAX_HOURS = 24;
 const MIN_SOAK_MS = 5 * 60_000;
 const CHECK_MIN = 10;
 const CHECK_MAX = 500;
@@ -33,7 +33,7 @@ const SETTLED = [SOAK_PASSED_EVENT, SOAK_FAILED_EVENT];
 const REOPENABLE: readonly Status[] = ['delivered', 'accepted'];
 const DETAIL = /^Soak sau giao tới (\S+): /;
 
-export const SOAK_ACTOR: Actor = { kind: 'agent', id: 'system:soak', name: 'AI hub (soak sau giao)', source: 'mcp' };
+const SOAK_ACTOR: Actor = { kind: 'agent', id: 'system:soak', name: 'AI hub (soak sau giao)', source: 'mcp' };
 
 export interface SoakRule { on: boolean; until: string; graceMinutes: number; maxHours: number }
 
@@ -60,7 +60,7 @@ export function soakRule(raw: string, now: number): SoakRule {
   return { ...rule, on: on === true && Number.isFinite(end) && end > now };
 }
 
-export async function loadSoakRule(env: Env, now: number): Promise<SoakRule> {
+async function loadSoakRule(env: Env, now: number): Promise<SoakRule> {
   return soakRule(await getSetting(env, SOAK_SETTING), now);
 }
 

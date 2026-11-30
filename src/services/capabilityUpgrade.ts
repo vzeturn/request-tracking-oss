@@ -22,14 +22,14 @@ import { getSetting, setSetting } from './settings';
  * cap an upgrade is still filed, but waits for the owner.
  */
 
-export const UPGRADE_WAIT_PREFIX = '[chờ nâng cấp năng lực]';
-export const POLICY_KEY = 'ai_upgrade_policy';
+const UPGRADE_WAIT_PREFIX = '[chờ nâng cấp năng lực]';
+const POLICY_KEY = 'ai_upgrade_policy';
 /** Where hub and cloud upgrades are built: the RT hub itself. */
-export const HUB_PROJECT = 'request-tracking';
+const HUB_PROJECT = 'request-tracking';
 
-export type UpgradeTarget = 'hub' | 'cloud' | 'project';
+type UpgradeTarget = 'hub' | 'cloud' | 'project';
 export interface UpgradePolicy { enabled: boolean; daily_cap: number }
-export const DEFAULT_POLICY: UpgradePolicy = { enabled: true, daily_cap: 20 };
+const DEFAULT_POLICY: UpgradePolicy = { enabled: true, daily_cap: 20 };
 
 export interface UpgradeInput {
   target?: unknown; project_id?: unknown; missing?: unknown; why?: unknown; priority?: unknown;
@@ -57,7 +57,7 @@ export function parsePolicy(raw: string): UpgradePolicy {
   }
 }
 
-export async function loadPolicy(env: Env): Promise<UpgradePolicy> {
+async function loadPolicy(env: Env): Promise<UpgradePolicy> {
   return parsePolicy(await getSetting(env, POLICY_KEY));
 }
 

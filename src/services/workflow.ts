@@ -696,7 +696,7 @@ export async function answerChoices(ctx: Ctx, id: number, indexes: unknown): Pro
 }
 
 const ANSWER_PREFIX = 'Trả lời: ';
-export const MAX_ANSWER_TEXT = 5000 - ANSWER_PREFIX.length;
+const MAX_ANSWER_TEXT = 5000 - ANSWER_PREFIX.length;
 
 /** "Other": an answer typed instead of picking an option (RT-0553); same checks and effect as answerOption. */
 export async function answerText(ctx: Ctx, id: number, text: unknown, attachmentIds?: string[]): Promise<RequestDetail> {

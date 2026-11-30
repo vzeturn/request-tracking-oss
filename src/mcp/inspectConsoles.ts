@@ -59,7 +59,7 @@ export const CONSOLE_TOOLS = [
   },
 ] as const;
 
-export const CONSOLE_TOOL_NAMES: readonly string[] = CONSOLE_TOOLS.map((tool) => tool.name);
+const CONSOLE_TOOL_NAMES: readonly string[] = CONSOLE_TOOLS.map((tool) => tool.name);
 
 const json = (value: unknown, isError = false): McpResult =>
   ({ content: [{ type: 'text', text: JSON.stringify(value, null, 1) }], ...(isError ? { isError } : {}) });

@@ -1,8 +1,8 @@
 // Exact definitions of the autonomy board (RT-0505). The same text is returned by the API / MCP tool, shown as the
 // "Cách tính" hint on the page and repeated, with the SQL to reproduce a week, in docs/METRICS.md.
 
-export const AUTONOMY_METRIC_IDS = ['mttr', 'rework', 'waiting', 'lead_time', 'ai_cost', 'self_accept'] as const;
-export type AutonomyMetricId = (typeof AUTONOMY_METRIC_IDS)[number];
+const AUTONOMY_METRIC_IDS = ['mttr', 'rework', 'waiting', 'lead_time', 'ai_cost', 'self_accept'] as const;
+type AutonomyMetricId = (typeof AUTONOMY_METRIC_IDS)[number];
 
 export interface AutonomyDefinition { id: AutonomyMetricId; label: string; how: string }
 

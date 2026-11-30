@@ -12,7 +12,7 @@ import {
   errorStatus, releaseRotationLease, secretIdFor, storeSecretIdRow, StoreError, takeRotationLease, type HubRole,
 } from './vaultSecretIds';
 
-export { LEASE_MS, secretIdFor, type HubRole } from './vaultSecretIds';
+export { LEASE_MS, secretIdFor } from './vaultSecretIds';
 
 /**
  * Secret-id rotation of the hub's own dl-vault AppRoles (RT-0668, ADR 0101 amendment). Once a Vietnam day the hub logs in
@@ -28,16 +28,16 @@ export { LEASE_MS, secretIdFor, type HubRole } from './vaultSecretIds';
  */
 
 export type RotationRole = HubRole | 'hub-admin';
-export const ROTATION_ROLES: readonly RotationRole[] = ['hub-ai', 'hub-kit-writer', 'hub-admin'];
+const ROTATION_ROLES: readonly RotationRole[] = ['hub-ai', 'hub-kit-writer', 'hub-admin'];
 /**
  * A secret id expiring within this many days is rotated. RT-1639: dl-vault has no max_lease_ttl in its config, so OpenBao
  * caps every secret id at its 32-day default whatever the role asks for; a 30-day window would rotate them almost daily.
  */
-export const ROTATE_BEFORE_DAYS = 10;
+const ROTATE_BEFORE_DAYS = 10;
 /** A secret id without expiry (hub-kit-writer) older than this many days is rotated. */
-export const MAX_AGE_DAYS = 180;
+const MAX_AGE_DAYS = 180;
 /** Kit actor of the secret ids written into the request-tracking kit by the rotation. */
-export const ROTATION_ACTOR = 'agent:hub-rotation';
+const ROTATION_ACTOR = 'agent:hub-rotation';
 /** The request-tracking kit name holding each role's live secret id (hub-admin's own; a recovery copy for the others). */
 export const KIT_SECRET_NAMES: Record<RotationRole, string> = {
   'hub-ai': 'VAULT_HUB_AI_SECRET_ID', 'hub-kit-writer': 'VAULT_KIT_WRITER_SECRET_ID', 'hub-admin': 'VAULT_HUB_ADMIN_SECRET_ID',
@@ -48,8 +48,8 @@ const DAY_MS = 86_400_000;
 const vnDay = (ms: number): string => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
 const prefixOf = (accessor: string | undefined): string => (accessor ?? '').slice(0, 8);
 
-export type RotationStep = 'admin_creds' | 'admin_login' | 'lookup' | 'create' | 'verify_login' | 'mirror' | 'store' | 'destroy_old' | 'unexpected';
-export interface RotationCheck {
+type RotationStep = 'admin_creds' | 'admin_login' | 'lookup' | 'create' | 'verify_login' | 'mirror' | 'store' | 'destroy_old' | 'unexpected';
+interface RotationCheck {
   role: RotationRole;
   /** Whole days until the checked secret id expires; null when it never does. */
   days_left: number | null;
@@ -90,7 +90,7 @@ async function attempt<T>(step: RotationStep, work: () => Promise<T>): Promise<T
 }
 
 /** Why an id is due: expiring within ROTATE_BEFORE_DAYS, or without expiry and older than MAX_AGE_DAYS; null = not due. */
-export function dueReason(info: SecretIdInfo, now: number): 'expiring' | 'max_age' | null {
+function dueReason(info: SecretIdInfo, now: number): 'expiring' | 'max_age' | null {
   if (info.expiresMs !== null) return info.expiresMs - now < ROTATE_BEFORE_DAYS * DAY_MS ? 'expiring' : null;
   return info.createdMs !== null && now - info.createdMs > MAX_AGE_DAYS * DAY_MS ? 'max_age' : null;
 }

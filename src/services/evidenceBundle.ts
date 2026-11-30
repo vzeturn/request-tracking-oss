@@ -10,7 +10,7 @@ import { decodePayload, loadSigner, signStatement, verifyEnvelope, type DsseEnve
  * (evidenceDelivery.ts).
  */
 
-export type BundleKind = 'deploy' | 'delivery';
+type BundleKind = 'deploy' | 'delivery';
 
 export interface NewBundle {
   /** Set by a caller whose statement must name its own bundle (a deploy's SBOM link); otherwise a fresh UUID. */
@@ -53,7 +53,7 @@ interface BundleRow {
 }
 
 const MAX_LINKS = 50;
-export const EVIDENCE_EVENT = 'evidence_signed';
+const EVIDENCE_EVENT = 'evidence_signed';
 
 export const evidenceUrl = (env: Env, id: string): string => `${(env.PUBLIC_URL ?? '').replace(/\/$/, '')}/evidence/${id}`;
 
@@ -131,7 +131,7 @@ export async function getBundleSbom(ctx: Ctx, id: string): Promise<string> {
 }
 
 /** The bundles of one request, newest first, for its detail page. */
-export async function listRequestBundles(ctx: Ctx, requestId: number): Promise<Array<{ id: string; kind: BundleKind; commit_sha: string; created_at: string }>> {
+async function listRequestBundles(ctx: Ctx, requestId: number): Promise<Array<{ id: string; kind: BundleKind; commit_sha: string; created_at: string }>> {
   const { results } = await ctx.env.DB.prepare(
     `SELECT b.id, b.kind, b.commit_sha, b.created_at FROM evidence_links l JOIN evidence_bundles b ON b.id = l.bundle_id
       WHERE l.request_id = ? ORDER BY b.created_at DESC LIMIT 20`,

@@ -4,8 +4,8 @@ import { both, t, tip } from '../../i18n';
 
 export const PLATFORM = 'platform';
 
-export interface FilterState { kpi: string; org: string; project: string; tenant: string; type: string; group: boolean }
-export interface FilterSetters {
+interface FilterState { kpi: string; org: string; project: string; tenant: string; type: string; group: boolean }
+interface FilterSetters {
   setKpi: (v: string) => void; setOrg: (v: string) => void; setProject: (v: string) => void;
   setTenant: (v: string) => void; setType: (v: string) => void; setGroup: (v: boolean) => void;
 }

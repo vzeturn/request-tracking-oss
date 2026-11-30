@@ -15,7 +15,7 @@ import { buildRollbackPlan, fileIncident, POST_RELEASE_ACTOR, type IncidentEvide
  * A watch always ends: healthy, regressed (then rolled_back once confirmed), or expired.
  */
 
-export type WatchState = 'watching' | 'healthy' | 'regressed' | 'rolled_back' | 'expired';
+type WatchState = 'watching' | 'healthy' | 'regressed' | 'rolled_back' | 'expired';
 export const DEFAULT_WINDOW_MINUTES = 60;
 /** After expires_at the watch still gets its final check; past this grace it is closed as expired without one. */
 export const EXPIRY_GRACE_MINUTES = 60;
@@ -140,7 +140,7 @@ function parseJson<T>(raw: string, label: string, id: number): T | null {
   }
 }
 
-export function toView(row: WatchRow): WatchView {
+function toView(row: WatchRow): WatchView {
   return {
     id: row.id, request: requestCode(row.request_id), project_id: row.project_id, state: row.state, deploy_ref: row.deploy_ref,
     window_minutes: row.window_minutes, baseline_error_rate: row.baseline_error_rate, started_at: row.started_at, expires_at: row.expires_at,

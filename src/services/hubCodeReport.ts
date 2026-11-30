@@ -10,10 +10,10 @@ import { getSetting, setSetting } from './settings';
  */
 export const HUB_CODE_REPORT_KEY = 'hub_code_report';
 const REPORT_DAY_KEY = 'hub_code_report_day';
-export const REPORT_HOUR = 8;
+const REPORT_HOUR = 8;
 const TOP_REASONS = 8;
 
-export interface ReasonCount { reason: string; count: number }
+interface ReasonCount { reason: string; count: number }
 export interface HubCodeReport {
   day: string; total: number;
   done: { total: number; merged: number; open_pr: number; multi_repo: number; plans: number };

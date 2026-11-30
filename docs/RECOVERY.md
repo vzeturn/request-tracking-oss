@@ -39,6 +39,18 @@ it outside the repo (it holds personal data).
    deploy. The dump carries the `d1_migrations` table, so `pnpm db:migrate` against the new database applies only
    migrations newer than the dump. Delete the dump files afterwards.
 
+### The request search index and exports (RT-1688, ADR 0174)
+
+`wrangler d1 export` refuses a database that has a virtual table, and `requests_fts` (migration 0153) is one. It is
+derived data: drop it before a manual export and rebuild it afterwards (the hub searches on its LIKE path meanwhile).
+
+1. `node scripts/search-index.mjs drop`, then the export of step 1 above.
+2. `node scripts/search-index.mjs rebuild` as soon as the export has finished.
+3. A database restored from a dump has no index (the dump's `d1_migrations` already lists 0153):
+   `node scripts/search-index.mjs rebuild --database <name>` after the import. `status` tells whether it is there.
+
+The weekly drill does the drop and the rebuild itself and reports `search_index`.
+
 ## Weekly drill (RT-1169)
 
 `node scripts/backup-drill.mjs [--target <name>] [--report f.json] [--open-rt]` (needs `CLOUDFLARE_API_TOKEN`,

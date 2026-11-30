@@ -30,9 +30,9 @@ const fromB64url = (text: string): Uint8Array => {
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 };
 
-export const oidcConfigured = (env: Env): boolean => Boolean(env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET && env.OIDC_SIGNING_KEY);
+const oidcConfigured = (env: Env): boolean => Boolean(env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET && env.OIDC_SIGNING_KEY);
 /** The only place a code may be sent: the Access callback of the hub's own team domain. */
-export const accessCallback = (env: Env): string => `https://${env.ACCESS_TEAM_DOMAIN}/cdn-cgi/access/callback`;
+const accessCallback = (env: Env): string => `https://${env.ACCESS_TEAM_DOMAIN}/cdn-cgi/access/callback`;
 
 type PrivateJwk = JsonWebKey & { kid?: string };
 let cachedKey: { source: string; sign: CryptoKey; verify: CryptoKey; publicJwk: Record<string, string> } | null = null;

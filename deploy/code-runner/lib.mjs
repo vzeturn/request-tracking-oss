@@ -127,8 +127,8 @@ export function parseStatus(z) {
  * RT-1621: toolchains baked into the image by mise (Dockerfile; root-owned, read-only for the job user since the RT-1621
  * review) and the package caches shared by the code jobs of one boot. A ship never uses CACHE_DIR (ship.mjs).
  */
-export const TOOLS_DIR = '/opt/mise';
-export const CACHE_DIR = '/cache';
+const TOOLS_DIR = '/opt/mise';
+const CACHE_DIR = '/cache';
 
 /**
  * The environment a job command sees: no runner token, no Fly variables, only what a build needs. RT-1621: the image's

@@ -20,7 +20,7 @@ import { DAY, vnDate, weekStart } from './performanceCalc';
  * - escaped defects: reopen events by a person on a delivered request in the week.
  */
 
-export const DEFAULT_WEEKS = 8;
+const DEFAULT_WEEKS = 8;
 export const MAX_WEEKS = 26;
 
 interface ClosedRow { id: number; project_id: string; closed_at: string; deliverer_kind: string | null; reopens: number; ai_vnd: number }
@@ -72,7 +72,7 @@ export function recurringDefects(bugs: BugRow[], from: number, to: number, windo
   return out;
 }
 
-export function weekOf(closed: ClosedRow[], from: number, to: number, usd: number | null): Omit<AiGrowthWeek, 'week' | 'start' | 'end' | 'recurring_defects' | 'escaped_defects'> {
+function weekOf(closed: ClosedRow[], from: number, to: number, usd: number | null): Omit<AiGrowthWeek, 'week' | 'start' | 'end' | 'recurring_defects' | 'escaped_defects'> {
   const done = closed.filter((r) => { const t = Date.parse(r.closed_at); return t >= from && t < to; });
   const ai = done.filter((r) => r.deliverer_kind === 'agent');
   const clean = ai.filter((r) => Number(r.reopens) === 0).length;

@@ -14,7 +14,7 @@ import type { DispatchTuning } from './dispatchTuning';
  *  - excluded `lane_mismatch`: the work needs a model the account is not enabled for (Sonnet-only never gets Opus work).
  */
 
-export type ScoreExclusion = 'reserve' | 'lane_mismatch';
+type ScoreExclusion = 'reserve' | 'lane_mismatch';
 export type ScorePart = string | number | boolean | null;
 
 export interface ScoreInput {
@@ -47,7 +47,7 @@ type Tuning = Pick<DispatchTuning, 'reset_soon_minutes' | 'week_reset_soon_hours
 /** Base of an account with no reading: neither favoured nor avoided. */
 export const NO_READING_BASE = 50;
 /** Points per percent of usable quota that is about to expire. */
-export const RESET_BOOST = 1.5;
+const RESET_BOOST = 1.5;
 const FIVE_HOUR_H = 5;
 const WEEK_H = 7 * 24;
 const HOUR_MS = 3600_000;

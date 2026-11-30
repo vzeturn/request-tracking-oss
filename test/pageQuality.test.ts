@@ -49,7 +49,7 @@ describe('page quality readout (RT-0318)', () => {
     const own = await createRequest(ctxOf(env, PARTNER), FEATURE);
     const quality = await readQuality(fakePage([finding('label', 'critical')]), 'https://rt.test');
     const capture: PageCapture = async () => ({ png: new Uint8Array([0x89, 0x50]), seen: { path: '/', headings: [], choices: [], buttons: [], rows: [], notes: [], text: '' }, quality });
-    const result = await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page: 'list' }, undefined, undefined, capture);
+    const result = await callInspectTool(env, 'page_screenshot', { id: `RT-${own.id}`, role: 'partner', page: 'list' }, undefined, capture);
     const meta = JSON.parse((result as { content: Array<{ text?: string }> }).content[0]!.text!);
     expect(meta.quality).toMatchObject({ vitals: { lcp_ms: 820 }, a11y: { counts: { critical: 1 } } });
   });

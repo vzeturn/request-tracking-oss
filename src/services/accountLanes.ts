@@ -32,7 +32,7 @@ export type ClaudePlan = 'pro' | 'max' | 'ultra';
 
 /** Default cap of one account (RT-0470: owner's 12/6); the live values per plan are in dispatch_tuning (dispatchTuning.ts). */
 export const MAX_CLOUD_SESSIONS = 12;
-export const FIRES_PER_ROUND = 6;
+const FIRES_PER_ROUND = 6;
 /** Per plan by default: Pro gets a small share so it does not burn its usage window in one burst; Ultra double Max. */
 export const PLAN_CAPACITY: Record<ClaudePlan, { sessions: number; fires: number }> = DEFAULT_TUNING.plan_capacity;
 
@@ -63,7 +63,7 @@ export const DEFAULT_LANES: Record<AccountName, string> = { 'account-1': '', 'ac
 /**
  * Projects an account is dedicated to (owner 2026-11-22, RT-0659); ROUTINE_PROJECTS_<n> overrides. Empty: not dedicated.
  */
-export const DEFAULT_PROJECTS: Record<AccountName, string> = {
+const DEFAULT_PROJECTS: Record<AccountName, string> = {
   'account-1': '', 'account-2': '', 'account-3': '', 'account-4': '', // 3 and 4 help every project (owner 2026-11-22, 3 since 2026-11-23)
 };
 /** Plan of an account whose ROUTINE_PLAN_<n> is unset: Max for accounts 1, 2 and 4, Pro for account 3 (RT-0659; account 4 moved to Max 2026-11-22). */
@@ -116,7 +116,7 @@ export function fireTargets(env: Env, now: number = Date.now()): FireTarget[] {
  */
 export interface StopPcts { five_hour: number; weekly: number; weekly_reserve_hours: number; defer_pct: number }
 export const DEFAULT_STOPS: StopPcts = { five_hour: 90, weekly: 98, weekly_reserve_hours: 0, defer_pct: 0 };
-export const STOP_SETTING = 'account_stop_pct';
+const STOP_SETTING = 'account_stop_pct';
 
 /** The stored gates over the defaults; a missing, malformed or out-of-range field keeps its default. */
 export function parseStops(raw: string): StopPcts {
@@ -208,7 +208,7 @@ export async function limitHolds(env: Env, now: number): Promise<Map<AccountName
  * quota left first (RT-0603): the round's first wake, the runtime probe and the second pass after a 429 go to it.
  * An account without a reading comes after those with one, in configuration order.
  */
-export const DEFER_PCT = 85;
+const DEFER_PCT = 85;
 
 /**
  * Silent account (owner 2026-11-22): an account whose limits were not measured within MEASURE_STALE_MS (or never) is
@@ -237,7 +237,7 @@ export const URGENT_SQL = `(r.priority = 'urgent' OR COALESCE(r.severity, '') IN
 /** An urgent request nobody holds: its project's organisation and id, for matching it to the accounts that may take it. */
 export interface UrgentRequest { id: number; org: string; project: string }
 
-export async function urgentWork(env: Env): Promise<UrgentRequest[]> {
+async function urgentWork(env: Env): Promise<UrgentRequest[]> {
   const { results } = await env.DB.prepare(
     `SELECT r.id, p.org, r.project_id AS project FROM requests r JOIN projects p ON p.id = r.project_id
       WHERE r.status IN ('approved', 'in_progress') AND r.claimed_by = '' AND ${URGENT_SQL} ORDER BY r.id LIMIT 50`,
@@ -262,7 +262,7 @@ export function takesUrgent(env: Env, name: AccountName, u: UrgentRequest, route
 }
 
 /** What the decision log shows of one account (RT-1044): ready with its score, or the reason it is out. */
-export interface TargetAssessment {
+interface TargetAssessment {
   account: AccountName; ready: boolean; reason?: string; score: number | null; parts?: Record<string, ScorePart>;
 }
 export interface Assessment { ready: FireTarget[]; accounts: TargetAssessment[]; urgent: boolean }
@@ -370,7 +370,7 @@ export function projectsOf(env: Env, name: AccountName): string[] {
 export function preferOf(env: Env, name: AccountName): string[] {
   return list(accountEnv(env, 'ROUTINE_PREFER', accountIdOf(name)) ?? '');
 }
-export const isDedicated = (env: Env, name: AccountName): boolean => projectsOf(env, name).length > 0;
+const isDedicated = (env: Env, name: AccountName): boolean => projectsOf(env, name).length > 0;
 
 /**
  * Models an account runs (RT-0793, owner 2026-11-23): ROUTINE_MODELS_<n> = comma list of sonnet, opus, fable; haiku is

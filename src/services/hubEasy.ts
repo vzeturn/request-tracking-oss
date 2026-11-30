@@ -36,12 +36,12 @@ const GRANT_SQL = `r.status = 'approved' AND r.requires_imac = 0 AND r.owner_hol
   AND EXISTS (SELECT 1 FROM project_ops o WHERE o.project_id = r.project_id)
   AND NOT EXISTS (SELECT 1 FROM hub_easy_runs h WHERE h.request_id = r.id AND h.class = 'grant')`;
 /** Where an alert request says it came from (signalSweep.ts, logSweep.ts). */
-export const ALERT_SOURCES: Readonly<Record<string, string>> = {
+const ALERT_SOURCES: Readonly<Record<string, string>> = {
   signal_sweep: 'quét tín hiệu kênh vận hành (RT-0484)',
   log_scan: 'quét log Fly (RT-1012)',
 };
 /** The sweep must have read the project this recently for its silence to count. */
-export const SWEEP_FRESH_MS = 3 * 3_600_000;
+const SWEEP_FRESH_MS = 3 * 3_600_000;
 const GRANTS_PER_ROUND = 3;
 const ALERTS_PER_ROUND = 2;
 const QUEUED_TTL_MS = 24 * 3_600_000;

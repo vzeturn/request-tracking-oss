@@ -12,8 +12,8 @@ import { liveStub, type LiveEnvelope, type LiveProbe } from '../live/hub';
 export const LATENCY_LIMIT_MS = 3_000;
 export const PROBE_TIMEOUT_MS = 8_000;
 
-export interface ProbeLeg { audience: 'staff' | 'organisation'; received: boolean; latency_ms: number | null; pass: boolean }
-export interface ProbeResult {
+interface ProbeLeg { audience: 'staff' | 'organisation'; received: boolean; latency_ms: number | null; pass: boolean }
+interface ProbeResult {
   request: number;
   threshold_ms: number;
   timeout_ms: number;

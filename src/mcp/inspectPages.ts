@@ -63,7 +63,7 @@ export const PAGE_TOOLS = [
   },
 ] as const;
 
-export const PAGE_TOOL_NAMES: readonly string[] = PAGE_TOOLS.map((tool) => tool.name);
+const PAGE_TOOL_NAMES: readonly string[] = PAGE_TOOLS.map((tool) => tool.name);
 
 const json = (value: unknown, isError = false): McpResult =>
   ({ content: [{ type: 'text', text: JSON.stringify(value, null, 1) }], ...(isError ? { isError } : {}) });

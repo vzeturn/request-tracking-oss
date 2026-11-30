@@ -45,8 +45,8 @@ export function pickOwnerAnswer(row: OwnerWait): { release: boolean; choice: str
  * setting dispatch_tuning.owner_wait_auto_answer is on. Access is granted by the hub itself (ACCESS waits), and a step
  * the cloud cannot run (signing, the owner's login) goes to the iMac instead of the owner (IMAC_STEP).
  */
-export const ACCESS = /(cấp quyền|quyền (đọc|ghi|truy cập)|thiếu quyền|xin quyền|grant|access|permission|token|khoá|khóa|\bkey\b|\bkit\b|secret|\blogs?\b|\bd1\b|wrangler|step-up|xác nhận một chạm|chặn dùng)/i;
-export const IMAC_STEP = /(owner\/imac|imac chạy|cần imac|máy imac|ký (bằng )?seed|seed ký|ký production|rel\.sh|bộ phân loại an toàn)/i;
+const ACCESS = /(cấp quyền|quyền (đọc|ghi|truy cập)|thiếu quyền|xin quyền|grant|access|permission|token|khoá|khóa|\bkey\b|\bkit\b|secret|\blogs?\b|\bd1\b|wrangler|step-up|xác nhận một chạm|chặn dùng)/i;
+const IMAC_STEP = /(owner\/imac|imac chạy|cần imac|máy imac|ký (bằng )?seed|seed ký|ký production|rel\.sh|bộ phân loại an toàn)/i;
 /**
  * RT-1048: the old cap (3 answers per request per 3 hours) sent work back to the owner whenever a request legitimately
  * needed several decisions. The loop guard is now by content: the same question (same fingerprint) answered
@@ -95,7 +95,7 @@ export function keyNamesIn(text: string): string[] {
  * request_capability, whatever became of that need (a "supplied" value may since have been revoked), plus the Fly
  * tokens the wait names. A Fly token is minted fresh. Returns name -> source; never a value.
  */
-export async function resupplyKeys(ctx: Ctx, row: OwnerWait, fetcher: Fetcher = fetch): Promise<Record<string, string>> {
+async function resupplyKeys(ctx: Ctx, row: OwnerWait, fetcher: Fetcher = fetch): Promise<Record<string, string>> {
   const request = await ctx.env.DB.prepare('SELECT project_id FROM requests WHERE id = ?').bind(row.id).first<{ project_id: string }>();
   if (!request) return {};
   const { results } = await ctx.env.DB.prepare("SELECT DISTINCT name FROM capability_needs WHERE request_id = ? AND kind = 'secret'")

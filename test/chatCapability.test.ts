@@ -12,20 +12,17 @@ import { runTriage } from '../src/services/triage';
 import { CHAT_LIMITS, chatConfirm, chatTurn } from '../src/services/chatIntake';
 import { createRequest } from '../src/services/requests';
 import { act } from '../src/services/workflow';
+import { EMPTY_DRAFT, oneDraft } from './chatModel';
 import { FEATURE, OWNER, PARTNER, ctxOf, testEnv } from './d1';
 
-const EMPTY: ChatModelTurn['draft'] = {
-  project_id: '', type: null, title: '', priority: 'normal', severity: null, desired_date: '', description: '',
-  business_reason: '', current_behavior: '', expected_behavior: '', steps_to_reproduce: '', acceptance_criteria: '',
-  location: '', environment: '', affected_scope: '',
-};
+const EMPTY = EMPTY_DRAFT;
 
 function asking(capability: Partial<ChatModelTurn['capability']>, reply = 'Mình sẽ tạo yêu cầu cấp quyền.'): ChatAssistant {
   return async () => ({
-    turn: {
+    turn: oneDraft({
       reply, intent: 'request_capability', requested_action: '', ready: false, comment: { request_id: null, body: '' },
       capability: { ...NO_CAPABILITY, ...capability }, draft: EMPTY,
-    },
+    }),
     model: 'fake', costUsd: 0.002,
   });
 }

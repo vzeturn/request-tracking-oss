@@ -21,7 +21,7 @@ import { isSharedKit, SHARED_KIT_HOME_PROJECT } from './sharedKits';
  * alert_before_days. Never throws for one key; names only in logs, never a value.
  */
 
-export const SWEEP_ACTOR = 'hub:kit-expiry';
+const SWEEP_ACTOR = 'hub:kit-expiry';
 const SWEEP_AGENT = { kind: 'agent', id: SWEEP_ACTOR, name: 'Hub (hạn khoá kit)', source: 'mcp' } as const;
 /** The keyring project: its FLY_ORG_TOKEN is tried first when a Fly token is cut. */
 const KEYRING_PROJECT = 'request-tracking';

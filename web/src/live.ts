@@ -11,13 +11,13 @@ const RETRY_MAX_MS = 60_000;
 const TOAST_GAP_MS = 4_000;
 
 /** Same opaque id the hub puts on events (src/live/publish.ts liveActorId): SHA-256('rt-live:' + id), first 16 hex. */
-export async function liveActorId(id: string): Promise<string> {
+async function liveActorId(id: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`rt-live:${id.toLowerCase()}`));
   return [...new Uint8Array(digest)].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 /** "AI vừa cập nhật" or "<tên> vừa cập nhật"; on the list it also names the request. */
-export const liveText = (event: Pick<LiveEvent, 'actor_name' | 'code'>, withCode: boolean): string =>
+const liveText = (event: Pick<LiveEvent, 'actor_name' | 'code'>, withCode: boolean): string =>
   `${event.actor_name} vừa cập nhật${withCode ? ` ${event.code}` : ''}`;
 
 /**

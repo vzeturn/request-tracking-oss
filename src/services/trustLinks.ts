@@ -12,7 +12,7 @@ import { requireStepUp } from './stepup';
  * is a bearer secret: fresh step-up, rate limit shared with the other admin actions, audit row before it is shown.
  */
 
-export const TRUST_ACTION = 'trust_link';
+const TRUST_ACTION = 'trust_link';
 const ACTIONS_PER_HOUR = 20;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

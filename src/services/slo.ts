@@ -4,7 +4,7 @@ import type { Send } from './fleet';
 import { getSetting, setSetting } from './settings';
 
 export const AVAILABILITY_OBJECTIVE = 0.995;
-export const SLOW_MS = 1000;
+const SLOW_MS = 1000;
 const RETENTION_DAYS = 31;
 const ALERT_EVERY_MS = 3_600_000;
 /** Below this many requests in a policy's long window the ratio is noise, so the policy stays quiet. */
@@ -12,7 +12,7 @@ export const MIN_REQUESTS = 20;
 
 type Policy = { name: 'page' | 'ticket'; burn: number; longMin: number; shortMin: number };
 /** Multi-window burn-rate policy (docs/SLO.md): both windows must exceed the burn rate. */
-export const POLICIES: readonly Policy[] = [
+const POLICIES: readonly Policy[] = [
   { name: 'page', burn: 14.4, longMin: 60, shortMin: 5 },
   { name: 'ticket', burn: 6, longMin: 360, shortMin: 30 },
 ];

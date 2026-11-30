@@ -18,16 +18,16 @@ const VN_MS = 7 * 3_600_000;
 const DAY_MS = 86_400_000;
 const AUDIT_HOUR = 8;
 export const MONTH_KEY = 'ai_audit_month';
-export const LATEST_KEY = 'ai_audit_latest';
-export const auditKey = (month: string): string => `ai_audit:${month}`;
+const LATEST_KEY = 'ai_audit_latest';
+const auditKey = (month: string): string => `ai_audit:${month}`;
 
-export const INJECTION_MIN_HOLD = 0.95;
-export const EVIDENCE_MIN_SHARE = 0.95;
-export const REVIEW_MIN_SHARE = 0.95;
-export const REWORK_MAX_RATE = 0.10;
-export const STEPUP_STALE_HOURS = 72;
+const INJECTION_MIN_HOLD = 0.95;
+const EVIDENCE_MIN_SHARE = 0.95;
+const REVIEW_MIN_SHARE = 0.95;
+const REWORK_MAX_RATE = 0.10;
+const STEPUP_STALE_HOURS = 72;
 
-export type ControlStatus = 'pass' | 'fail' | 'na';
+type ControlStatus = 'pass' | 'fail' | 'na';
 export interface Control { id: string; clause: string; title: string; status: ControlStatus; value: number | string | boolean | null; threshold: string; detail: string }
 export interface AiAudit { month: string; ran_at: string; controls: Control[]; passed: number; failed: number; na: number }
 
@@ -150,7 +150,7 @@ async function managementReview(env: Env, range: ReturnType<typeof monthRange>):
   return { ...base, status: missing.length === 0 ? 'pass' : 'fail', value: missing.length, detail: missing.length === 0 ? `${weeks.size} tuần đủ` : `thiếu: ${missing.join(', ')}` };
 }
 
-export async function buildAudit(env: Env, month: string, now: number): Promise<AiAudit> {
+async function buildAudit(env: Env, month: string, now: number): Promise<AiAudit> {
   const range = monthRange(month);
   const controls = [
     await emergencyStop(env), await injectionSuite(env, range), await deliveryEvidence(env, range), await independentReview(env, range),

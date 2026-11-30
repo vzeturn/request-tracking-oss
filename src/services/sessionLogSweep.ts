@@ -11,10 +11,10 @@ import { getSetting, setSetting } from './settings';
  * cause with an open request (origin 'session-log', same origin_key) is not filed again.
  */
 
-export const SESSION_LOG_ORIGIN = 'session-log';
+const SESSION_LOG_ORIGIN = 'session-log';
 export const THRESHOLD_SETTING = 'session_log_rt_threshold';
-export const DEFAULT_RT_THRESHOLD = 3;
-export const DAY_KEY = 'session_log_sweep_day';
+const DEFAULT_RT_THRESHOLD = 3;
+const DAY_KEY = 'session_log_sweep_day';
 const HUB_PROJECT = 'request-tracking';
 const WINDOW_MS = 86_400_000;
 const MAX_ROWS = 5000;
@@ -22,22 +22,22 @@ const MAX_DETAILS = 5;
 const SWEEP_ACTOR = { kind: 'agent', id: 'hub:session-logs', name: 'Hub (nhật ký phiên)', source: 'mcp' } as const;
 
 /** Bug requests carry no acceptance_criteria field: the criteria go into expected_behavior and the description. */
-export const ACCEPTANCE = 'Tìm ra nguyên nhân; bản sửa đã triển khai; không có lần lặp lại mới trong 24 giờ.';
+const ACCEPTANCE = 'Tìm ra nguyên nhân; bản sửa đã triển khai; không có lần lặp lại mới trong 24 giờ.';
 
 const vnDay = (now: number): string => new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);
 
-export interface SignalGroup {
+interface SignalGroup {
   kind: string; subject: string; count: number; accounts: Record<string, number>; first: string; last: string; details: string[];
 }
 export interface SessionLogSweepReport { groups: number; filed: string[]; open: string[] }
 
-export async function thresholdOf(env: Env): Promise<number> {
+async function thresholdOf(env: Env): Promise<number> {
   const raw = Number(await getSetting(env, THRESHOLD_SETTING));
   return Number.isInteger(raw) && raw >= 1 && raw <= 1000 ? raw : DEFAULT_RT_THRESHOLD;
 }
 
 /** Signals of the last 24 hours grouped by (kind, subject), largest first. */
-export async function signalGroups(env: Env, now: number): Promise<SignalGroup[]> {
+async function signalGroups(env: Env, now: number): Promise<SignalGroup[]> {
   const since = new Date(now - WINDOW_MS).toISOString();
   const { results } = await env.DB.prepare(
     "SELECT l.id AS log_id, l.account, l.at, json_extract(s.value, '$.kind') AS kind, json_extract(s.value, '$.subject') AS subject, " +
@@ -61,7 +61,7 @@ export async function signalGroups(env: Env, now: number): Promise<SignalGroup[]
   return [...groups.values()].sort((a, b) => b.count - a.count);
 }
 
-export const originKeyOf = (g: Pick<SignalGroup, 'kind' | 'subject'>): string => `session-log:${g.kind}:${g.subject}`.slice(0, 300);
+const originKeyOf = (g: Pick<SignalGroup, 'kind' | 'subject'>): string => `session-log:${g.kind}:${g.subject}`.slice(0, 300);
 
 async function openRequest(env: Env, key: string): Promise<number | null> {
   const marks = TERMINAL_STATUSES.map(() => '?').join(', ');
@@ -70,7 +70,7 @@ async function openRequest(env: Env, key: string): Promise<number | null> {
   return row?.id ?? null;
 }
 
-export function describeGroup(g: SignalGroup): string {
+function describeGroup(g: SignalGroup): string {
   const accounts = Object.entries(g.accounts).map(([name, n]) => `${name} (${n})`).join(', ');
   return [
     `Nhật ký phiên cloud (RT-1304, ADR 0149) ghi ${g.count} lần tín hiệu \`${g.kind}\` với \`${g.subject}\` trong 24 giờ qua.`,

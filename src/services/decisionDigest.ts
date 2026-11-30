@@ -9,8 +9,8 @@ import { getSetting, setSetting } from './settings';
  * (events kind owner_wait_auto_answered). Sent at most once per day through the injected `post` (Discord in production),
  * and only when there is something to say; the day is marked sent only after the post succeeded.
  */
-export const DIGEST_KEY = 'decision_digest_sent_at';
-export const DIGEST_EVERY_MS = 24 * 3_600_000;
+const DIGEST_KEY = 'decision_digest_sent_at';
+const DIGEST_EVERY_MS = 24 * 3_600_000;
 const MAX_LINES = 25;
 
 export interface DigestEntry { code: string; text: string }
@@ -24,7 +24,7 @@ export function digestText(entries: DigestEntry[]): string {
   return [`🤖 AI đã tự quyết ${entries.length} việc trong 24 giờ qua (không cần owner chạm):`, ...shown, ...more].join('\n');
 }
 
-export async function collectDecisions(env: Env, sinceIso: string): Promise<DigestEntry[]> {
+async function collectDecisions(env: Env, sinceIso: string): Promise<DigestEntry[]> {
   const asks = await env.DB.prepare(
     "SELECT request_id, ask, answer FROM decision_asks WHERE answered_by = ? AND created_at >= ? ORDER BY id LIMIT 200",
   ).bind(HUB_ANSWERER, sinceIso).all<{ request_id: number; ask: string; answer: string }>();

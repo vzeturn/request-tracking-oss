@@ -37,7 +37,7 @@ const digits = (v: string): number => v.match(/\d/g)?.length ?? 0;
 /** Identifiers with 7+ digits look like phone or card numbers: dropped, like the tenant rule. */
 const ident = (v: string): string => (IDENT.test(v) && digits(v) < 7 ? v : '');
 /** Plain-text reasons and codes are accepted only from this list (plus the owner's `log_sweep_reasons`): free text may be attacker-chosen. */
-export const KNOWN_REASONS = ['AGENT_TENANT_UNSUPPORTED', 'DB_NOT_CONFIGURED'];
+const KNOWN_REASONS = ['AGENT_TENANT_UNSUPPORTED', 'DB_NOT_CONFIGURED'];
 /** A tenant is a short code; an email or free text in that field is dropped. */
 const tenantOf = (v: string): string => (/^[A-Za-z0-9_-]{2,40}$/.test(v) && digits(v) < 8 ? v : '');
 /** The only free-text-derived value a request may carry: an exception class or error code, nothing else of the message. */

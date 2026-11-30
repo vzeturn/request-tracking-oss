@@ -11,10 +11,10 @@ import { DAY, buildHistory, vnDate, weekStart, type PerfEventRow, type PerfReque
  * for all projects, from D1 only. Metric definitions: autonomyDefs.ts and docs/METRICS.md (with the SQL to reproduce a week).
  * Weeks are listed newest first; the current week is partial (open waits are cut at now).
  */
-export const DEFAULT_WEEKS = 8;
-export const MAX_WEEKS = 26;
+const DEFAULT_WEEKS = 8;
+const MAX_WEEKS = 26;
 
-export interface AutonomyWeek {
+interface AutonomyWeek {
   week: string; start: string; end: string;
   byProject: Record<string, AutonomyMetrics>;
   all: AutonomyMetrics;
@@ -116,7 +116,7 @@ export async function autonomyMetrics(ctx: Ctx, query: AutonomyQuery = {}): Prom
   return { project, weeks: out.reverse(), definitions: AUTONOMY_DEFINITIONS };
 }
 
-export const FLOW_DAYS = 7;
+const FLOW_DAYS = 7;
 export interface FlowReport {
   days: number; start: string; end: string; metrics: AutonomyMetrics;
   /** Hours in "needs info" (waiting on the requester), which the waiting sides do not count. */

@@ -27,16 +27,16 @@ import { autonomyPause } from './autonomyPause';
  * hint, never a secret.
  */
 
-export type NeedKind = 'secret' | 'file';
+type NeedKind = 'secret' | 'file';
 export type NeedStatus = 'open' | 'supplied' | 'unavailable';
-export interface NeedInput { kind?: unknown; name?: unknown; hint?: unknown; why?: unknown }
+interface NeedInput { kind?: unknown; name?: unknown; hint?: unknown; why?: unknown }
 export interface CapabilityNeed {
   id: number; request_id: number; code: string; project_id: string; kind: NeedKind; name: string; hint: string; why: string;
   status: NeedStatus; note: string; created_by: string; created_at: string; resolved_at: string | null;
 }
 
 /** Marks a hub wait opened for needs (no blocker), so the supplier knows the request may resume once they are met. */
-export const NEED_PREFIX = '[chờ cấp năng lực]';
+const NEED_PREFIX = '[chờ cấp năng lực]';
 const SECRET_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
 /** How soon a request whose need no source has resumes on the iMac to create the key itself. */
 const PROVISION_RESUME_MS = 2 * 60_000;
@@ -159,7 +159,7 @@ export async function listCapabilityNeeds(ctx: Ctx, status: NeedStatus = 'open',
 }
 
 /** The scheduled-wait note that hands a need no source has back to the AI to create (ADR 0121). */
-export const provisionNote = (name: string, devPhase = false): string =>
+const provisionNote = (name: string, devPhase = false): string =>
   `Không có sẵn nguồn cho ${name}: AI tự tạo bằng quyền quản trị đã có (CLOUDFLARE_API_TOKEN, FLY_API_TOKEN, khoá admin DB/console ` +
   'trong kit) rồi ghi vào kit bằng set_cloud_kit merge; không hỏi chủ dự án (RT-0416, RT-0451).' +
   (devPhase ? ' Giai đoạn phát triển (RT-1065): phiên cloud tự làm, không chuyển iMac; khoá quản trị ở kit dự án khác đọc bằng ' +

@@ -10,7 +10,7 @@ export function duration(hours: number | null | undefined): string {
   return `${num(hours / 24)} ngày`;
 }
 
-export function formatValue(unit: MetricUnit, value: number | null | undefined): string {
+function formatValue(unit: MetricUnit, value: number | null | undefined): string {
   if (value === null || value === undefined) return '—';
   switch (unit) {
     case 'hours': return duration(value);

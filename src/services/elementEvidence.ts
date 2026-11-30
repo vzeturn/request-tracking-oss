@@ -26,13 +26,13 @@ export interface ElementCapture { selector: string; html: string; style: Record<
 export interface CleanCapture { selector: string; html: string; style: Record<string, string>; box: ElementBox; png: Uint8Array | null }
 
 export const ORCA_F2_KEY = 'orca_f2_enabled';
-export const ORCA_F2_DEFAULT_DAYS = 30;
-export const UI_HOSTS_PREFIX = 'ui_hosts:';
+const ORCA_F2_DEFAULT_DAYS = 30;
+const UI_HOSTS_PREFIX = 'ui_hosts:';
 export const ELEMENT_HTML_MAX_BYTES = 8 * 1024;
 /** Larger HTML is refused rather than cut before redaction: a cut could split an e-mail so the rest no longer matches. */
-export const ELEMENT_HTML_INPUT_MAX_BYTES = 64 * 1024;
-export const ELEMENT_PNG_MAX_BYTES = 300 * 1024;
-export const MAX_ELEMENTS_PER_REQUEST = 10;
+const ELEMENT_HTML_INPUT_MAX_BYTES = 64 * 1024;
+const ELEMENT_PNG_MAX_BYTES = 300 * 1024;
+const MAX_ELEMENTS_PER_REQUEST = 10;
 /** A whole capture body: the PNG as base64 plus the HTML and the rest. */
 export const ELEMENT_BODY_MAX_BYTES = Math.ceil(ELEMENT_PNG_MAX_BYTES * 4 / 3) + ELEMENT_HTML_INPUT_MAX_BYTES + 32 * 1024;
 const SELECTOR_MAX = 500;
@@ -60,7 +60,7 @@ export function f2Active(value: string, updatedAt: string, now: number): boolean
   return false;
 }
 
-export async function isF2On(env: Env, now = Date.now()): Promise<boolean> {
+async function isF2On(env: Env, now = Date.now()): Promise<boolean> {
   const row = await env.DB.prepare('SELECT value, updated_at FROM settings WHERE key = ?').bind(ORCA_F2_KEY)
     .first<{ value: string; updated_at: string }>();
   return row ? f2Active(String(row.value ?? ''), String(row.updated_at ?? ''), now) : false;
@@ -77,7 +77,7 @@ function urlOf(value: string): URL | null {
 }
 
 /** The origins a project registered for element picking; an entry that is not an http(s) origin is skipped and logged. */
-export async function uiHostsOf(env: Env, projectId: string): Promise<string[]> {
+async function uiHostsOf(env: Env, projectId: string): Promise<string[]> {
   const value = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(UI_HOSTS_PREFIX + projectId).first<string>('value');
   const out: string[] = [];
   for (const entry of String(value ?? '').split(/[\s,]+/).filter(Boolean)) {
@@ -131,7 +131,7 @@ const decodeEntities = (text: string): string => text.replace(ENTITY, (match, co
 const redactNames = (text: string): string => text.replace(NAME, '[name]').replace(CAPS_NAME, '[name]');
 
 /** Free text from a page: secrets, e-mails and phone numbers (scrub.ts, evidence.ts), then names. */
-export function redactPageText(text: string): string {
+function redactPageText(text: string): string {
   return redactNames(redactText(redact(decodeEntities(text))));
 }
 

@@ -26,14 +26,14 @@ export const WAIT_MIN_MS = 10 * 60_000;
 export const CHOSE_EVENT = 'waiting_owner_hub_chose';
 export const KEPT_EVENT = 'waiting_owner_kept';
 /** The same question answered this many times in LOOP_WINDOW_MS means the answer does not settle it: the owner looks. */
-export const LOOP_REPEATS = 2;
-export const LOOP_WINDOW_MS = 24 * 3600_000;
+const LOOP_REPEATS = 2;
+const LOOP_WINDOW_MS = 24 * 3600_000;
 /** At most this many model picks per run, each under the triage day budget. */
 export const MAX_AI_PICKS = 3;
 const SCAN_LIMIT = 50;
 
 /** Owner-kind, so its tap answers a wait on the owner; a system id, so it is never read as the owner in person. */
-export const ACTOR: Actor = { kind: 'owner', id: 'system:waiting-owner-sweep', name: 'AI hub (chọn thay chủ dự án)', source: 'web' };
+const ACTOR: Actor = { kind: 'owner', id: 'system:waiting-owner-sweep', name: 'AI hub (chọn thay chủ dự án)', source: 'web' };
 
 export interface WaitingOwnerDeps { client?: OpsClient | null }
 export interface WaitingOwnerRun { off: boolean; checked: number; chose: number; kept: number; skipped: number; failed: number; ai_picks: number }

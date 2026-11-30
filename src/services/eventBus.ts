@@ -14,7 +14,7 @@ import { runEvent } from './dispatchCoordinator';
  * the event name (the cron catches up).
  */
 
-export const EVENT_KINDS = ['approved', 'answered', 'incident'] as const;
+const EVENT_KINDS = ['approved', 'answered', 'incident'] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** A queue message: what happened to which request, and when (the transition time makes the event's key). */

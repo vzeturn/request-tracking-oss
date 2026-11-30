@@ -11,7 +11,7 @@ import { redact, type Fetcher } from './githubKnowledge';
  */
 
 export const FILE_MAX = 60_000;
-export const PR_BODY_MAX = 4_000;
+const PR_BODY_MAX = 4_000;
 const FILES_MAX = 100;
 const DIR_MAX = 200;
 const API = 'https://api.github.com';

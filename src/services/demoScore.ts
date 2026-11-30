@@ -14,7 +14,7 @@ import { INDUSTRY_FEATURES, matchFeatures } from './industryChecklist';
  * of the versioned rubric, not runtime knobs; the knobs that steer filing live in the demo_growth setting.
  */
 
-export const RUBRIC_VERSION = 'demo-100/v1';
+const RUBRIC_VERSION = 'demo-100/v1';
 export const DIMENSIONS = { design_system: 25, ux_flows: 20, function: 25, a11y: 15, perf: 15 } as const;
 export type Dimension = keyof typeof DIMENSIONS;
 /** Start of the function note that lists the missing features (the filed request names them in Vietnamese instead). */
@@ -25,7 +25,7 @@ const NOT_REACHED = 'not measured: the registry says the crawl reaches entry pag
 export const UI_FIRST: Dimension[] = ['ux_flows', 'design_system', 'a11y', 'perf', 'function'];
 
 export interface ScorePage { route: string; viewport: string; status: 'ok' | 'error'; metrics: PageMetrics; error: string | null; r2_key: string | null }
-export interface DimensionScore { points: number; max: number; ratio: number; measured: boolean; notes: string[] }
+interface DimensionScore { points: number; max: number; ratio: number; measured: boolean; notes: string[] }
 export interface DemoScorecard {
   rubric: string; run_id: string; domain: Domain; pages: number; pages_ok: number; unmeasured: boolean; score: number | null;
   dimensions: Record<Dimension, DimensionScore>; weakest: Dimension | null;

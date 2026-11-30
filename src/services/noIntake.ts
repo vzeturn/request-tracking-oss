@@ -16,17 +16,17 @@ import { getSetting, setSetting } from './settings';
  *
  * Setting `no_intake_alert_minutes` = minutes cloud must be off with no live watcher before the alert (default 30).
  */
-export const SETTING_NO_INTAKE_MINUTES = 'no_intake_alert_minutes';
-export const NO_INTAKE_DEFAULT_MINUTES = 30;
+const SETTING_NO_INTAKE_MINUTES = 'no_intake_alert_minutes';
+const NO_INTAKE_DEFAULT_MINUTES = 30;
 const FLAG = 'no_intake_alert';
 
-export async function noIntakeThresholdMinutes(env: Env): Promise<number> {
+async function noIntakeThresholdMinutes(env: Env): Promise<number> {
   const n = Number((await getSetting(env, SETTING_NO_INTAKE_MINUTES)).trim());
   return Number.isFinite(n) && n > 0 && n <= 24 * 60 ? n : NO_INTAKE_DEFAULT_MINUTES;
 }
 
 /** True when some watcher is alive: a machine inside LIVE_MS, or (no machine rows yet) the legacy heartbeat. */
-export async function watcherAlive(env: Env, now: number): Promise<boolean> {
+async function watcherAlive(env: Env, now: number): Promise<boolean> {
   if ((await liveMachines(env, now)).length > 0) return true;
   const rows = await env.DB.prepare('SELECT COUNT(*) AS n FROM machines').first<{ n: number }>();
   if ((rows?.n ?? 0) > 0) return false;

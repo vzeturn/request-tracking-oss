@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Env } from '../src/env';
 import { chatShot, REFUSED_SAMPLE, type ChatCapture } from '../src/services/chatShot';
 import { createRequest } from '../src/services/requests';
-import { SAMPLE_REQUEST } from '../src/services/voiceShot';
+import { SAMPLE_REQUEST } from '../src/services/chatShot';
 import { FEATURE, PARTNER, ctxOf, testEnv } from './d1';
 
 /** RT-0401: the /chat page shot service, with a fake browser port. */

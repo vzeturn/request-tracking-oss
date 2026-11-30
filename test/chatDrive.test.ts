@@ -6,6 +6,7 @@ import { CHAT_ALLOWED_ACTIONS, CHAT_LIMITS, CHAT_REFUSAL, chatConfirm, chatTurn 
 import { DRIVE_KEEP_DAYS, DRIVE_LIMITS, DRIVE_PII_NOTE, findDriveLink, parseDriveLink, sweepDriveKeeps, type DriveFetch } from '../src/services/chatDrive';
 import { MAX_FILES_PER_REQUEST } from '../src/services/files';
 import { createRequest } from '../src/services/requests';
+import { EMPTY_DRAFT, oneDraft, type LegacyTurn } from './chatModel';
 import { FEATURE, OWNER, PARTNER, ctxOf, testEnv } from './d1';
 
 /** RT-0580: the chat opens a public Google Drive file (a zip too) as untrusted data and drafts the request from it. */
@@ -15,25 +16,21 @@ const LINK = `https://drive.google.com/file/d/${ID}/view?usp=sharing`;
 const START = `https://drive.google.com/uc?export=download&id=${ID}`;
 const USERCONTENT = `https://drive.usercontent.google.com/download?id=${ID}&export=download`;
 
-const EMPTY: ChatModelTurn['draft'] = {
-  project_id: '', type: null, title: '', priority: 'normal', severity: null, desired_date: '', description: '',
-  business_reason: '', current_behavior: '', expected_behavior: '', steps_to_reproduce: '', acceptance_criteria: '',
-  location: '', environment: '', affected_scope: '',
-};
+const EMPTY = EMPTY_DRAFT;
 const READY_DRAFT = {
   ...EMPTY, project_id: 'pad-order', type: 'bug' as const, title: 'Máy in ở quầy spa không ra bill', priority: 'high' as const,
   severity: 'major' as const, description: 'Theo tệp log gửi kèm: máy in hoá đơn ở quầy spa bấm in nhưng không ra bill.',
 };
 
-function model(turn: Partial<ChatModelTurn> = {}) {
+function model(turn: Partial<LegacyTurn> = {}) {
   const calls: { messages: string[]; files: string }[] = [];
   const assistant: ChatAssistant = async (_projects, messages, _knowledge, extra) => {
     calls.push({ messages: messages.map((m) => m.text), files: extra?.files ?? '' });
     return {
-      turn: {
+      turn: oneDraft({
         reply: 'Mình đã đọc tệp, bản nháp đã sẵn sàng.', intent: 'create_request', requested_action: '', ready: true,
         comment: { request_id: null, body: '' }, capability: NO_CAPABILITY, draft: READY_DRAFT, ...turn,
-      },
+      }),
       model: 'fake', costUsd: 0.001,
     };
   };

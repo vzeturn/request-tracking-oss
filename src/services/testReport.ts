@@ -9,7 +9,7 @@ import { redact } from './evidence';
 const MAX_FAILURES = 20;
 const MAX_COUNT = 10_000_000;
 
-export interface TestFailure { name: string; message: string }
+interface TestFailure { name: string; message: string }
 export interface TestReport {
   command: string;
   passed: number;

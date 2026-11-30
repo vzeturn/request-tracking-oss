@@ -18,7 +18,7 @@ export function parsePerfBreach(body: unknown): PerfBreachReport {
   return { project_id, version: text(b.version, 80) || 'unversioned', breaches };
 }
 
-export const perfBreachDescription = (r: PerfBreachReport): string => [
+const perfBreachDescription = (r: PerfBreachReport): string => [
   `Cổng hiệu năng trước phát hành đã chặn bản \`${r.version}\` của dự án ${r.project_id}: vượt ngân sách trong perf/budgets.json.`, '',
   '**Vượt ngưỡng:**', ...r.breaches.map((x) => `- ${x}`), '',
   'Cần tối ưu về dưới ngưỡng (hoặc nêu lý do nâng ngưỡng trong commit) rồi chạy lại cổng trước khi phát hành.',

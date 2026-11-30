@@ -5,7 +5,7 @@ import { AppError, forbidden, nowIso } from '../env';
 import type { Ctx } from './context';
 import { audit, isDeviceId, isExpiredPending, normaliseCode, sha256Hex, type DeviceRow } from './sync';
 
-export const CODE_MINUTES = 30;
+const CODE_MINUTES = 30;
 // No 0/O, 1/I/L: the code is read off a screen.
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 

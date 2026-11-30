@@ -42,13 +42,13 @@ export async function recordUsage(env: Env, kind: UsageKind, usage: UsageRecord,
  * reports and thresholds; the gate itself (dailyBudget) uses each key's own cycle. AI_DAILY_USD / AI_WEEKLY_USD /
  * AI_MONTHLY_USD still override a window when set.
  */
-export { dayStart, monthStart, weekStart, KEY_DAY_SLACK, KEY_MONTHLY_USD, KEY_WEEK_SLACK };
+export { dayStart, monthStart, weekStart,    };
 const DAYS_PER_MONTH = 30;
 /**
  * Optional work (acceptance check, self-improvement, condensing, cloud side jobs) leaves this share of a day's cap to
  * essential work.
  */
-export const OPTIONAL_RESERVE = 0.25;
+const OPTIONAL_RESERVE = 0.25;
 const OPTIONAL_KINDS: readonly UsageKind[] = ['accept', 'improve', 'brief', 'assist', 'report', 'goal'];
 
 const usd = (value: string | undefined, fallback: number): number => (Number(value) > 0 ? Number(value) : fallback);
@@ -58,7 +58,7 @@ const setSlots = (env: Env): number[] => {
   return slots.length ? slots : [1];
 };
 /** The month's AI budget from the keys that are set; the first key's credit when none is (AI then off anyway). */
-export function keysMonthlyUsd(env: Env): number {
+function keysMonthlyUsd(env: Env): number {
   return setSlots(env).reduce((sum, slot) => sum + keyCap(env, slot), 0);
 }
 export const monthlyAiCap = (env: Env): number => usd(env.AI_MONTHLY_USD, keysMonthlyUsd(env));
@@ -74,7 +74,7 @@ async function spentSince(env: Env, since: string): Promise<number> {
   return row?.usd ?? 0;
 }
 
-export const spentToday = (env: Env, now: number): Promise<number> => spentSince(env, dayStart(now));
+const spentToday = (env: Env, now: number): Promise<number> => spentSince(env, dayStart(now));
 
 export interface DailyBudget { ok: boolean; spent: number; limit: number; window: 'day' | 'week' | 'month' }
 
@@ -141,7 +141,7 @@ export async function routeModel(env: Env, kind: JobKind, usageKind: UsageKind, 
   return route(env, kind, budget.ok && budget.limit - budget.spent >= estimateUsd);
 }
 
-export interface AiMetricRow {
+interface AiMetricRow {
   kind: UsageKind;
   calls: number;
   input_tokens: number;

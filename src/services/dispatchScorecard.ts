@@ -8,7 +8,7 @@ import { reportWeek } from './weeklyReport';
  * from the hub's own data over the last complete ISO week; the result is stored once per week (`dispatch_scorecards`),
  * posted to the owner through the `post` callback (the Discord layer, injected by the cron) and read by get_dispatch_scorecard.
  */
-export interface Criterion { key: string; label: string; target: string; value: number | null; unit: string; met: boolean | null }
+interface Criterion { key: string; label: string; target: string; value: number | null; unit: string; met: boolean | null }
 export interface Scorecard { week: string; from: string; to: string; met: number; total: number; stars: number; criteria: Criterion[] }
 
 const pct = (n: number, d: number): number | null => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);

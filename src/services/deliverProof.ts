@@ -15,7 +15,7 @@ import { OPEN_TASKS_REASON_EVENT, OPEN_TASKS_REASON_MIN, openTasks, openTasksPro
  *    characters) says why; the refusal names each open task and how to close it (update_task).
  *  - With an estimate set, the delivery logs an `deliver_estimate_report` event: estimate against logged hours.
  */
-export const PROOF_GATE_KEY = 'deliver_proof_gate';
+const PROOF_GATE_KEY = 'deliver_proof_gate';
 /** The actor id of a cloud pass (mcp/cloud.ts CLOUD_AGENT). */
 export const CLOUD_PASS_ACTOR_ID = 'agent:cloud';
 export const CLOUD_LABOR_EVENT = 'deliver_labor_by_hub';

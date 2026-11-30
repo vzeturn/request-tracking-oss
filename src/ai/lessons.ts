@@ -11,12 +11,12 @@ import { UNTRUSTED_RULE, untrusted } from './untrusted';
  * counted and a pattern seen on three requests files one fix request.
  */
 
-export const lessonModel = (env: Env): string => modelFor(env, 'lessons');
+const lessonModel = (env: Env): string => modelFor(env, 'lessons');
 
 export const LESSON_TARGETS = ['rule', 'brief', 'health_check', 'code'] as const;
 export type LessonTarget = (typeof LESSON_TARGETS)[number];
 
-export const LessonOutSchema = z.object({
+const LessonOutSchema = z.object({
   pattern: z.string().describe(
     'Mã mẫu lỗi dạng kebab-case tiếng Anh, 3-48 ký tự (vd. missing-screenshots, deliver-without-verification). ' +
     'Nếu nguyên nhân trùng một mẫu đã biết trong danh sách thì dùng lại đúng mã đó.',
@@ -56,7 +56,7 @@ const SYSTEM = [
   UNTRUSTED_RULE,
 ].join(' ');
 
-export function lessonPrompt(input: LessonInput): string {
+function lessonPrompt(input: LessonInput): string {
   const known = input.known.length
     ? input.known.map((k) => `- ${k.pattern}: ${k.title} (${k.hits} lần)`).join('\n')
     : '(chưa có)';

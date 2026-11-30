@@ -12,7 +12,7 @@ import { isLibraryAdmin, requireStepUp } from './stepup';
 
 /** Audit marker for this action in library_actions (it is not tied to one project). */
 export const ACCESS_PROJECT = 'access';
-export const REVOKE_ACTION = 'revoke_sessions';
+const REVOKE_ACTION = 'revoke_sessions';
 const ACTIONS_PER_HOUR = 20;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -21,7 +21,7 @@ export interface SessionPerson { email: string; name: string; org: string; org_n
 /** Revokes every Access session of `email`; throws when Cloudflare refuses. */
 export type AccessRevoker = (env: Env, email: string) => Promise<void>;
 
-export const httpAccessRevoker: AccessRevoker = async (env, email) => {
+const httpAccessRevoker: AccessRevoker = async (env, email) => {
   if (!env.ACCESS_REVOKE_TOKEN || !env.CF_ACCOUNT_ID) {
     throw new AppError(503, 'NOT_CONFIGURED', 'Hub chưa được cấp quyền cắt phiên Cloudflare Access.');
   }

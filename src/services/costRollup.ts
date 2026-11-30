@@ -11,7 +11,7 @@ import { measuredAi, type MeasuredAi } from './measuredAi';
  * measured against. Running twice in one window changes nothing — the window is claimed in settings first.
  */
 
-export const ROLLUP_SLOT_MS = 8 * 3600_000;
+const ROLLUP_SLOT_MS = 8 * 3600_000;
 /** Vietnam is UTC+7 the whole year, so a day and a window boundary are plain arithmetic. */
 const VN_OFFSET_MS = 7 * 3600_000;
 
@@ -26,7 +26,7 @@ export const rollupSlot = (now: number): string => {
   return `${day}T${String(Math.floor(hour / 8) * 8).padStart(2, '0')}`;
 };
 
-export interface RollupTotals { logged_vnd: number; reference_vnd: number; rows: number }
+interface RollupTotals { logged_vnd: number; reference_vnd: number; rows: number }
 
 export interface RollupResult {
   ran: boolean;

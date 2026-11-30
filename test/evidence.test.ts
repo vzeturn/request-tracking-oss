@@ -175,9 +175,9 @@ describe('page_screenshot of the evidence page (RT-0517)', () => {
       seen.other = (await get(env, `/api/evidence/${other.id}`, jar)).status;
       return { png: new Uint8Array([0x89, 0x50]), seen: { path: '', headings: [], choices: [], buttons: [], rows: [], notes: [], text: '' } };
     };
-    await callInspectTool(env, 'page_screenshot', { id: code, role: 'partner', page: 'evidence', bundle: linked.id }, undefined, undefined, capture);
+    await callInspectTool(env, 'page_screenshot', { id: code, role: 'partner', page: 'evidence', bundle: linked.id }, undefined, capture);
     expect(seen).toEqual({ url: `https://rt.test/evidence/${linked.id}`, linked: 200, sbom: 200, other: 403 });
-    const bad = await callInspectTool(env, 'page_screenshot', { id: code, role: 'partner', page: 'evidence', bundle: 'x' }, undefined, undefined, capture);
+    const bad = await callInspectTool(env, 'page_screenshot', { id: code, role: 'partner', page: 'evidence', bundle: 'x' }, undefined, capture);
     expect(JSON.stringify(bad)).toContain('INVALID');
   });
 });

@@ -3,10 +3,10 @@
  * standard entries it is judged by; the model scores 0–5 with evidence from the platform snapshot and usage numbers.
  */
 
-export const DIMENSION_GROUPS = ['ui', 'function', 'engineering', 'vision'] as const;
-export type DimensionGroup = (typeof DIMENSION_GROUPS)[number];
+const DIMENSION_GROUPS = ['ui', 'function', 'engineering', 'vision'] as const;
+type DimensionGroup = (typeof DIMENSION_GROUPS)[number];
 
-export const GROUP_LABEL: Record<DimensionGroup, string> = {
+const GROUP_LABEL: Record<DimensionGroup, string> = {
   ui: 'Giao diện', function: 'Chức năng', engineering: 'Kỹ thuật', vision: 'Định hướng',
 };
 

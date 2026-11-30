@@ -15,7 +15,7 @@ import { loadTuning } from './dispatchTuning';
 /** Who releases claims of the cloud: the dispatcher (stall) and the self-check (orphan marks). */
 export const RELEASERS = ['AI (điều phối dự phòng)', 'AI hub (tự kiểm tra)'];
 /** Events that show a session moved the request on; a release before the latest of them no longer counts. */
-export const PROGRESS_KINDS = [
+const PROGRESS_KINDS = [
   'task_added', 'task_updated', 'work_logged', 'action:deliver', 'evidence_signed', 'file_added', 'investigation', 'answered',
   'capability_supplied',
 ];

@@ -20,7 +20,7 @@ import { AGENT as IMAC_AGENT } from './server';
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_BATCH = 20;
 /** Request statuses whose pass may reach a console; delivered, accepted, rejected and cancelled may not (RT-0594 review). */
-export const LIVE_STATUSES: readonly string[] = ['approved', 'in_progress'];
+const LIVE_STATUSES: readonly string[] = ['approved', 'in_progress'];
 
 type Outcome = 'ok' | 'upstream_error' | 'kit_unavailable' | 'blocked' | 'not_allowed' | 'too_large' | 'forbidden' | 'no_channel'
   | 'paused' | 'bad_request';
@@ -32,7 +32,7 @@ const refusal = (text: string) => ({ content: [{ type: 'text', text }], isError:
 
 // The transport chooser moved to services/opsTransport.ts (RT-0607); re-exported so existing imports keep working.
 // The self-console seam (SELF_CONSOLES, selfAware) moved there too (RT-1512), so the channel loader can use it without a cycle.
-export { MAX_ARGS_BYTES, SELF_CONSOLES, opsTransport, selfAware, transportFor, type OpsTransport, type Transport } from '../services/opsTransport';
+export { MAX_ARGS_BYTES,   selfAware, transportFor,  type Transport } from '../services/opsTransport';
 
 interface Caller { actor: Actor; requestId: number | null }
 interface Call { method: string; tool: string | null; outcome: Outcome; durationMs: number | null; digest: string | null; write: boolean }

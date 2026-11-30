@@ -10,8 +10,8 @@ import { usageOf, type UsageRecord } from './usage';
  * four upgrades (one may come from scoring the platform itself, RT-0182), of the hub itself or of the project whose console, tools, environment or key is missing.
  */
 
-export const MAX_PROPOSALS = 7;
-export const MAX_LESSONS = 3;
+const MAX_PROPOSALS = 7;
+const MAX_LESSONS = 3;
 /**
  * Output ceiling of the weekly call. Adaptive thinking shares it with the JSON answer: 12k was used up on 2026-11-20
  * (stop_reason max_tokens, no assessment saved, RT-0318), so the answer gets ample room.
@@ -23,7 +23,7 @@ export const IMPROVE_MAX_TOKENS = 32_000;
  */
 export const IMPROVE_CLIENT = { timeoutMs: 480_000, maxRetries: 0, lane: 'background', gateway: true } as const;
 
-export const ProposalSchema = z.object({
+const ProposalSchema = z.object({
   project_id: z.string().describe('Mã dự án nhận đề xuất, lấy đúng từ danh sách dự án: request-tracking cho chính hệ thống; dự án quản lý công cụ/khoá/môi trường đang thiếu khi cần cấp những thứ đó.'),
   title: z.string().describe('Tiêu đề ngắn (5–120 ký tự), nói rõ việc cần làm.'),
   description: z.string().describe('Mô tả: vấn đề thấy được trong tuần, việc cần làm, và nếu cần khoá/môi trường/quyền truy cập thì cần chính xác cái gì và để làm gì.'),
@@ -37,33 +37,33 @@ export const ProposalSchema = z.object({
 });
 export type ProposalOut = z.infer<typeof ProposalSchema>;
 
-export const ScoreSchema = z.object({
+const ScoreSchema = z.object({
   dimension: z.string().describe('Mã tiêu chí, lấy đúng từ thang đánh giá nền tảng.'),
   score: z.number().describe('0–5: 0 chưa có, 3 đạt chuẩn phổ biến, 5 dẫn đầu so với sản phẩm tốt nhất hiện nay.'),
   evidence: z.string().describe('Bằng chứng cụ thể từ ảnh chụp mã nguồn hoặc số liệu; không có bằng chứng thì nói rõ là chưa thấy.'),
   gap: z.string().describe('Điều còn thiếu để lên điểm cao hơn, dẫn mã kiến thức/tiêu chuẩn; rỗng nếu 5.'),
 });
 
-export const LessonSchema = z.object({
+const LessonSchema = z.object({
   area: z.enum(['graphic', 'ux', 'software', 'project']).describe('Lĩnh vực: đồ họa, trải nghiệm, phần mềm, dự án.'),
   lesson: z.string().describe('Một bài học áp dụng được cho nền tảng, rút từ số liệu tuần này hoặc từ kiến thức đã có (≤ 200 ký tự).'),
   source: z.string().describe('Mã kiến thức/tiêu chuẩn hoặc mã yêu cầu làm căn cứ.'),
 });
 
-export const NextStageSchema = z.object({
+const NextStageSchema = z.object({
   name: z.string().describe('Tên chặng, ví dụ "Chặng 4".'),
   horizon: z.string().describe('Khung thời gian, ví dụ "12–18 tháng".'),
   theme: z.string().describe('Chủ đề một dòng.'),
   gate: z.string().describe('Điều kiện mở chặng, đo được.'),
 });
 
-export const ImproveSchema = z.object({
+const ImproveSchema = z.object({
   assessment: z.array(ScoreSchema).default([]).describe('Chấm điểm nền tảng theo từng tiêu chí của thang đánh giá.'),
   lessons: z.array(LessonSchema).default([]).describe('Tối đa 3 bài học mới tuần này; rỗng nếu không có gì mới.'),
   next_stage: NextStageSchema.nullable().default(null).describe('Chặng kế tiếp của lộ trình; null trừ khi lộ trình báo chặng cuối còn ít việc.'),
   proposals: z.array(ProposalSchema).describe(`Tối đa ${MAX_PROPOSALS} đề xuất có giá trị nhất; rỗng nếu tuần này không có tín hiệu đáng làm.`),
 });
-export type ImproveOut = z.infer<typeof ImproveSchema>;
+type ImproveOut = z.infer<typeof ImproveSchema>;
 
 export const improveModel = (env: Env): string => modelFor(env, 'selfImprove');
 

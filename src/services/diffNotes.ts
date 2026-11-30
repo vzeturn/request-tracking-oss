@@ -18,16 +18,16 @@ import { act } from './workflow';
 export const DIFF_NOTES_KEY = 'orca_f1_enabled';
 
 /** A stored diff larger than this is refused (one D1 row; the diff of a reviewable delivery is far smaller). */
-export const MAX_DIFF_CHARS = 200_000;
-export const MAX_NOTE_CHARS = 2000;
+const MAX_DIFF_CHARS = 200_000;
+const MAX_NOTE_CHARS = 2000;
 /** Room for the brief inside the 5000-character comment limit of a reopen. */
 const MAX_BRIEF_CHARS = 4800;
 
-export type DiffLineKind = 'hunk' | 'ctx' | 'add' | 'del';
-export interface DiffLine { kind: DiffLineKind; old: number | null; new: number | null; text: string }
+type DiffLineKind = 'hunk' | 'ctx' | 'add' | 'del';
+interface DiffLine { kind: DiffLineKind; old: number | null; new: number | null; text: string }
 export interface DiffFile { path: string; lines: DiffLine[] }
 export type NoteSide = 'old' | 'new';
-export type NoteState = 'open' | 'sent' | 'outdated' | 'resolved';
+type NoteState = 'open' | 'sent' | 'outdated' | 'resolved';
 export type NoteFate = 'open' | 'outdated' | 'resolved';
 
 export interface DiffNote {

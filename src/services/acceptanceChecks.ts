@@ -9,10 +9,10 @@ import { criteriaOf } from '../evidenceItems';
  * Negation is read per clause ("không phải 404", "must not contain "Error""), never across sentences.
  */
 
-export const CHECK_KINDS = ['http_probe', 'playwright', 'dl_agent_aggregate'] as const;
+const CHECK_KINDS = ['http_probe', 'playwright', 'dl_agent_aggregate'] as const;
 export type CheckKind = (typeof CHECK_KINDS)[number];
-export const MAX_CHECKS = 40;
-export const MAX_TEXT = 200;
+const MAX_CHECKS = 40;
+const MAX_TEXT = 200;
 
 export interface HttpProbeSpec {
   method: 'GET' | 'HEAD';
@@ -29,19 +29,19 @@ export interface PlaywrightStep {
   selector?: string; text?: string; value?: string; negate?: boolean; url?: string;
 }
 export interface PlaywrightSpec { url: string; steps: PlaywrightStep[] }
-export type AggregateOp = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte';
-export interface DlAggregateSpec { aggregate: string; op: AggregateOp; value: number }
+type AggregateOp = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte';
+interface DlAggregateSpec { aggregate: string; op: AggregateOp; value: number }
 export type CheckSpec = HttpProbeSpec | PlaywrightSpec | DlAggregateSpec;
 
-export interface CheckDraft { criterion_index: number; criterion: string; kind: CheckKind; spec: CheckSpec; host: string }
-export interface Unchecked { index: number; criterion: string; reason: string }
-export interface PartialGap { index: number; sentence: string; reason: string }
+interface CheckDraft { criterion_index: number; criterion: string; kind: CheckKind; spec: CheckSpec; host: string }
+interface Unchecked { index: number; criterion: string; reason: string }
+interface PartialGap { index: number; sentence: string; reason: string }
 export interface Extraction { checks: CheckDraft[]; unchecked: Unchecked[]; partial: PartialGap[] }
 
 const KNOWN_STATUS = new Set([200, 201, 202, 204, 301, 302, 303, 304, 307, 308, 400, 401, 403, 404, 405, 409, 410, 422, 429, 500, 502, 503, 504]);
 
 /** Lower-case without diacritics, so "Không phải" and "khong phai" read the same. */
-export const fold = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const fold = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
 // ---------- URLs ----------
 
@@ -311,7 +311,7 @@ function readAggregate(clauses: string[], tokens: Token[]): Pick<Sentence, 'spec
 // ---------- criteria -> checks ----------
 
 /** Sentence boundaries sit after . ! ? ; followed by space, so dots inside URLs and numbers never split. */
-export const sentencesOf = (criterion: string): string[] => criterion.split(/(?<=[.!?;。])\s+/).map((s) => s.trim()).filter(Boolean);
+const sentencesOf = (criterion: string): string[] => criterion.split(/(?<=[.!?;。])\s+/).map((s) => s.trim()).filter(Boolean);
 
 /** `hosts`: the project's own hosts (first one resolves relative paths). Without any host nothing can be probed. */
 export function extractChecks(acceptanceCriteria: string, hosts: string[]): Extraction {
@@ -360,7 +360,7 @@ export function evaluateHttp(spec: HttpProbeSpec, res: HttpResponse): { pass: bo
 }
 
 /** What a dead service answers: a good check must fail against it. */
-export const DEGRADED_RESPONSE: HttpResponse = { status: 503, body: '' };
+const DEGRADED_RESPONSE: HttpResponse = { status: 503, body: '' };
 
 export interface MutationResult { total: number; caught: number; survivors: string[] }
 

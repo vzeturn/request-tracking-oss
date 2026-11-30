@@ -9,8 +9,8 @@ import { TUNING_KNOB_NAMES } from './tuningKnobs';
  * owner (or the iMac on the owner's word) changes them with set_dispatch_tuning, without a redeploy. A field left out
  * keeps its default below. Per-account caps (sessions, fires, until when) live in set_account_config.
  */
-export interface PlanCap { sessions: number; fires: number }
-export type PlanName = 'pro' | 'max' | 'ultra';
+interface PlanCap { sessions: number; fires: number }
+type PlanName = 'pro' | 'max' | 'ultra';
 export interface DispatchTuning {
   /** Cloud sessions working one project at once (RT-0354). */
   sessions_per_project: number;

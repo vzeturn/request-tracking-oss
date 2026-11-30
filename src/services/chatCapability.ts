@@ -60,7 +60,7 @@ export function capabilityRiskWord(text: string): string | null {
 }
 
 /** Whether one item reads as read-only access (has a read word). */
-export const readsOnly = (item: string): boolean => {
+const readsOnly = (item: string): boolean => {
   const normal = normalizeText(item);
   return READ_RE.some(([, re]) => re.test(normal));
 };

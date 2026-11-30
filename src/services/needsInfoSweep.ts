@@ -33,17 +33,17 @@ export const HUB_OWNER_ACTOR_NAMES: readonly string[] = [
   'AI hub (chọn thay chủ dự án)', // waitingOwnerSweep.ts ACTOR (RT-1527)
   'AI hub (theo dõi sau nghiệm thu)', // proxyWatch.ts ACTOR (RT-1598)
   'AI hub (triển khai và bàn giao)', // hubShip.ts HUB_SHIP_ACTOR (RT-1621)
-  'Trợ lý kiểm tra (AI)', // mcp/inspectDocuments.ts INSPECTOR
+  'Trợ lý kiểm tra (AI)', // mcp/inspectTenants.ts INSPECTOR
   SWEEPER.name,
 ];
 const isHubName = (name: string | null): boolean => HUB_OWNER_ACTOR_NAMES.includes(name ?? '');
 const MACHINE_ID = /^(ai:|system:|inspect$)/;
 
 /** A person acting as the owner, not one of the hub's own owner-kind actors. */
-export const isPersonOwner = (actor: Actor): boolean => actor.kind === 'owner' && !MACHINE_ID.test(actor.id);
+const isPersonOwner = (actor: Actor): boolean => actor.kind === 'owner' && !MACHINE_ID.test(actor.id);
 
 /** Requests filed by the owner side: nobody but the owner could ever answer a question asked on them. */
-export async function isOwnerSideRequester(env: Env, requester: unknown): Promise<boolean> {
+async function isOwnerSideRequester(env: Env, requester: unknown): Promise<boolean> {
   const email = String(requester ?? '').toLowerCase();
   if (email === 'owner-direct' || email.startsWith('system:') || email.startsWith('ai:')) return true;
   if (csv(env.OWNER_EMAILS).map((entry) => entry.toLowerCase()).includes(email)) return true;

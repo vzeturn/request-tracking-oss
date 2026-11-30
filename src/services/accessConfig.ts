@@ -7,9 +7,9 @@ import { httpAccessReader, readerConfigured, type AccessReader, type CfApp, type
  * organisation and of each console app. Whitelisted fields only; policies, ids, e-mail lists and tokens never leave here.
  */
 
-export interface MfaView { allowed_authenticators: string[] | null; mfa_disabled_for_users: boolean | null; session_duration: string | null }
-export interface OrganizationView { auth_domain: string | null; session_duration: string | null; mfa: MfaView }
-export interface AppView { name: string; domain: string; session_duration: string | null; mfa: MfaView | null }
+interface MfaView { allowed_authenticators: string[] | null; mfa_disabled_for_users: boolean | null; session_duration: string | null }
+interface OrganizationView { auth_domain: string | null; session_duration: string | null; mfa: MfaView }
+interface AppView { name: string; domain: string; session_duration: string | null; mfa: MfaView | null }
 export interface AccessConfig {
   organization: OrganizationView | { unavailable: string };
   apps: AppView[];
@@ -26,10 +26,10 @@ function mfaOf(raw: CfMfa | undefined): MfaView {
   };
 }
 
-export const organizationView = (raw: CfOrganization): OrganizationView =>
+const organizationView = (raw: CfOrganization): OrganizationView =>
   ({ auth_domain: strOrNull(raw.auth_domain), session_duration: strOrNull(raw.session_duration), mfa: mfaOf(raw.mfa_config) });
 
-export const appView = (app: CfApp): AppView =>
+const appView = (app: CfApp): AppView =>
   ({ name: String(app.name ?? '').slice(0, 200), domain: strOrNull(app.domain) ?? '', session_duration: strOrNull(app.session_duration), mfa: app.mfa_config ? mfaOf(app.mfa_config) : null });
 
 const hostMatches = (app: CfApp, host: string): boolean => {

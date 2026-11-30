@@ -9,7 +9,7 @@ import { UNTRUSTED_RULE, untrusted } from './untrusted';
 /** Most suggestions the box shows. */
 export const TODAY_MAX = 5;
 /** Longest reason accepted from the model, in characters. */
-export const TODAY_REASON_MAX = 140;
+const TODAY_REASON_MAX = 140;
 /** Output tokens for the answer: five short lines of JSON. */
 export const TODAY_MAX_TOKENS = 600;
 

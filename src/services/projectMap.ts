@@ -8,16 +8,16 @@ import { redact } from './githubKnowledge';
  * coverage is graded on a standard question set whose answers must appear in the map AND in the repository snapshot.
  */
 
-export const MAP_MAX_CHARS = 24_000;
+const MAP_MAX_CHARS = 24_000;
 /** A map older than this is stale (the weekly self-assessment files a refresh). */
 export const MAP_MAX_AGE_DAYS = 7;
 /** A moved repository HEAD makes a map stale after this many days (a grace for work in progress). */
-export const MAP_HEAD_GRACE_DAYS = 2;
-export const MIN_QUESTIONS = 10;
+const MAP_HEAD_GRACE_DAYS = 2;
+const MIN_QUESTIONS = 10;
 const DAY = 24 * 3600_000;
 
-export interface MapLink { project: string; direction: 'in' | 'out' | 'both'; via: string; data: string; sensitive?: boolean }
-export interface MapQuestion { q: string; expect: string[] }
+interface MapLink { project: string; direction: 'in' | 'out' | 'both'; via: string; data: string; sensitive?: boolean }
+interface MapQuestion { q: string; expect: string[] }
 export interface ProjectMapBody {
   summary?: string;
   modules: { name: string; path: string; purpose: string }[];
@@ -185,7 +185,7 @@ export async function readProjectMap(env: Ctx['env'], projectId: string, now = D
 const clip = (text: string, max: number): string => (text.length <= max ? text : `${text.slice(0, max - 1)}…`);
 
 /** Compact text of a map for a brief: the facts a session needs first. */
-export function mapDigest(projectId: string, map: ProjectMapBody, max: number): string {
+function mapDigest(projectId: string, map: ProjectMapBody, max: number): string {
   const lines = [
     `[${projectId}]${map.summary ? ` ${map.summary}` : ''}`,
     map.modules.length ? `Modules: ${map.modules.slice(0, 14).map((m) => `${m.name} (${m.path})`).join('; ')}` : '',

@@ -9,9 +9,9 @@ import { httpLibraryClient, type LibraryClient } from './libraryClient';
  * or does not answer, simply has no list: the picker is hidden, nothing fails.
  */
 
-export interface TenantOption { tenant_id: string; name: string }
+interface TenantOption { tenant_id: string; name: string }
 /** Why there is no list: 'unreachable' (the project's machine may be asleep, worth retrying), 'off' (no channel, tool off, bad answer), 'forbidden' (not allowed to see it). */
-export type TenantReason = 'unreachable' | 'off' | 'forbidden';
+type TenantReason = 'unreachable' | 'off' | 'forbidden';
 export interface TenantOptions { available: boolean; tenants: TenantOption[]; reason?: TenantReason }
 const TRANSIENT_CODES = new Set(['PROJECT_UNREACHABLE', 'PROJECT_TIMEOUT']);
 
