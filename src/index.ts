@@ -43,7 +43,8 @@ import { reportError, withSentryWhenConfigured } from './observability/sentry';
 import { withResilientDb } from './d1Retry';
 import { useDecisionCards } from './services/decisions';
 import { useOwnerPinger } from './services/ownerEscalation';
-import { discordDecisionCards, pingOwner } from './discord/decisionPost';
+import { discordDecisionCards, pingOwner, postDecisionDigest } from './discord/decisionPost';
+import { decisionCardsEnabled } from './discord/api';
 import { useSelfConsole } from './services/opsTransport';
 import { bi, escapeHtml, serverPage } from './serverPage';
 
@@ -313,7 +314,7 @@ app.all('/api/*', (c) => c.json({ code: 'NOT_FOUND', message: 'Không có đư�
 const handler = {
   fetch: (request: Request, env: Env, ctx: ExecutionContext): Response | Promise<Response> => app.fetch(request, withResilientDb(env), ctx),
   // Every 5 minutes: is the watcher still checking in, and is the morning digest due.
-  scheduled: (_event: ScheduledController, env: Env, ctx: ExecutionContext): void => { ctx.waitUntil(withRequestId(`cron-${new Date().toISOString()}`, () => runScheduled(withResilientDb(env)))); },
+  scheduled: (_event: ScheduledController, env: Env, ctx: ExecutionContext): void => { ctx.waitUntil(withRequestId(`cron-${new Date().toISOString()}`, () => runScheduled(withResilientDb(env), { enabled: decisionCardsEnabled, post: postDecisionDigest }))); },
   // Event-driven dispatch (RT-0522, ADR 0097): approvals, answers and new incidents from the `rt-events` queue.
   queue: (batch: MessageBatch<unknown>, env: Env): Promise<void> => withRequestId(`queue-${new Date().toISOString()}`, () => consumeEvents(batch, withResilientDb(env))),
 } satisfies ExportedHandler<Env>;

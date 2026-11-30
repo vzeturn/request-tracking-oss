@@ -39,8 +39,6 @@ import { releaseStepUpWaits } from './cloudStepUp';
 import { releaseOwnerWaits } from './ownerWaits';
 import { runWaitingOwnerSweep } from './waitingOwnerSweep';
 import { runDecisionDigest } from './decisionDigest';
-import { decisionCardsEnabled } from '../discord/api';
-import { postDecisionDigest } from '../discord/decisionPost';
 import { runHubCodeReport } from './hubCodeReport';
 import { runInjectionWeekly } from './injectionSuite';
 import { reconsiderHeld } from './autoApprove';
@@ -103,8 +101,16 @@ export const logNotice: Send = async (message, call) => {
 
 export { checkWatcher, watcherCheckin } from './fleet';
 
+/** Where the scheduled digests are posted: an adapter (Discord) the composition root hands in, so services import none. */
+export interface DigestChannel {
+  enabled(env: Env): boolean;
+  post(env: Env, text: string): Promise<void>;
+}
+
 /** Cron entry: each job logs its own failure so one cannot stop the other. */
-export async function runScheduled(env: Env, now = Date.now()): Promise<void> {
+export async function runScheduled(env: Env, digest: DigestChannel, now = Date.now()): Promise<void> {
+  const decisionCardsEnabled = digest.enabled;
+  const postDecisionDigest = digest.post;
   const startedMs = Date.now();
   const failures: JobFailure[] = [];
   let paused = true;

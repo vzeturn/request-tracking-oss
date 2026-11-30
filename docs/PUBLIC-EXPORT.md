@@ -65,4 +65,21 @@ The script runs `public-verify` first and refuses a dirty tree. The commit messa
 (date)": never copy private commit subjects (they name requests and partners) into the public history. The remote may
 also come from `RT_PUBLIC_REMOTE`.
 
+## CI and repository settings of the public copy
+
+GitHub-hosted standard runners cost nothing on a public repository, so the copy runs CI; this private repository keeps
+Actions switched off (repository setting) and checks locally, so the same workflow files are inert here.
+
+- `.github/workflows/ci.yml`: install, typecheck, lint, build, tests (without `test/goldenGate.test.ts`) on every push
+  to `main` and every pull request. Read-only token, no secrets, actions pinned to a commit, no `pull_request_target`.
+- `.github/workflows/dependency-review.yml`: a pull request may not add a dependency with a known high vulnerability.
+- `.github/dependabot.yml` is for this repository only (excluded from the copy): the copy's tree is replaced on every
+  sync, so updates land here and reach the copy with the next publish.
+- Settings of the copy (set once through the API, not in files): secret scanning with push protection, Dependabot
+  alerts, CodeQL default setup, private vulnerability reporting, read-only default workflow token, workflows of
+  outside contributors wait for approval, a ruleset on `main` (no force-push, no deletion, pull requests need the
+  `check` job; the repository admin bypasses it for `public-publish.sh`).
+- A pull request on the copy is never merged there: apply it here, publish, then close it with the sync commit
+  (`CONTRIBUTING.md`).
+
 Deployment values (account, routes, database ids, bindings) are not in the repo at all: see `docs/DEPLOY-CONFIG.md`.
